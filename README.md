@@ -2,13 +2,14 @@
 
 Sources, verification programs and Lean 4 proofs for three papers by Jing Qian.
 
-| Directory | Paper |
-|---|---|
-| `paper1_simes_asymptotics` | The sharp second-order correction for Simes tests in a common filtration (hexagon:2612.11118) |
-| `paper2_causal_mergers` | Complete classes for causal e-process and test supermartingale mergers |
-| `paper3_gaussian_simes` | Benjamini–Hochberg and Simes tests for correlated Gaussian evidence and common-filtration copulas |
-| `cards` | Scripts and exact certificate tables called by the program of Paper 1 and by the Lean generators |
-| `lean4_simes` | Lean 4.37.1 library, `Std` only |
+| Directory | Paper | Hexagon | Zenodo |
+|---|---|---|---|
+| `paper1_simes_asymptotics` | The sharp second-order correction for Simes tests in a common filtration | [2612.11118](https://hexagonmath.org/2612.11118) | [10.5281/zenodo.25750466](https://doi.org/10.5281/zenodo.25750466) |
+| `paper2_causal_mergers` | Complete classes for causal e-process and test supermartingale mergers | [2612.11120](https://hexagonmath.org/2612.11120) | [10.5281/zenodo.25750546](https://doi.org/10.5281/zenodo.25750546) |
+| `paper3_gaussian_simes` | Benjamini–Hochberg and Simes tests for correlated Gaussian evidence and common-filtration copulas | [2612.11121](https://hexagonmath.org/2612.11121) | [10.5281/zenodo.25750723](https://doi.org/10.5281/zenodo.25750723) |
+
+`cards` holds the scripts and exact certificate tables called by the program of Paper 1 and by the Lean
+generators. `lean4_simes` is the Lean 4.37.1 library, using `Std` only.
 
 ## Run the checks
 

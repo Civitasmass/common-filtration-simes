@@ -1,0 +1,3419 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,textwidth=6.05in,textheight=8.85in,centering]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,url}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The sharp second-order correction for Simes tests in a common filtration}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\setlength{\belowcaptionskip}{4pt}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\joint}{\mathrm{joint}}
+\newcommand{\pot}{\mathrm{pot}}
+\newcommand{\FDP}{\operatorname{FDP}}
+\newcommand{\lo}{\mathrm{old}}
+\newcommand{\nw}{\mathrm{new}}
+\newcommand{\sims}{\mathcal A}
+\newcommand{\TGD}{\textsc{TGD}}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\parindent}{1.4em}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 3pt}
+\widowpenalty=6000
+\clubpenalty=6000
+\setcounter{topnumber}{2}
+\renewcommand{\topfraction}{.85}
+\renewcommand{\textfraction}{.12}
+\raggedbottom
+\title{\LARGE The sharp second-order correction for Simes tests\\
+in a common filtration}
+\author{Jing Qian\thanks{\raggedright ORCID: \texttt{0009-0009-2961-3648}. Code, certificates, logs and Lean~4 proofs: \url{https://github.com/Civitasmass/common-filtration-simes} (tag \texttt{v1.0}).}\\ \normalsize Independent Researcher}
+\date{December 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+When $K$ e-processes are valid in a common filtration, the sharp
+Simes correction for their running $p$-values is
+$\log\log K+(1+o(1))\log\log\log K$. We prove the upper bound by
+charging a convex penalty for the joint profile of past spending.
+For the lower bound, mutually exclusive outcomes of a martingale
+lottery reuse the same coordinates. The resulting second-order
+coefficient is one, half that of the optimal covering potential.
+A separate recursion based on arrival order gives a correction of
+$3.9813382137$ at $K=1000$, a saving of at least $17.03\%$ over
+the best such potential. We characterize deterministic symmetric
+admissibility by the support of optimal crossing histories and
+prove it through seven processes, computing all seven sharp
+corrections. The boundary derivative vanishes in every dimension.
+An independent uniform variable yields a strict improvement for
+every $K\ge2$ and can be shared across intersections and times in
+closed testing.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Simes' test \cite{simes} compares the $r$th smallest of $K$ $p$-values
+with $r\alpha/K$. Under arbitrary dependence one must divide these
+thresholds by $H_K=\sum_{r=1}^K 1/r$ in the worst case \cite{hommel}.
+When the $p$-values come from sequential experiments, the times at
+which the evidence accumulates can constrain their joint law.
+Suppose that each experiment is valid at stopping times chosen using
+the observations from \emph{all} experiments. Tavyrikov, Goeman and
+de Heide \cite{tgd}, hereafter \TGD, showed that the sharp correction
+then has order $\log\log K$. We study what is gained by remembering
+the order in which the experiments reach different evidence levels.
+
+\paragraph{Model.}
+Use discrete time $n\ge0$ and a common filtration $(\mathcal F_n)$.
+The nonnegative adapted processes $E^1,\ldots,E^K$ are jointly valid
+if for each $i$ and every stopping time $\tau$ of this filtration,
+\[
+ \E[E^i_\tau\ind_{\{\tau<\infty\}}]\le1 .
+\]
+In particular a nonnegative martingale with initial expectation at most
+one qualifies. Write $V_i(n)=\max_{m\le n}E_m^i$, $V_i=\sup_n E_n^i$,
+$p_i(n)=1\wedge V_i(n)^{-1}$ and $p_i=1\wedge V_i^{-1}$, with
+$1/0=\infty$. Use $v^*_1\ge\cdots\ge v^*_K$ for decreasing and
+$p_{(1)}\le\cdots\le p_{(K)}$ for increasing order. For nonzero, nonnegative,
+continuous, coordinatewise nondecreasing, positively homogeneous
+statistics $F$ we use the normalization of \TGD, Definition~4.1,
+\[
+ c_K^{\joint}(F)=\sup_{\lambda>0,\,E^1,\ldots,E^K}
+ \frac{\lambda}{K}\Prob\{F(V)\ge\lambda\},\qquad
+ T(v)=\max_{r\le K}r v_r^*,\qquad \kappa_K=c_K^{\joint}(T).
+\]
+The supremum ranges over all jointly valid process systems on
+all probability spaces. Thus the corrected
+merger, capped at one, is
+\[
+ \phi_K(p)=1\wedge\min_{1\le r\le K}\frac{K\kappa_K}{r}p_{(r)} .
+\]
+At each $0<\alpha<1$ rejection is equivalent to
+$T(V)\ge K\kappa_K/\alpha$, since $\kappa_K\ge1$ by constant inputs.
+We set $\kappa_1=1$. All logarithms are natural.
+
+\paragraph{Prior bounds and the question.}
+With $\psi=\log\log K$, \TGD, Theorem 1.1(a), gives
+\[
+ \psi+\log\psi-\log\log\psi-\log 2+o(1)
+ \le\kappa_K\le\psi+2\log\psi+1+o(1).
+\]
+Their upper bound uses a sum of terms, each depending on the number of
+processes to reach a given level. A growth condition on every term
+controls how much can be spent on any one process. Section 9 of \TGD\
+asks whether another such potential improves the second-order term,
+or more general stopping rules are required.
+
+Zixuan He \cite{he} (2026, WRS-P010219, version~2) gave the finite-grid linear
+program for the joint laws of \TGD, Definition~3.1, finite-horizon
+stopping-budget duality, and an exact rational recursion that
+determines $\kappa_K$ for every finite $K$, obtaining
+$\kappa_4=1920/1193$, together with the approximation $D_N$ for
+generalized means. In version~2 (not version~1), He also proved the
+matching converse for the potential bound: specifically, let
+$\kappa_K^{\pot}$ be the infimum of the quoted bound $a/(1-\Phi(0))$
+over covering potentials of \TGD, Definitions~4.7 and D.1, with
+their rate inequality (4.4). Then
+$\kappa_K^{\pot}=\psi+2\log\psi+1+o(1)$.
+Section~\ref{sec:potential} gives a self-contained proof.
+
+\subsection{Three main results}
+
+\begin{theorem}[Sharp second-order correction]\label{thm:bounds}
+For $\psi=\log\log K$, as $K\to\infty$,
+\begin{equation}\label{eq:bounds}
+ \psi+\log\psi-O(1)\ \le\ \kappa_K\
+ \le\ \psi+\log\psi+10\log\log\psi+O(1).
+\end{equation}
+In particular,
+\[
+ c_2:=\lim_{K\to\infty}\frac{\kappa_K-\psi}{\log\psi}=1,\qquad
+ \kappa_K^{\pot}-\kappa_K=(1+o(1))\log\psi .
+\]
+\end{theorem}
+
+A process that reaches one price may later be needed at a higher
+price. The rule in Section~\ref{sec:groups} shares a budget across a
+group of nearby prices. It values each process either at its current
+level or at a higher level with credit for past spending. A penalty
+on the joint profile of these credits controls switches between the
+two choices. The upper bound holds against every martingale tree,
+including adaptive continuations. The matching lower construction
+in Section~\ref{sec:lower} lets the winner of each trial reuse labels
+reserved for later trials. This removes the diverging
+$\log\log\psi$ loss of disjoint equal blocks. Whether the upper
+remainder after $\psi+\log\psi$ is bounded remains open.
+
+\begin{corollary}[Gain over covering potentials]\label{cor:sep}
+The guaranteed improvement over every such potential is at least
+$\log\psi-10\log\log\psi-O(1)=(1-o(1))\log\psi$.
+\end{corollary}
+\begin{proof}
+Subtract the upper bound in \eqref{eq:bounds} from the potential
+asymptotic of He \cite{he} (version~2). The lower bound in \eqref{eq:bounds} gives
+the matching second-order comparison in Theorem~\ref{thm:bounds}.
+\end{proof}
+
+This answers the second-order question of \TGD, Section~9, for the
+specified potential bound.
+For moderate $K$ we use a different rule. Its key observation is
+that the first $n$ arrivals at one threshold contain every label
+participating at higher thresholds until the next arrival.
+
+\begin{theorem}[Certified corrections and an anytime test]\label{thm:practical}
+For each $6\le K\le1000$ the recursion of
+Section~\ref{sec:practical} gives a budget $b_K$ such that
+\[
+ \Prob\{\exists n\ge0,\ \exists r\le K:
+       p_{(r)}(n)\le r\alpha/(K b_K)\}\le\alpha\qquad(0<\alpha<1).
+\]
+At the sizes in Table~\ref{tab:practical},
+$L\le\kappa_K\le b_K\le U$. The stated reductions are lower bounds
+on $100(1-b_K/\kappa_K^{\pot})$ in percent.
+\end{theorem}
+
+\begin{table}[tb]
+\centering
+\caption{Lower certificates, stopping budgets and optimal potential
+bounds. The endpoints are rounded outwards and the harmonic correction
+$H_K$ upwards. The savings use the unrounded budgets. At six the
+two certificates agree exactly. At seven $U$ bounds the practical
+budget. Theorem~\ref{thm:finite} gives the sharp value separately.}
+\label{tab:practical}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\toprule
+$K$ & $L$ & $U$ & $\kappa_K^{\pot}$ & Saving & $H_K$\\
+\midrule
+6 & 1.752550721 & 1.7525507217 & $[2.042241530,2.042241531]$ & 14.18\% & 2.450000\\
+7 & 1.805066652 & 1.8258899344 & $[2.150185135,2.150185136]$ & 15.08\% & 2.592858\\
+8 & 1.847617878 & 1.9895893379 & $[2.244726930,2.244726931]$ & 11.36\% & 2.717858\\
+10 & 1.903946571 & 2.1248712639 & $[2.404536653,2.404536654]$ & 11.63\% & 2.928969\\
+20 & 2.041635126 & 2.5103814770 & $[2.875923057,2.875923058]$ & 12.71\% & 3.597740\\
+50 & 2.217970947 & 2.9519592766 & $[3.418683458,3.418683459]$ & 13.65\% & 4.499206\\
+100 & 2.330829839 & 3.2401149304 & $[3.797276940,3.797276941]$ & 14.67\% & 5.187378\\
+200 & 2.432811057 & 3.4943175391 & $[4.138352681,4.138352682]$ & 15.56\% & 5.878031\\
+500 & 2.547231475 & 3.7869614338 & $[4.534255892,4.534255893]$ & 16.48\% & 6.792824\\
+1000 & 2.628576029 & 3.9813382137 & $[4.799085998,4.799085999]$ & 17.03\% & 7.485471\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+For example, at $K=200$ one may use $3.4943175391$ in place of
+the harmonic correction $H_{200}$ (rounded up, $5.878031$).
+At $K=1000$ the corresponding pair is $3.9813382137$ and
+$7.485471$. A test needs only the correction and the first crossings.
+Computing the supporting weights is a separate task.
+
+\paragraph{Admissibility.}
+Comparison by pointwise domination is central to merging under
+arbitrary dependence \cite{vw20,vw21,vww}. Here a jointly valid input
+is the vector $p$ of clipped reciprocal maxima of jointly valid
+e-processes. A deterministic merger is a coordinatewise nondecreasing
+Borel function $[0,1]^K\to[0,\infty)$ with rejection probability at
+most $\alpha$ at each $0<\alpha<1$ for every such input. It is
+admissible in a class if no member is everywhere smaller or equal
+and somewhere strictly smaller. The conclusions also apply if
+validity is required for the larger class of \TGD, Definition~3.1.
+For every $\eta>0$ that definition allows a copy $p'$ of the input
+and process $p$-values $\widehat p$ satisfying
+$\widehat p_i\le p'_i+\eta$ almost surely. Lemma~4.2(b) of \TGD\
+gives validity of the candidates based on $F(1/p)$ for this class.
+The witnesses against improvements use actual process inputs.
+
+Write $g_K=1/\kappa_K$. At unit scale the bare event is $T(v)\ge1$.
+Let $g_K(t)$ be the least sum of initial capitals of a finite
+martingale tree forcing either the bare event or all the inequalities
+$v_i^*\ge t/i$ on running maxima. Section~\ref{sec:game} describes
+the equivalent game on words of first crossings. Its support test
+asks for one longest nonrejecting word along which each label
+can advance once more after its last appearance. These opportunities
+may occur at different prefixes and under different optimal laws.
+For a label absent from the word we allow any prefix, including
+the empty one.
+
+\begin{theorem}[Symmetric admissibility and exact corrections]\label{thm:finite}
+The corrections $\kappa_K$ increase strictly. For every $K\ge2$,
+$\phi_K$ is admissible among deterministic symmetric mergers if and
+only if the optimal laws of the bare game satisfy the support
+condition \eqref{eq:live} in Section~\ref{sec:live}. In this case
+$g_K-g_K(t)\ge c_K(1-t)^K$ for some $c_K>0$ and all $0<t<1$.
+Otherwise $g_K(t)=g_K$ on a left neighborhood of one.
+For every $K\ge2$, $g_K'(1^-)=0$. In the strict case the difference
+is asymptotic to $c(1-t)^j$ for some $c>0$ and integer $j\in\{2,\ldots,K\}$.
+
+The condition holds for $2\le K\le7$. The sharp corrections are
+given in Table~\ref{tab:live}. In particular
+$\kappa_7=1.805348073992\ldots$ is the reciprocal of \eqref{eq:seven}.
+\end{theorem}
+
+The proofs occupy Sections~\ref{sec:corners}--\ref{sec:numerics}.
+The first derivative cannot distinguish a plateau from strict
+improvement. Even the order of the crossings in a candidate
+witness matters, as a six-label counterexample shows. Whether
+\eqref{eq:live} always holds for $K\ge8$ remains open.
+An independent seed changes the answer in every dimension
+$K\ge2$ (Section~\ref{sec:random}). We then treat generalized
+means and describe the scope of the Lean proofs.
+
+\section{Stopping weights and finite trees}\label{sec:game}
+
+A weight $w_{in}\ge0$ chosen at time $n$ is $\mathcal F_n$-measurable.
+If $\sum_n w_{in}\le b_i$ pathwise for deterministic $b_i$, then
+\[
+ \E\sum_{i,n}w_{in} E_n^i\le\sum_i b_i .
+\]
+Indeed integrate the stopping-time inequality over first passages of
+the cumulative weight through $u\in(0,b_i]$. These first passages
+are stopping times. The set of $u$ first reached at time $n$ has
+length $w_{in}$, with no contribution from infinite times. Tonelli
+gives the result (\TGD, Lemma~4.4). We call the left-hand sum inside the expectation
+the collection. The ability to use every process's past here is
+essential.
+
+\paragraph{The finite game.}
+We recall the tree formulation of He \cite{he} in units convenient
+for perturbations. Put $\sims=\{v:T(v)\ge1\}$. We also use
+$\sims(x)=\sims\cup\{v:v_i^*\ge x_i\ \forall i\}$ for a nonincreasing
+vector $x\ge0$ with $x_i<1/i$. The grid consists of
+the distinct positive thresholds $1/r$ and, for the enlarged game,
+$x_i$. Initially the record of each label is zero. A letter advances
+one label $i$ to its next grid price $y$. After seeing the letter the
+rule spends $w\in[0,b_i]$, collecting $yw$ and reducing the remaining
+budget $b_i$ by $w$. A word ends at first entry. The rule may cease
+spending earlier once it has collected its guarantee.
+
+For unit budgets per label the largest guaranteed collection $g$
+equals the minimum sum of root coordinates of a finite nonnegative
+martingale tree forcing entry on every path of its running maxima.
+Throughout, a node's vector is the conditional mean of the terminal
+vector there. The root may be any nonnegative vector. In particular
+write $g_K$ for the value for $\sims$ and $g(x)$ for $\sims(x)$.
+An already satisfied target has value zero. Write
+$g_K(t)=g((t/i)_{i=1}^K)$, $0<t<1$, and $g_K(1)=g_K$.
+Values for these diagonal games are positive since the first
+letter alone pays at least the smallest price if bought in full.
+By inclusion of events, $g_K(t)$ is nondecreasing in $t$ and
+bounded above by $g_K$.
+
+\paragraph{Optimal laws of words.}
+For a distribution $P$ on the terminal words let $P(h)$ be the
+probability of a prefix $h$. Set $y_i(h)$ to the price of the last
+letter when that letter is $i$, and to zero otherwise, including
+at the empty prefix. Recursively put
+\[
+ Z_i(h)=\max\left\{P(h)y_i(h),\ \sum_{h'\text{ child of }h}Z_i(h')\right\},
+ \qquad C(P)=\sum_i Z_i(\varnothing).
+\]
+The empty sum is zero. Against $P$ the largest expected payment is
+$C(P)$. Each label can independently spend all its weight now on
+its arrival or reserve all for the children. A fractional purchase
+interpolates between these two values by linear scaling. This proves
+the recursion by induction.
+
+The rule set is a compact polytope, since the words are finite
+and there are only finitely many of them. Its image under terminal
+payments is compact and convex. If that image misses the orthant of
+vectors with all entries at least $u$, strict separation gives a
+nonzero normal with nonnegative entries, since the orthant is
+unbounded upwards. Normalize the entries to sum to one. This gives
+a law whose best expected payment is below $u$. Together with the
+converse expectation bound and compactness this proves $g=\min_P C(P)$.
+
+For a minimizing law discard zero-mass prefixes and give each
+coordinate mass $Z_i(\varnothing)$ at the root. At each node
+distribute its mass among its children with at least $Z_i(h')$
+for each child $h'$, possible by the recursion. Division by $P(h)$
+gives vectors $v(h)$ that are conditional means of the terminal
+vector and dominate each arriving price. These force entry.
+Conversely, serialize the crossings of any forcing tree in time
+order, then by label and by increasing price. At every purchase
+the actual value dominates its price and can be replaced in
+expectation by the terminal coordinate. The budgets bound expected
+payment by the root sum. This proves the forcing characterization,
+including invariance under grid refinement. In particular the
+crossing law induced by any optimal forcing tree minimizes $C$.
+These arguments apply also to a fixed finite tree of letters with
+specified prices, including the duplicate prices used below, with
+forcing understood as covering its prescribed arrivals.
+
+\paragraph{Cuts for a proposed guarantee.}
+
+Here are details of the local recursion used below. From inherited
+records $m$ and budgets $b$, the additional guarantee is zero on entry
+and otherwise
+\[
+ D_m(b)=\min_i\max_{0\le w\le b_i}
+ \{yw+D_{m+e_i}(b-we_i)\},
+\]
+where $m$ indexes grid positions and $e_i$ is a coordinate vector.
+For a proposed guarantee $G$, set $d=G-yb_i$. If $d\le0$ spend all.
+If $d>0$ and the move ends the game, $ye_i$ is a cheaper forcing
+root. Otherwise the retained amount $u=b_i-w$ must satisfy, for every
+root vector $c$ of a tree forcing entry with the updated records,
+\[
+ (c_i-y)u\ge d-\sum_{j\ne i} b_j c_j,\qquad 0\le u\le b_i .
+ \tag{C}\label{eq:cuts}
+\]
+The singleton $e_i$ forces $u\ge d/(1-y)>0$. A violated constant
+constraint or a lower bound above $b_i$ gives a child root already
+crossing $y$ with $b$-weighted cost below $G$. If opposing bounds
+conflict, take their roots $c,f$ with $c_i>y>f_i$. Mix them with
+probability $(y-f_i)/(c_i-f_i)$ on $c$. The mean records $y$ and has
+cost below $G$ by cancellation of $u$. Reveal the child after this
+record. Extra crossings can only help. Backward induction uses finite
+lists of singletons, inherited roots and these pairwise mixtures.
+Thus the inequalities characterize feasibility and both extrema are
+attained, rationally for rational prices. In the other direction,
+on a forcing tree the expected collection cannot exceed the weighted
+root cost, by conditioning its terminal vector at each purchase.
+
+\paragraph{Scaling and suprema.}
+For $0<\epsilon<1$ simulate the word at prices
+$(1-\epsilon)\lambda y$ on the processes, starting at time zero and
+serializing simultaneous jumps by label and then by increasing price
+within each label. Add all weights charged at a tick. These weights
+are adapted, and each observation covers its reduced prices. Every
+positive required threshold reached by $V/\lambda$ is then recorded
+in finite time, even for an unattained supremum. Thus entry of $V/\lambda$ implies
+collection at least $(1-\epsilon)\lambda g$. For $g>0$ the
+probability is at most $K/((1-\epsilon)\lambda g)$.
+Let $\epsilon\downarrow0$. In particular a rule with common
+budget $b$ and positive guarantee $G$ gives $\kappa_K\le b/G$
+for the bare game.
+Conversely, uniformly permute a forcing tree of positive root sum $g$
+and scale it by $K/g$. Each initial expectation is one, so one can
+prepend a deterministic unit vector before the reveal.
+Extend the leaves constantly. The event then holds surely at scale $K/g$. This proves
+$g_K=1/\kappa_K$. More generally, for $g>0$, scaling by $\lambda$ and activating
+with probability $\min(1,K/(\lambda g))$, with zeros otherwise,
+gives valid inputs forcing the event on activation. In particular
+$\phi_K$ is precise at every interior level (\TGD,
+Proposition~F.5(d)). Take $\lambda=K\kappa_K/\alpha$ and activation
+probability $\alpha$ for an optimal tree.
+
+\begin{lemma}[Complementary slackness]\label{lem:tight}
+Run an optimal rule on an optimal tree. At every positive-probability
+prefix, including within a serialized jump, the nominal collection $L$,
+remaining budgets $b$ and current vector $v$ satisfy
+\[
+                         g-L=b\cdot v .
+\]
+Every positive purchase is at the exact observed price. All budgets
+are positive while the deficit is positive.
+\end{lemma}
+\begin{proof}
+For terminal vector $Z$, final budgets $b^f$ and final collection $L^f$,
+the nonnegative quantities
+\[
+ L^f-g,\qquad \sum_{\rm letters}w(v_i-y),\qquad b^f\cdot Z
+\]
+have expectations summing to zero, since each $wv_i$ can be replaced
+in expectation by $w Z_i$. They vanish pathwise on the support.
+Condition on a prefix and apply the same identity to the remaining
+purchases. An exhausted label could alone advance to price one without
+paying anything more, which rules out a positive deficit.
+\end{proof}
+
+\section{Sharing a stopping budget across ranks}\label{sec:groups}
+
+We prove the upper bound in Theorem~\ref{thm:bounds}. Think of
+$x=ay$ as the price in units of log account growth, for a large
+rate $a$. A label that has spent a fraction $t$ of the account
+can be valued at its actual level or as if it had advanced to a
+higher level $z$ with credit $x_z t$. Call the latter choice
+\emph{active}. A small purchase may change the maximizing choice,
+raising the credit at the highest price even when the purchase
+was at a much lower price.
+
+We subtract a convex cost for the active labels together. Its
+marginal cost increases with the chosen level fast enough to
+control the change. For small total credit the relevant kernel
+is close to $\min(s,t)(1-\max(s,t))$. The first factor controls
+small spent fractions, the second those near one. A change of
+exponent leaves a strict gain when account growth dilutes all the
+fractions. This allows a group of relative width $(\log a)^{-10}$.
+
+\subsection{The active profile and its marginal cost}\label{sec:profile}
+
+Put
+\[
+ \begin{gathered}
+ H=\log a,\quad d=H^{-10},\quad \beta=1-H^{-1},\quad L=1000H,\\
+ J=a^{20},\quad Y=a^{-100},\quad \eta=a^{-40}.
+ \end{gathered}
+\]
+Throughout the group proof $a$ is sufficiently large. All constants in $O(\cdot)$
+are absolute. Consider
+\[
+ 0<x_1<\cdots<x_n\le Y,\qquad x_n\le(1+d)x_1,\qquad n\le a^2 .
+\]
+The notation includes a singleton. Write $D_l=x_{l+1}-x_l$ for $l<n$, and
+\[
+ v_z=x_1+(x_z-x_1)/d,\qquad \alpha_z=d v_z/x_z .
+\]
+Thus $x_z\le v_z\le2x_1$, $\alpha_z\le2d$, and $d(v_{z+1}-v_z)=D_z$.
+
+\paragraph{Account dynamics.}
+Start with account $B=1$. At a visit to $x_j$, spend weight $Bu$, $0\le u\le1-t$,
+where $t$ is this label's past total weight divided by $B$. The actual price is
+$x_j/a$. Raise $t$ to $t+u$, then divide \emph{all} fractions by $1+x_j u$,
+multiplying $B$ by that same factor. Consequently $B=1+a C$ for cumulative
+earnings $C$, and $\sum_i x_1 t_i\le1$, since all purchases were at scaled prices
+at least $x_1$. Work up to and including the first visit giving any count $N_j$
+of distinct visitors to $x_j$ with $x_j N_j\ge a/(1+1/a)$. Each label visits in
+sequence from level one. Hence the number of seen labels times $x_1$ is at most
+$a+Y$, and $\sum_j x_j N_j\le 2an$ throughout. Omitting one label preserves the
+upper bounds.
+
+\paragraph{The penalty.}
+For a set $A$ of active labels, each with endpoint $z_i$ and fraction $t_i$, put
+\[
+ \begin{gathered}
+ T_A=\sum_{i\in A}x_{z_i}t_i,\qquad
+ F(t)=t^\beta/(1-t),\quad F(1)=+\infty,\\
+ W_A(r)=\sum_{i\in A}v_{z_i}(1-t_i)\ind_{\{0<r\le F(t_i)\}} .
+ \end{gathered}
+\]
+Here $F$ denotes the profile cutoff within this section. Before the
+purchase $T_A\le(1+d)x_1\sum_i t_i\le2$ and $\sum_i v_{z_i}\le3a$. Define
+\begin{equation}\label{eq:act2}
+ \begin{aligned}
+ h_r(w)&=\min\{Lw,\,1/[1000H(r+J^{-1})]\},\\
+ G(A)&=\int_0^J\int_0^{W_A(r)} h_r(w)\,dw\,dr,\\
+ g_A(s)&=(1-s)\int_0^{\min(J,F(s))}h_r(W_A(r))\,dr .
+ \end{aligned}
+\end{equation}
+We also use $G$ for the same functional of a profile $W$.
+
+\paragraph{Tangent bound.}
+The integrand defining $G$ as a function of $W$ is convex, with derivative $h_r$
+of Lipschitz constant $L$. Adding one active label at $z,s$ costs $v_z g_A(s)$ to
+first order. For any change $\Delta W$ the error above the tangent is between
+zero and $(L/2)\int(\Delta W)^2$. In particular a single addition costs at most
+$v_z g_A(s)+L v_z^2/2$, since $(1-s)^2 F(s)\le1$ for $s<1$, and at one the
+profile is zero. The analogous bound for changing $v_z$ uses the square of the
+difference.
+
+\paragraph{Kernel bounds.}
+Marginals are monotone in the profile and subadditive under addition of profiles,
+by the same properties of $h_r$. Also $0\le g_A(s)\le (1-s)/16$ by integration of
+the cap, since $\log(1+J^2)/(1000H)<1/16$. With
+\[
+ k_J(s,t)=(1-s)(1-t)\min\{J,F(s),F(t)\},
+\quad k(s,t)=\min(s,t)(1-\max(s,t)),
+\]
+we have
+\begin{equation}\label{eq:act3}
+ \begin{gathered}
+ k(s,t)-J^{-1}\le k_J(s,t)\le \min(s,t)^\beta(1-\max(s,t)),\\
+ g_A(s)\le L\sum_{i\in A}v_{z_i} k_J(s,t_i).
+ \end{gathered}
+\end{equation}
+Indeed truncation matters only if $1-\max(s,t)\le J^{-1}$, and the upper formula
+is exact without truncation. For $0\le t\le1$, $t^\beta\le e^{20}(t+J^{-1})$ by
+splitting at $J^{-1}$. Thus $\sum v_z t^\beta=O(T_A+a^{-19})$. If
+$T_A\le H^{-4}$, the cap is inactive everywhere. In fact
+$rW_A(r)\le\sum v_z t^\beta$, $W_A(r)\le 3a$, so
+$L^2(r+J^{-1})W_A(r)=O(H^2)(T_A+a^{-19})<1$ for all large $a$. In this case the
+upper bound on $g_A$ in \eqref{eq:act3} is equality and $G=(L/2)\int W_A^2$.
+
+\paragraph{Concavity and dilution.}
+The function $g_A$ is concave, zero at zero and one. It satisfies
+\begin{equation}\label{eq:act4}
+ \begin{aligned}
+ g_A(\rho s)&\ge \rho^\beta g_A(s) &&(0\le\rho\le1),\\
+ g_A(t)-g_A(s)&\ge -O(L)(T_A+a^{-19})(t-s) &&(t\ge s).
+ \end{aligned}
+\end{equation}
+Indeed the primitive of $h_r(W_A(r))$, held constant beyond $J$, is nonnegative,
+nondecreasing and concave, since the integrand is nonincreasing in $r$. For such
+a primitive $f$, $v f(u/v)$ is concave by taking the convex combination with
+weights proportional to $v$, and nondecreasing in $u$. Substitute
+$u=s^\beta,v=1-s$ and extend continuously. For the first inequality use
+$F(\rho s)/F(s)=\rho^\beta(1-s)/(1-\rho s)$ at interior points and concavity of
+$f$ from zero. The second follows from monotonicity of $f$ and
+$f(J)\le L\sum v_z t^\beta$. We will also use that $g_A(t)/t$
+is nonincreasing and $g_A(t)/(1-t)$ nondecreasing where defined.
+
+\subsection{The objective and a comparison of assignments}
+
+At a state, each seen label is at some level $m_i$. An assignment $A$ leaves it
+inactive or selects an endpoint $m_i\le z_i\le n$. Unseen labels are omitted. Let
+$p$ be a probability vector on levels, with prefix masses $P_l=\sum_{h\le l}p_h$.
+Put
+\[
+ b_m(p)=\sum_{h\le m}x_h p_h=x_mP_m-\sum_{l<m}D_lP_l,\qquad b_0=0.
+\]
+The objective sums $-H^{-1}\sum p_h\log p_h$ (zero terms by continuity) and the
+following label scores, then subtracts $dG(A)$.
+\begin{equation}\label{eq:act5}
+ \begin{array}{ll}
+ b_m(p) &\text{inactive},\\[2pt]
+ x_z t-\sum_{l<z}D_lP_l &\text{active at }z .
+ \end{array}
+\end{equation}
+In the second line the old level $m$ appears only through $z\ge m$. Relative to
+inactivity the change before the penalty is $x_z t-\E_p c_{mz}(h)$, where
+\[
+ c_{mz}(h)=x_m\ind_{h\le m}+\sum_{m\le l<z}D_l\ind_{h\le l}.
+\]
+This is nonincreasing in $h$, equals $x_z$ on the first $m$ levels, and increases
+pointwise with $z$. Use zero for inactivity and let $c_A$ be the sum. Write
+$b(h)=\sum_i x_h\ind_{h\le m_i}$. Maximizing over $p$ gives
+\begin{equation}\label{eq:act6}
+ \begin{gathered}
+ Z_A=\sum_h e^{H(b(h)-c_A(h))},\qquad
+ p^A_h=e^{H(b(h)-c_A(h))}/Z_A,\\
+ M_A=H^{-1}\log Z_A+T_A-dG(A).
+ \end{gathered}
+\end{equation}
+Substitution gives an objective gap $H^{-1}\sum p_h\log(p_h/p^A_h)$, nonnegative
+by $\log x\le x-1$ with equality only at $p^A$. Set $M=\max_A M_A$. The maximum
+is over a finite set.
+
+An assignment is \emph{eligible} if $M_A\ge M-\eta$ and the inequalities below
+hold for every seen label with $p=p^A$ and its prefixes $P$.
+\begin{equation}\label{eq:act7}
+ \begin{array}{ll}
+ x_z t-\E_p c_{mz}-d v_z g_A(t)\ge-\eta x_z &\text{if active},\\
+ t\le P_m+\alpha_m g_A(t)+\eta &\text{if inactive},\\
+ t\le P_z+g_A(t)+\eta &\text{if active at }z<n .
+ \end{array}
+\end{equation}
+Every maximizer is eligible, even with $O(LY/d)$ in place of the tolerances. At
+fixed $p$, compare respectively with deleting the active label, adding it at $m$,
+and advancing its endpoint one step. The tangent errors for deletion and
+insertion, divided by
+$x_z$ and $x_m$ respectively, are at most $2dLY$. In the last case the linear
+gain is $D_z(t-P_z-g_A(t))$ and the error at most $L D_z^2/(2d)$. Dividing by the
+actual gap $D_z$ gives at most $LY/(2d)$,
+uniformly in that gap. In particular an active label satisfies
+$P_m\le t+\eta$ and $d g_A(t)\le t+\eta$.
+
+\begin{lemma}[Comparison]\label{lem:comparison}
+Let $A,B$ be two eligible assignments of the same state, with $B$
+here denoting an assignment. Use $p,P$ for $A$, $q,Q$ for $B$. Suppose
+$p_j\ge a^{-6}$ and $T_B\le H^{-6}$. Let $s$ solve
+\[
+                   s-\alpha_j g_A(s)=P_j.
+\]
+Then
+\begin{equation}\label{eq:act8}
+                   s\le Q_j+g_B(s)+a^{-8}.
+\end{equation}
+\end{lemma}
+The solution is unique in $[0,1]$, since the left side is convex, starts at zero,
+ends at one and is strictly increasing wherever positive. In particular
+$s\ge a^{-6}$. We allow $s=1$. The comparison is asymmetric. The purchase will
+use the largest root over eligible assignments, and only the assignment tested
+against it needs small $T_B$.
+
+\begin{proof}
+Order the choices for each label by inactivity first and then increasing
+endpoint. Let $C$ be the coordinatewise smaller of $A,B$. Denote its optimizing
+law by $r$ and prefixes by $R$. The density ratios $p/r,q/r$ are nondecreasing
+since the added costs are nonincreasing. Thus $P_l,Q_l\le R_l$ (the mean ratio on
+a prefix is at most the overall mean). Also
+\begin{equation}\label{eq:act9}
+ 0\le \log(Z_C/Z_A)\le H(T_A+\eta),\qquad
+ 0\le \log(Z_C/Z_B)\le H(T_B+\eta).
+\end{equation}
+Indeed $G$ is nondecreasing under endpoint increases, and \eqref{eq:act6} with
+near optimality gives the bounds. For a change from $A$ or $B$ partway toward
+$C$, the same calculation gives the upper bound
+$H(T_{\rm old}-T_{\rm new}+\eta)$, since the original assignment is eligible and
+the changed assignment has value at most $M$.
+
+\paragraph{The change from $B$ to $C$.}
+Suppose \eqref{eq:act8} fails. Then $g_B(s)<s$ and $j<n$. Put $D=R_j-P_j$. We first show
+\begin{equation}\label{eq:act10}
+                 R_j-Q_j\le \tfrac14 g_B(s)+O(a^{-18}).
+\end{equation}
+Consider labels where $B>C$, and put $w_i=x_{z_i^B}$ for these labels. Write the
+individual difference in costs as a sum of prefix indicators with nonnegative
+coefficients totaling at most $w_i$. For every index $l$ occurring there,
+\begin{equation}\label{eq:act11}
+                     1-R_l\le 2(1-t_i)+\eta.
+\end{equation}
+Indeed $A$ is either inactive or has a lower endpoint. Apply the second or third
+line of \eqref{eq:act7} there and $g_A(t)\le(1-t)/16$. Specifically, the first
+possible index is the old level $m_i$ if $A$ is inactive, and the lower endpoint
+$z_i^A$ otherwise. Thus $t_i\le P_l+(1-t_i)/16+\eta$ at every such index and
+$P_l\le R_l$.
+
+First lower only the choices with $t_i\le s$ to $C$, giving prefixes $Q'$. The
+complementary mass above $j$ is divided by at most
+$\exp(H(\sum_{t_i\le s} w_i t_i+\eta))$ by \eqref{eq:act9}, since all
+unnormalized masses increase. Moreover
+$1-Q_j\le e^{H(T_B+\eta)}(1-R_j)\le 3(1-s)$
+by \eqref{eq:act9} and $1-P_j=1-s+\alpha_j g_A(s)$. Hence
+\[
+ Q'_j-Q_j\le 3H(1-s)\Big(\sum_{t_i\le s}w_i t_i+\eta\Big).
+\]
+In this estimate and \eqref{eq:act12}, sums are over $B>C$. By \eqref{eq:act3},
+the cap is inactive for $B$, so
+\begin{equation}\label{eq:act12}
+ g_B(s)\ge L\left((1-s)\sum_{t_i\le s} w_i t_i
+             +s\sum_{t_i>s}w_i(1-t_i)-3a/J\right).
+\end{equation}
+Thus $Q'_j-Q_j\le (3H/L)g_B(s)+O(Ha/J+H\eta)$, so $Q'_j<s$ under the supposed
+failure. Also $H\sum_{t_i>s}w_i\le H T_B+H\sum_{t_i>s}w_i(1-t_i)<1/10$ by
+\eqref{eq:act12}, $g_B(s)<s$, $s\ge a^{-6}$. Indeed the last bound is at
+most $H^{-5}+H/L+3Ha/(Js)$.
+
+The remaining tilt taking $Q'$ to $R$ has log weights
+$f(h)=H\sum_{t_i>s}(c_{i,B}-c_{i,C})(h)$ in $[0,1/10]$, using individual costs.
+If $q'$ denotes the intermediate law, then
+\[
+ R_j-Q'_j\le Q'_j\,\E_{q'}(e^{f(1)}-e^{f(h)})
+           \le 2Q'_j\,\E_r(f(1)-f(h)).
+\]
+For the first inequality bound the tilted prefix numerator by
+$Q_j^\prime e^{f(1)}$ and the denominator from below by one after subtraction.
+For the second use $e^{f(1)}-e^{f(h)}\le e^{1/10}(f(1)-f(h))$ and
+$q^\prime_h/r_h\le e^{1/10}$, with $e^{1/5}<2$. By \eqref{eq:act11} this last
+bound is at most $2sH\sum_{t_i>s} w_i(2(1-t_i)+\eta)$. Summing and using
+\eqref{eq:act12}, $L=1000H$ and $\sum w_i\le3a$ proves \eqref{eq:act10}. The
+complementary mass argument also covers $j=n$, when both masses are zero.
+
+\paragraph{The marginal for $A$.}
+We next prove, still under failure,
+\begin{equation}\label{eq:act13}
+            \alpha_j g_A(s)\le o(1)(D+g_B(s))+O(a^{-17}).
+\end{equation}
+This is where a count bound alone would be inadequate. All small factors below are uniform.
+
+The part of $A$ also active in $B$ has marginal at most $2g_B(s)$, since the
+$v_z$'s differ by a factor at most two. Use subadditivity to bound the remaining
+parts separately. Among labels active only in $A$, first consider those with
+$g_B(t)\ge t/(8d)$. If nonempty, take the largest such $t_0$. Necessarily
+$t_0<s$, since $g_B(s)<s$ and $g_B(t)/t$ is nonincreasing for $t>0$. The profile
+of this part vanishes beyond $F(t_0)$, so its marginal at $s$ is at most
+$(1-s)g_A(t_0)/(1-t_0)$. By \eqref{eq:act7}, $d g_A(t_0)\le t_0+\eta$. Since
+$g_B(s)/(1-s)$ is nondecreasing on $[0,1)$, the contribution after multiplication
+by $\alpha_j$ is at most $16d g_B(s)+2\eta$, also at one by continuity.
+
+For the remaining labels active only in $A$, write $z=z_i^A$, $m=m_i$, $t=t_i$.
+We have $g_B(t)<t/(8d)$. Split at $m\le j$.
+
+\emph{For $m\le j$} we claim
+\begin{equation}\label{eq:act14}
+                 H(1-s)\sum_{m\le j} x_m t
+                   \le O(H^4)(D+Ha\eta).
+\end{equation}
+Take any subset $I$ of this part with $\sum_I x_m t\le H^{-4}/4$. Add it to $B$,
+activating at the initial endpoints $m$, and denote the added assignment alone by
+$I_m$. Both the old and enlarged costs are quadratic by
+Section~\ref{sec:profile},
+since $H^{-6}+H^{-4}/4\le H^{-4}$ eventually. The increase in $dG$ equals
+\[
+ d\sum_I v_m g_B(t)+\tfrac d2\sum_I v_m g_{I_m}(t)
+   \le \tfrac14\sum_I x_m t+\tfrac{1+d}{2}\sum_I x_m(t+\eta).
+\]
+The first term uses $v_m\le2x_m$ and $g_B(t)<t/(8d)$.
+For the second term, $W_{I_m}\le W_A$, $v_m\le v_z$ and \eqref{eq:act7} give
+$d v_m g_{I_m}(t)\le x_z(t+\eta)$. The coefficient left on the credit is at least
+$1/4-d/2\ge1/5$. Hence near optimality of $B$ gives
+\begin{equation}\label{eq:act15}
+ \tfrac H5\sum_I x_m t
+ \le -\log\E_q\exp\left(-H\sum_I x_m\ind_{h\le m}\right)+O(Ha\eta).
+\end{equation}
+The right side can only increase on replacing $q$ by $r$. Indeed $Q_l\le R_l$,
+and the exponential is nondecreasing in $h$, so its expectation under $q$ is at
+least its expectation under $r$ by summing its nonnegative increments. Starting
+from $r$, this tilt is supported in the first $j$ positions in the sense that it
+is one afterwards. Its new prefix is at least $P_j$, because all remaining costs
+to reach $A$ are nonincreasing. For $R_j<1$, the negative log expectation is
+therefore at most $\log((1-P_j)/(1-R_j))$, by comparing complementary masses. If
+$D\ge(1-s)/2$, \eqref{eq:act14} follows directly from the total credit bound (and
+is trivial at $s=1$). Otherwise $1-R_j\ge (1-s)/2>0$, and the logarithm is at
+most $2D/(1-s)$. Partition this part greedily into $O(H^4)$ subsets as above,
+since each entry is at most $Y$, the sum is at most two and
+each completed subset except the last has mass at least $H^{-4}/8$. Summing
+\eqref{eq:act15} proves \eqref{eq:act14}.
+
+\emph{For $m>j$} write $W=\sum_{m>j} x_m$ over this remaining part. On the prefix
+through $j$, the additional costs going from $C$ to $A$ are at least $W$. Thus
+$P_j\le e^{-HW} Z_C/Z_A$, so \eqref{eq:act9} and $P_j\ge a^{-6}$ imply
+$HW\le 9H$. Moreover
+\begin{equation}\label{eq:act16}
+       P_j H\sum_{m>j} x_m(1-t)
+          \le (1+HW)D+P_j HW\eta.
+\end{equation}
+Indeed tilt $p$ by $f(h)=H\sum_{m>j}x_m \ind_{h\le m}$ alone (log weights). The
+resulting prefix is at most $R_j$. Its increase is at least
+$P_j\E_p[1-e^{-(HW-f(h))}]$, by bounding the normalizer by $e^{HW}$. Use
+$1-e^{-u}\ge u/(1+HW)$ on this interval and $P_m\le t+\eta$ from \eqref{eq:act7}.
+
+\paragraph{Combining the estimates.}
+Any subcollection $I$ contributes at most
+\[
+ \alpha_j g_{A|I}(s)\le O(dL)\left(\sum_{i\in I}x_{m_i} k(s,t_i)+a/J\right)
+\]
+by \eqref{eq:act3}, since $v_z\le2x_m$ and
+$\min(s,t)^\beta\le e^{20}(\min(s,t)+J^{-1})$. Thus the contribution to
+$\alpha_j g_A(s)$ of the part in \eqref{eq:act14} is at most
+$O(dH^4)(D+Ha\eta)+O(dLa/J)$, since $k(s,t)\le t(1-s)$. For \eqref{eq:act16} it
+is at most $O(dL)s\sum_{m>j}x_m(1-t)+O(dLa/J)$, using $k(s,t)\le s(1-t)$. First
+use $W\le9$ here. By \eqref{eq:act10} and failure,
+$D\le s+g_B(s)/4+O(a^{-18})\le 2s$. The bounds just obtained and $g_B(s)<s$ give
+$s-P_j=o(s)$, since $dH^4,dL\to0$ and $s\ge a^{-6}$. Now $s\le2P_j$, so use
+\eqref{eq:act16} to replace the last part by $O(dH)(D+H\eta)+O(dLa/J)$. Together
+these prove \eqref{eq:act13}.
+
+Finally, $s-Q_j=(s-P_j)-D+(R_j-Q_j)$. Equations \eqref{eq:act10} and
+\eqref{eq:act13} give $s-Q_j\le g_B(s)/2+O(a^{-17})$, contradicting failure.
+\end{proof}
+
+\subsection{The rule and the one-step inequality}
+
+At a visit to $x_j$ erase just the visiting label from the pre-move state for
+purposes of the calculation. For each eligible assignment $A$ of the remaining
+state with $p_j^A\ge a^{-6}$, form the root $s$ of $s-\alpha_j g_A(s)=P_j^A$ as
+in Lemma~\ref{lem:comparison}. Let $S$ be the largest of these numbers, or zero
+if the list is empty. On the visiting label with fraction $t$ use
+\[
+                         u=(S-t)_+,\qquad s^+=t+u .
+\]
+All choices are finite, with unique scalar roots. No tie-breaking assumption
+about the maximizing assignments is used.
+
+\begin{lemma}[One step]\label{lem:step}
+For the full state objective \eqref{eq:act5}--\eqref{eq:act6}, uniformly over moves,
+\begin{equation}\label{eq:act17}
+                      M_{\rm new}-M_{\rm old}\le x_j u+O(x_j a^{-6}).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix any maximizing assignment of the full new state and denote its restriction to
+the other labels by $B'$. In the rest of this section let $q,Q$ be the law and
+prefixes obtained by \eqref{eq:act6} \emph{on the erased state} for $B'$. Write
+$\rho=1/(1+x_j u)$. The other labels' new fractions are the old ones times
+$\rho$.
+
+\paragraph{Erasure.}
+First, $B'$ is eligible on the erased pre-move state. Indeed the total score of a
+single label at fixed distribution is $O(Y)$ in absolute value, including its
+incremental penalty by Section~\ref{sec:profile}. To bound changes on the other
+labels put
+\[
+ w_t(r)=(1-t)\ind_{0<r\le F(t)},\qquad 0<r<J .
+\]
+For $|s-t|\le Y$,
+\[
+              \int_0^J |w_s-w_t|\,dr\le O(J^2 Y^\beta).
+\]
+The truncated endpoint is $\min(J,F(t))$. Where $F(t)\le J$, $1-t\ge 1/(3J)$ for
+large $J$ (separate $t\le1/2$ and $t>1/2$). Use
+$|s^\beta-t^\beta|\le |s-t|^\beta$ by subadditivity, and if the interval
+straddles the cutoff compare at the cutoff. The height change adds at most $JY$.
+Hence for the other labels the profile changes in $L^1$ by $O(aJ^2Y^\beta)$. The
+resulting change of $G$ is $O(La^2 J^2Y^\beta)$ since $W\le 3a$. The total change
+in the objective, uniformly over assignments and extensions, is $o(\eta)$,
+including the change of linear credits $O(aY)$. This gives near optimality by
+restriction and extension (extend an erased maximizer by inactivity).
+
+The full new optimizing law differs from $q$ on any event by $O(HY)$, since the
+additional score before entropy changes each log weight by $O(HY)$. Uniformly in
+$s$ the change of $g$ from the profile change, including the added label, is
+$O(L(aJ^2Y^\beta+Y))$, using $\int w_t\le1$. Changing its argument by $Y$ costs
+$O(LaJ^2 Y^\beta)$ by the same estimate on $w_t$. All these quantities, as well
+as $LY/d$, are $o(\eta)$ since $Y^\beta=e^{100}Y$. The three normalized local
+inequalities \eqref{eq:act7} therefore transfer from the full maximizer to $B'$.
+For the first one use $0\le c_{mz}\le x_z$ and the pointwise relative bound
+$e^{O(HY)}$ on the two laws.
+
+\paragraph{Dilution surplus.}
+The erased objective at the new fractions with this assignment falls from its old value by at least
+\begin{equation}\label{eq:act18}
+                      x_j u\,T_{B'}/(3H)-O(x_j u a\eta) .
+\end{equation}
+Indeed the erased log partition is unchanged and the linear loss is
+$(1-\rho)T_{B'}$. By convexity the saving on the penalty is at most
+\[
+ d\sum_{B'}v_z(g_{B'}(t_i)-g_{B'}(\rho t_i))
+ \le (1-\rho^\beta)(T_{B'}+3a\eta)
+\]
+by \eqref{eq:act4} and \eqref{eq:act7}. On $[1/(1+Y),1]$ the derivative of
+$v^\beta$ is at most $1-1/(2H)$ for large $a$. Also $1-\rho=x_j u/(1+x_j u)$.
+This proves \eqref{eq:act18}.
+
+\paragraph{Restoring the visitor.}
+Write $g=g_{B'}$. With the visiting label the candidate scores at fraction $v$,
+using the erased pre-move law and marginal, are
+\begin{equation}\label{eq:act19}
+ b_m(q)\quad\text{or}\quad
+ A_z(v)=x_z v-\sum_{l<z}D_l Q_l-d\,v_z g(v),\qquad z\ge m.
+\end{equation}
+At the old state these give lower bounds, up to $O(LY^2)$, on the amount that can
+be added to the erased objective for $B'$, by testing the same $q$ and using the
+tangent error. At $j>1$ the old level is $j-1$, so any $z\ge j$ is a legal old
+endpoint. At $j=1$ the old contribution is zero and $A_z(0)\le0$ is still a lower
+bound. At the new state the chosen score in \eqref{eq:act19} at $m=j,v=s^+$ is an
+upper bound up to $o(x_j\eta)$ on the increment over the new erased objective for
+$B'$. Indeed the erased part at the full optimizing law is bounded by its own
+maximum. For the added label use the lower tangent for the penalty, then replace
+the full law, the new marginal and $\rho s^+$ by $q,g,s^+$, respectively. The
+errors just bounded are multiplied by $O(x_j)$, since all the group prices are
+comparable. Also $LY^2$ in the old bound can throughout be taken as
+$O(L x_j^2)=o(x_j\eta)$.
+
+We compare these scores, leaving \eqref{eq:act18} available to pay an excess.
+
+\emph{Inactive.} If the new label is inactive and $q_j<a^{-6}$, the increase over
+old inactivity is $x_j q_j$. Otherwise, for inactive status with $q_j\ge a^{-6}$,
+compare with $A_j(t)$. The difference is $x_j(Q_j-t+\alpha_j g(t))$. The root for
+$B'$ occurs in the list. If $t$ is at or beyond this root, the difference is
+nonpositive. If below, use \eqref{eq:act4} between $t$ and the root, whose
+distance from $t$ is at most $u$. The difference is at most
+\begin{equation}\label{eq:act20}
+                      x_j u\{1+O(dL)(T_{B'}+a^{-19})\}.
+\end{equation}
+
+\emph{Active with zero purchase or large credit.} For a new active endpoint
+$z\ge j$ compare with the same endpoint before the move. By \eqref{eq:act4} its
+increase is bounded by \eqref{eq:act20} plus $(x_z-x_j)u$. This is sufficient if
+$u=0$ or $T_{B'}>H^{-6}$, since $x_z-x_j\le d x_j$ and $d=o(H^{-7})$.
+
+\emph{Active with small credit.} Suppose now that $T_{B'}\le H^{-6}$ and $u>0$.
+Then $s^+=S$ comes from an eligible assignment, so \eqref{eq:act8} applies with
+$B'$ as the second assignment. Exactly
+\[
+       A_z(S)-A_j(S)=\sum_{l=j}^{z-1}D_l(S-Q_l-g(S))\le d x_j a^{-8}.
+\]
+Use the old endpoint $j$ and \eqref{eq:act20} for $A_j(S)-A_j(t)$.
+
+Since $dL=o(1/H)$, \eqref{eq:act18} absorbs the terms proportional to $T_{B'}$,
+including the price difference in the large-credit case. In this subtraction, the
+same erased assignment $B'$ is used to lower bound the old maximum and to
+evaluate the chosen new maximizer. This proves \eqref{eq:act17}.
+\end{proof}
+
+\paragraph{Growth at the required count.}
+Initially $M=(\log n)/H\le2$. On reaching the required count, test the point mass
+at that price with all labels inactive to see $M\ge a/(1+1/a)$. Summing
+\eqref{eq:act17} costs $O(a^{-6}\cdot 2an)=o(1)$ in errors. Thus
+$\sum_{\rm visits}x_j u\ge a-3-o(1)$. Since $\log(1+x_j u)\ge(1-Y)x_j u$, the
+resulting account satisfies
+\begin{equation}\label{eq:act21}
+                              \log B\ge a-5.
+\end{equation}
+
+\subsection{Covering all ranks}\label{sec:assembly}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bounds}, upper bound]
+Write $X=\log K$ and $\psi=\log X$.
+
+Set $a=\psi+\log\psi+10\log\log\psi$, $R_0=\lceil a^{101}\rceil$ for large $K$.
+For $r\ge R_0$ start the rank mesh at $K$ and replace the last rank $m>R_0$ by
+$\max(R_0,\lceil m/(1+1/a)\rceil)$ until done. It decreases strictly. Every rank
+$r$ in this range has a mesh point $r'$ with $r\le r'\le (1+1/a)r$. Thus an
+$r$-trigger supplies the required count for $x=a/r'$. These prices satisfy
+$x\le Y$. Group them from lowest to highest, taking each maximal consecutive
+group of ratio at most $1+d$. Except possibly at the last step, successive log
+prices differ by at least $1/(3a)$ for large $a$, since the rounded ratio of
+consecutive ranks in the decreasing direction is at most $1/(1+1/a)+1/R_0$. This
+gives $n\le a^2$. The starts of consecutive groups have ratio greater than $1+d$,
+giving $O(1+X/d)$ accounts.
+
+For each $r<R_0$ use an individual account initially one at price $1/r$. If
+$r>a$, multiply it on each visit by $(1-a/r)^{-1}$ and spend its new value in
+weight. It equals $1+aC$ and reaches at least $e^a$ in $r$ visits. If $r\le a$,
+on the first visit spend $(e^a-1)r/a$ to make the account $e^a$, then stop. Each
+label's total weight in any one account is at most that account, including in the
+groups.
+
+Scale all initial accounts and all weights by $e^{5-a}$ and stop when their sum
+first reaches one, buying only the required fraction on the last move. Here the
+sum refers to the \emph{account values}. The per-label bound by the sum persists
+on a partial move by linear interpolation. With $N$ accounts, the starting sum is
+\[
+          N e^{5-a}=O\big((a^{101}+X(\log a)^{10})e^{-a}\big)=O(1/a),
+\]
+since $e^a=X\psi(\log\psi)^{10}$, $a/\psi\to1$ and $\log a/\log\psi\to1$. By
+\eqref{eq:act21} or the individual account calculation, a trigger forces
+stopping, possibly earlier than the trigger. The earnings are then
+$(1-Ne^{5-a})/a$. Use Section~\ref{sec:game}, ignoring unused grid levels, to
+obtain $\kappa_K\le a+O(1)$. This is a finite rule even though evaluating its
+objective can be expensive. No measurable selection over an infinite path space
+is required.
+\end{proof}
+
+\section{Martingale lotteries with overlapping continuations}\label{sec:lower}
+
+We work at unit Simes scale. A tree of root sum $1/z$ forcing
+$T\ge1$ certifies factor $z$. Zero extension preserves such a
+certificate. We first quantify the loss in using disjoint equal
+blocks at every stage. This will also supply finite starting trees
+for the induction.
+
+\subsection{The best equal-block composition}
+
+The operation of \TGD, Lemma 5.10, on a factor $z\le b$ in dimension
+$m$ gives a factor
+\[
+                       f_b(z)=\frac{z}{1-(1-z/b)^b}
+\]
+in dimension $bm$, for an integer $b\ge2$. Indeed, try $b$ blocks
+successively with conditional win probability $z/b$, stopping at the
+first win. On a win use the tree in that block with its labels
+uniformly permuted, and use zero elsewhere. The all-failure terminal
+vector is zero. Before its trial, each member of a reached block has
+conditional terminal mean $(z/b)/(zm)=1/(bm)$. Total failure hence
+forces the last rank, and the root cost is the probability of a win
+divided by $z$. Starting at $z=1$, any fixed target is reached
+in finitely many steps by keeping $b$ larger than that target.
+Until the target is reached the denominator of $f_b$ is bounded
+away from one.
+
+\begin{proposition}\label{prop:blocks}
+Let $L_K$ be the largest factor from $1$ by these compositions with
+product of block counts at most $K$, allowing weakening of an input
+factor. Then
+\[
+                 L_K=\psi+\log\psi-\log\log\psi-\log2+o(1).
+\]
+\end{proposition}
+
+\begin{proof}
+The lower estimate is the composition construction of \TGD,
+Appendix E.1. For completeness one can take, at stage $i$,
+$b_i=\max\{\lceil(\log(i+e^e))^2\log\log(i+e^e)\rceil,
+\lceil z_{i-1}\rceil\}$. With $z_0=1$ and $z_i=f_{b_i}(z_{i-1})$, a step increases
+$z$ by at most $z/(e^z-1)\le1$. Moreover $e^{z_i}-e^{z_{i-1}}\le
+C z_{i-1}$ for an absolute $C$, using $e^u-1\le(e-1)u$ for
+$0\le u\le1$. Thus $e^{z_i}\le e+C i z_i$ and $z_i=O(\log(i+1))$.
+Hence the first term in the maximum defining $b_i$ eventually dominates.
+Now $z_{i-1}^2/b_i=o(1)$, so
+$(1-z_{i-1}/b_i)^{b_i}=(1-o(1))e^{-z_{i-1}}$.
+The increment of $e^z$ is at least $(1-o(1))z$. Summing first with
+$z\ge1$ gives $z_i\ge\log i-o(1)$, and summing again gives
+$e^{z_d}\ge(1-o(1))d\log d$. For $K_d=\prod_{i\le d}b_i$,
+$\log K_d\sim 2d\log\log d$ by summing the log counts. For
+$K_d\le K<K_{d+1}$, therefore,
+$\psi=\log d+\log\log\log d+\log2+o(1)$. This yields the lower bound.
+
+For the reverse inequality we can keep increasing steps only.
+The map $f_b$ is increasing on $(0,b]$ since its denominator is
+concave and vanishes at zero, and $f_b(b)=b$. A factor above $b$
+therefore cannot benefit from that step. For $b\ge z\to\infty$,
+$\xi=(1-z/b)^b\le\exp(-z-z^2/(2b))$, including $b=z$. Since
+$f_b(z)-z=z\xi/(1-\xi)=o(1)$ uniformly,
+\[
+                    e^{f_b(z)}-e^z\le(1+o(1))z e^{-z^2/(2b)} .
+\]
+For $b<z^2/\log z$ the increment divided by $\log b$ is
+$O(\sqrt z)$. Otherwise $\log b\ge2\log z-\log\log z$.
+Thus the increment per unit of $\log b$ is at most
+$(1+o(1))z/(2\log z)$. Sum after a fixed large cutoff, using
+monotonicity of $z/\log z$ there. The telescoped increment before
+that cutoff is bounded because each step raises $z$ by at most one.
+Letting the cutoff grow gives, for the optimal $Z=L_K\to\infty$,
+\[
+                    e^Z\le(1+o(1))\,Z\log K/(2\log Z).
+\]
+Taking logarithms first gives $Z\sim\psi$ with the lower bound, then
+the stated upper estimate.
+\end{proof}
+
+\subsection{The construction and the induction}
+
+A trial need only bring the labels in its own group to $1/K$. The
+subsequent experiment can occupy a larger interval, provided its
+initial capital is concentrated on that group. We maintain this
+concentration by ordering labels before any final symmetrization.
+
+\begin{proof}[Proof of Theorem~\ref{thm:bounds}, lower bound]
+Fix
+\[
+ C=12,\quad X_0=e^{32},\quad c_0=1/8192,\quad
+ C_1=40,\quad C_2=2,\quad C_3=1100.
+\]
+With a fixed shift $L_0\ge0$ chosen below, write
+\[
+ X=\log K-L_0,\qquad z=z(X)=\log X+\log\log X-C .
+\]
+For $X\ge X_0/2$ we construct a finite tree forcing $\sims$, with
+ordered root vector $v$ satisfying
+\begin{equation}\label{eq:tail}
+ \sum_{j=1}^K v_j=1/z,\qquad
+ z\sum_{j>m}v_j\le 8\exp(-zm/(8K))\quad(0\le m\le K).
+\end{equation}
+Here the order means the assigned positions $1,\ldots,K$, without
+sorting by value.
+
+\paragraph{Initialization.}
+By Proposition~\ref{prop:blocks}, some fixed finite tree on $M$ labels
+has root sum at most $1/z(X_0)$. Choose $L_0$ so large that
+\[
+       M\max\{1,z(X_0)/(8\log8)\}\le \exp(L_0+X_0/2).
+\]
+For $X_0/2\le X\le X_0$ use that tree on the first $M$ labels, with
+the other labels zero. Add a constant to the first coordinate at
+every node to obtain the required root sum. The right side of
+\eqref{eq:tail} is at least one through $m=M$ and the tail thereafter
+vanishes. This starts strong induction on $K$.
+
+\paragraph{Partition and dimensions.}
+Suppose $X\ge X_0$. For $L=\log X\ge32$ we have
+$L/2\le z\le2L$ and $K\ge e^X$. In particular
+\[
+                32z(1+z)^2<K,\qquad 8192(1+z)^4<K
+\]
+by $1+z\le X$ and $e^X\ge X^6/720$. Partition the labels in order.
+For group $i$ let $a_i$ be the number of preceding labels, $m_i$ its
+size, $s_i=za_i/K$, $d_i=zm_i/K$ and $u_i=1+s_i$. Put
+$h_i=1/(16u_i^2)$. While $z-s_i>2h_i$, take
+$m_i=\lfloor h_i K/z\rfloor$. Otherwise take the remainder. Then
+\[
+               \frac{1}{32u_i^2}\le d_i\le\frac{1}{8u_i^2}.
+ \tag{B}\label{eq:blocks}
+\]
+Indeed the rounding unit $z/K$ is below $h_i/2$. Every ordinary step
+leaves more than its own $h_i$, hence more than the next, and the
+first step cannot be final.
+
+On a win at $i$ use a continuation starting at label $a_i+1$ of length
+\[
+ n_i=\max\left\{m_i,\min\left\{K-a_i,
+                  \left\lfloor\frac{d_iK}{128u_i^2}\right\rfloor
+                         \right\}\right\}.
+ \tag{N}\label{eq:length}
+\]
+We claim
+\[
+ c_0 u_i^{-4}\le n_i/K\le 1/16 .
+\]
+The quantity being rounded down is at least $K/(4096u_i^4)\ge2$.
+The available suffix is at least $K/2$ if $s_i\le z/2$ and otherwise
+contains $m_i\ge K/(32zu_i^2)\ge K/(64u_i^3)$ labels. For the upper
+bound use $m_i/K\le1/(8z)$ and $d_i/(128u_i^2)\le1/(1024u_i^4)$.
+With $\ell_i=\log(K/n_i)$, $X_i=X-\ell_i$ and $z_i=z(X_i)$ it follows
+that
+\[
+ X_i\ge X/2,\qquad z/2\le z_i\le z,\qquad
+ z-z_i\le C_1(1+\log u_i)/X .
+ \tag{D}\label{eq:loss}
+\]
+Indeed $\ell_i\le\log8192+4\log u_i<X/2$, and $z'\le4/X$ on
+$[X/2,X]$. The resulting bound on $z-z_i$ is below $z/2$.
+In particular each child is smaller and is in the induction domain.
+
+\paragraph{The trials.}
+Take the inductive tree on $n_i$ labels. Let $\beta_i$ be the fraction
+of its initial sum in the first $m_i$ positions. If $n_i=m_i$ then
+$\beta_i=1$. Otherwise $128u_i^2 n_i\le z m_i$, so
+$z_i m_i/n_i\ge64u_i^2$. From \eqref{eq:tail},
+\[
+                 1-\beta_i\le\epsilon_i:=8e^{-8u_i^2}.
+\]
+Permute these first $m_i$ positions uniformly, revealing the
+permutation only after a win. Keep the later positions in order.
+Try the groups in order until the first success, with probabilities
+\[
+ \rho_i=\frac{z_i m_i}{K\beta_i}=\frac{z_i d_i}{z\beta_i},\quad
+ R_i=\prod_{h<i}(1-\rho_h),\quad w_i=R_i\rho_i,\quad
+ \zeta=\prod_i(1-\rho_i).
+\]
+Here $\rho_i$ is conditional on reaching group $i$, $w_i$ is its
+unconditional winning probability, and $\zeta$ is the probability
+of total failure. Since $\epsilon_i\le1/(256u_i^2)$,
+$d_i/2\le\rho_i\le d_i/(1-\epsilon_i)\le2d_i\le1/4$ and
+$R_i\le e^{-s_i/2}$.
+
+On a win run the continuation, with zeros outside its interval. On
+total failure use terminal vector zero. At all times use conditional
+means of the terminal vector, revealing the trials, permutation and
+continuation in that order. Before trial $i$, given the preceding
+failures, each member of group $i$ has value
+\[
+                 \rho_i\,\frac{\beta_i}{z_i m_i}=\frac1K .
+\]
+Indeed later winning intervals contain none of this group's labels.
+Thus on total failure all $K$ labels have recorded $1/K$. On a win
+the revealed continuation forces entry. Overlap between continuations
+is harmless since their winning events are disjoint.
+
+\paragraph{Cost.}
+For $s_i\le s\le s_i+d_i$ we have $1+s\le(9/8)u_i$, so integration
+of $(1+s)^{-2}$ gives $\sum_i d_i/u_i^2\le(9/8)^2$. Using
+$-\log(1-r)\le r+2r^2$ for $0\le r\le1/2$,
+\[
+ -\log\zeta-z
+ \le\sum_i(2d_i\epsilon_i+8d_i^2)
+ \le(2/256+1)(9/8)^2<C_2 .
+\]
+Also $w_i\le2d_i e^{-s_i/2}$ and \eqref{eq:loss} gives
+$z/z_i-1\le80(1+\log u_i)/(Xz)$. Hence
+\[
+ \sum_i w_i(z/z_i-1)
+ \le \frac{160 e^{1/16}}{Xz}\int_0^\infty e^{-s/2}(1+s)\,ds
+ =\frac{960e^{1/16}}{Xz}<\frac{C_3}{Xz}.
+\]
+We used $s-s_i\le1/8$ on each group interval. Since
+$\zeta\ge e^{C-C_2}/(X\log X)>C_3/(Xz)$, the root sum multiplied
+by $z$ is at most $1-\zeta+C_3/(Xz)\le1$. Pad the first label by
+the constant deficit in root sum at every node. This preserves the
+martingale property and all previous hits.
+
+\paragraph{Propagation of concentration.}
+Put $t=zm/K$. When $t\le8\log8$ the total sum suffices. Otherwise
+consider first the groups with $s_i<t/2$. For these,
+$t-s_i>d_i$, so $m-a_i\ge m_i$. The entire permuted prefix lies
+inside the first $m$ positions. If the continuation extends past $m$,
+its cutoff has scaled length
+\[
+          z_i(m-a_i)/n_i\ge (z/2)(m/2)/(K/16)=4t .
+\]
+Thus its tail fraction is at most $8e^{-t/2}$ by induction.
+All later groups together win with probability at most $e^{-t/4}$ by
+the survival bound. Since $z/z_i\le2$ and the pad is outside the tail,
+\[
+ z\sum_{j>m}v_j\le16e^{-t/2}+2e^{-t/4}\le8e^{-t/8}.
+\]
+For the last inequality divide by the right side and use
+$e^{-t/8}<1/8$. This proves \eqref{eq:tail} and closes the induction.
+Only now permute all labels and scale as in Section~\ref{sec:game}.
+With the fixed shift $L_0$ this gives
+$\kappa_K\ge z=\psi+\log\psi-12+o(1)$.
+\end{proof}
+
+\subsection{Why longer suffixes alone do not improve the coefficient}
+
+Theorem~\ref{thm:bounds} already excludes a second-order coefficient
+above one for every martingale tree, even with adaptive choices and
+simultaneous updates of all remaining labels. The next Lyapunov
+argument explains the obstruction inside the recursion itself. Even if
+a child can use almost the entire available suffix, its capital
+distribution must change as the construction is iterated.
+
+\begin{proposition}[Bounded moment obstruction]\label{prop:moment}
+Keep the rounded partition of \eqref{eq:blocks}, the ordered placement
+of the child, the uniform permutation of its first $m_i$ positions
+and the exact pre-padding trial values $1/K$. Allow any continuation
+length $m_i\le n_i\le K-a_i$ with $n_i<K$, and any nonnegative
+constant padding to the prescribed root sum. No such recursive
+family can have root sums $1/z$ at all sufficiently large dimensions
+for
+\[
+ z=z(X)=\log X+c\log\log X-C,\qquad X=\log K-L_0,
+\]
+with fixed $c>1$ and fixed shifts $C,L_0$.
+\end{proposition}
+
+\begin{proof}
+Put $d=1/16$. The rounding proof still applies for large $K$. All
+$d_i\le d$ eventually, since the last group starts at $z-O(1)$.
+Also $d_1\to d$, $d_2\to d/(1+d)^2$ and
+$m_i/K\ge 1/[32z(1+z)^2]$. Hence $\ell_i=\log(K/n_i)=O(\log z)$
+uniformly and, with $z_i=z(X-\ell_i)$,
+$\ell_i/X\le z-z_i=O(\ell_i/X)$ by differentiation.
+
+Normalize each child's root to a probability distribution by multiplying
+it by $z_i$, and keep the notation $\beta_i$ for its prefix mass.
+The pre-trial means and the requirement that the root cost before
+padding be at most $1/z$ imply
+\begin{equation}\label{eq:fair}
+ \rho_i=\frac{d_i z_i}{z\beta_i},\qquad
+ w_i=\rho_i\prod_{h<i}(1-\rho_h),\qquad
+ \sum_i w_i(z/z_i-1)\le\zeta=\prod_i(1-\rho_i).
+\end{equation}
+A reached group needs $\beta_i>0$. Since $z_i<z$, a certain win
+at any reached group would contradict the last inequality. In
+particular $\zeta>0$. Using $\beta_i\le1$ and $\sum_i d_i=z$ gives
+\begin{equation}\label{eq:survival}
+ \begin{aligned}
+ \zeta&\le(1-\rho_1)\exp\left(-\sum_{i\ge2}d_i z_i/z\right)
+            \le O(1)(1-\rho_1)e^{-z},\\
+ \sum_i w_i\ell_i&\le Xz\zeta
+             =O(z^{1-c})(1-\rho_1).
+ \end{aligned}
+\end{equation}
+Here the sum in the exponent before negation is at least
+$z-d_1-O(\log z/X)$, and $e^{-z}=e^C/(X(\log X)^c)$.
+
+Consider the bounded moment of the ordered root $v$,
+\[
+ D_K=\sum_j z v_j f(zj/K),\qquad
+ f(t)=\min\{d,(t-d)_+\}.
+\]
+We claim, for some fixed $b>0$,
+\begin{equation}\label{eq:moment}
+ D_K\ge\sum_i w_i D_{n_i}+b(1-\rho_1)-2d\sum_i w_i\ell_i .
+\end{equation}
+The slope of $f$ in log position lies between zero and $2d$ almost
+everywhere. A child position $j$ outside its permuted prefix moves
+from $t=z_i j/n_i$ to $z(a_i+j)/K\ge e^{-\ell_i}t$, losing at most
+$2d\ell_i$ in $f$. Within the prefix the old $t$ is at most
+$d_i e^{\ell_i}$, so even losing the entire old contribution costs
+at most $2d\ell_i$ per unit mass, as $f(d_i)=0$.
+
+In group two the new mean of $f$ over the permuted prefix converges
+to $d/[2(1+d)^2]$, the average over the interval from $d$ to
+$d+d/(1+d)^2$. Its mass with weights $w_i$ is
+$w_2\beta_2=(1-\rho_1)d_2 z_2/z$. Thus $b=d^2/[20(1+d)^2]$
+suffices for large $K$. The actual normalized weights $w_i z/z_i$
+are at least $w_i$ on the nonnegative new moments, and padding only
+adds to them. This proves \eqref{eq:moment}.
+
+Put $p_i=w_i+\zeta\ind_{\{i=1\}}$ to obtain probabilities. The extra
+cost of the missing weight and of adding the logarithms below is
+bounded by
+\[
+ (1+2d)\sum_i w_i\ell_i+\zeta(d+\ell_1)=o(1-\rho_1)
+\]
+by \eqref{eq:survival}, uniformly even when $\rho_1$ approaches one.
+It follows from \eqref{eq:moment} that
+\[
+               D_K\ge\sum_i p_i\big(D_{n_i}+\log(K/n_i)\big).
+\]
+Iterate until the first dimension below a fixed sufficiently large
+cutoff $K_0$. Every branch terminates by strict descent. The exit
+moments are nonnegative and the logarithms telescope, giving
+$D_K\ge\log(K/K_0)$, contrary to $D_K\le d$.
+\end{proof}
+
+This moment argument uses the placement of every position after
+the permuted prefix. The stopping budget of Section~\ref{sec:groups}
+applies independently of this restriction.
+
+\section{Potential bounds and restrictions on spending}\label{sec:potential}
+
+For comparison we give a short proof of the potential asymptotic of
+He \cite{he} (version~2). This gives the optimization underlying
+Table~\ref{tab:practical}. Let $N_v(y)=\#\{i:v_i\ge y\}$. In the
+notation of \TGD, Definitions 4.7 and D.1, a rate-$a$ potential is
+\[
+ \Phi(v)=\int_{(0,\infty)}\varphi_y(N_v(y))\,\nu(dy),\qquad
+ 0\le\varphi_y(i)-\varphi_y(i-1)\le ay\,\varphi_y(i)
+\]
+for $a>0$, $1\le i\le K$, and a Borel measure $\nu$ on $(0,\infty)$. The terms
+are nonnegative, measurable
+in $y$, with integrable initial value and with $\varphi_y(K)$
+integrable over every $(0,x]$. Finite sums are included. For
+$\Phi(0)<1$ and $\Phi\ge1$ on $\sims$, the bound is
+$a/(1-\Phi(0))$ by \TGD, Corollary 4.10 and Theorem D.2.
+Write $C_K(a)$ for the infimum at fixed rate and
+$\kappa_K^{\pot}=\inf_{a>0} C_K(a)$.
+
+\subsection{Reduction to a triangular system}
+At $y\ge1/a$ a jump to one on first arrival is free of initial mass.
+For $1\le a<K$ put this automatic term at $1/\lfloor a\rfloor$.
+It covers every rank $r\le a$ and satisfies the rate inequality.
+For $a<1$ omit it. For $a\ge K$ use $1/K$ alone, giving $C_K(a)=a$. Test each remaining
+minimal vector with $r$ entries $1/r$ and the rest zero. Every
+contributing level sees $r$ arrivals and its multiplier is at most
+$(1-ay)^{-r}$. Move that level up to $1/j$, where
+$j=\min(K,\lfloor1/y\rfloor)$, preserving all contributing ranks
+$r>a$ and increasing the allowed multiplier. Discard levels with no
+such ranks. Divide initial masses by $1-\Phi(0)$ before grouping them
+as $w_j$. For the integral form this groups the finite measure
+$\varphi_y(0)\nu(dy)$ on the same intervals. Then $1+\sum w_j\le1/(1-\Phi(0))$.
+Conversely use masses
+$w_j/(1+\sum w_j)$ and saturate the geometric growth bound. The
+minimal vectors suffice by monotonicity, so for $0<a<K$,
+\[
+ \begin{split}
+ C_K(a)&=a\left(1+\min_{w\ge0}\sum_{j>a}w_j\right),\\
+ \sum_{j=r}^K W_{rj} w_j&\ge1\quad (a<r\le K),\qquad
+ W_{rj}=(1-a/j)^{-r}-1 .
+ \end{split} \tag{P}\label{eq:pot}
+\]
+The equality system has positive solution by descending in $r$,
+since each previous contribution strictly decreases. The transposed
+equality system has positive solution by ascending in $j$ for the
+same reason. The two objectives agree by multiplication, proving
+optimality in \eqref{eq:pot}.
+
+\subsection{The optimal potential asymptotic}
+Set $X=\log K$ and $\Lambda(a)=\int_0^a(e^s-1)\,ds/s$. The construction
+of \TGD, Proposition 5.3, uses $w_K=1/\Lambda(a)$ and
+$w_j=\log(1+1/j)/\Lambda(a)$ for $a<j<K$. Indeed the terms $j<K$
+dominate the integral of $(e^{ary}-1)/y$ from $1/K$ to $1/r$,
+divided by $\Lambda(a)$. The last term covers the remainder since
+$e^u-1\ge\Lambda(u)$. Thus at $a=\psi+2\log\psi$,
+\[
+ C_K(a)\le a+a(1+X)/\Lambda(a)=a+1+o(1)
+\]
+by $\Lambda(a)\sim e^a/a$ as $a\to\infty$.
+
+It suffices now to consider $0<a\le2\psi$. Put $R_0=\lceil X^4\rceil$.
+Sum the constraints in \eqref{eq:pot} for $r\ge R_0$ with weights
+$1/r$. For $j\ge R_0$ set $b_j=-j\log(1-a/j)=a+O(a^2/R_0)$.
+By extending down to rank one and bounding the excess of an increasing
+right Riemann sum by its last rectangle,
+\[
+ \sum_{r=R_0}^j\frac{W_{rj}}{r}
+ \le\Lambda(b_j)+\frac{e^{b_j}-1}{j}
+ \le(1+o(1))\Lambda(a).
+\]
+The last estimate is uniform even at small rates, by
+$\Lambda(a)\ge a$, $\Lambda'(s)\le e^s$ and $e^{b_j}-1\le b_j e^{b_j}$.
+The harmonic sum is $X-O(\log X)$, giving
+\[
+                    C_K(a)\ge a+(1-o(1))aX/\Lambda(a).
+\]
+Bounded rates cost at least order $X$. For diverging rates the
+second term excludes $a\le(1-\eta)\psi$ for any fixed $\eta>0$,
+while the first excludes $a\ge(1+\eta)\psi$ near the optimum.
+Thus $a/\psi\to1$ along near minimizers. Writing
+$s=a-\psi-2\log\psi$ gives a lower bound
+$\psi+2\log\psi+s+c_K e^{-s}$ with $c_K\to1$. The minimum of the
+last two terms over all real $s$ is $1+\log c_K$. This proves the
+benchmark used in Corollary~\ref{cor:sep}, namely
+\[
+             \kappa_K^{\pot}=\psi+2\log\psi+1+o(1).
+\]
+
+\subsection{Using only sorted records}
+
+Between unrestricted rules and rate potentials one can require the
+\emph{cumulative collection} to be a function $H$ of the current
+sorted grid records. Take $H$ increasing, initially zero and one at
+entry. An arrival at $1/r$ spends $r(H_{\nw}-H_{\lo})$ on its label.
+Let $B_K^{\rm state}$ be the least possible maximum cumulative spend of a single
+label over all words. A rate potential on the grid gives such an
+$H$ by clipping $\Phi$ at one, subtracting the baseline and dividing
+by $1-\Phi(0)$. Indeed each increment charged to a label is at most
+$a$ times the new term at that level, divided by $1-\Phi(0)$, using
+the partially increased term at the clipping step. For prior
+value $u$, clipped value $v$ and full new term $v'$ this follows
+from $(v-u)/v\le(v'-u)/v'$ when $u\le v\le v'$ and $v>0$.
+For $v=0$ there is no increment. The automatic term above lies
+on the grid, so every charge is made at the actual quote. Each label visits
+a level once, and the sum of these terms is at most one at clipping.
+Thus $\kappa_K\le B_K^{\rm state}\le\kappa_K^{\pot}$ by \eqref{eq:pot}.
+
+\begin{table}[tb]
+\centering
+\caption{Exact corrections and reduction relative to the best rate
+potential. The dash marks a state optimization not used here.}
+\label{tab:prices}
+\small
+\begin{tabular}{@{}rcccc@{}}
+\toprule
+$K$ & $\kappa_K$ & $B_K^{\rm state}$ & $\kappa_K^{\pot}$ & $1-\kappa_K/\kappa_K^{\pot}$\\
+\midrule
+2 & $4/3$ & $4/3$ & $4/3$ & $0.0\%$\\
+3 & $3/2$ & $81/52$ & $30/19$ & $5.0\%$\\
+4 & $1920/1193$ & $384/223$ & $5872/3325$ & $8.9\%$\\
+5 & $79293900000/46996167149$ & --- & $1606600/838299$ & $12.0\%$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}\label{prop:prices}
+The prices in Table~\ref{tab:prices} are exact before percentage
+rounding. For $2\le K\le5$ the optimal potential rate is attained
+at one.
+\end{proposition}
+\begin{proof}
+For $B_K^{\rm state}$ maximize the common terminal value under unit budgets.
+Use one nonnegative unknown per noninitial safe sorted profile and
+one shared terminal unknown. For each edge impose monotonicity, and
+for each label along each canonical word bound the sum of its
+$r(H_{\nw}-H_{\lo})$ by one. The all-zero assignment is feasible.
+The rational simplex computation in \path{verify_paper1.py} gives
+terminal values $3/4,52/81,223/384$. Rescaling gives the state column.
+
+For the potential column, solve \eqref{eq:pot} at equality. Set
+$u_j=1-a/j$, $h_j=aw_j/u_j^j$ and
+$U_{rj}=(u_j^{j-r}-u_j^j)/a$ for $j\ge r>a$, zero below the diagonal.
+Then $Uh=\ind$ and $C_K(a)=a+\sum_j u_j^j h_j$.
+On $l<a<l+1$, $l=0,1$, the determinant is positive and each column
+has degree at most $j-1$. Cramer's rule shows that
+$(C_K(a)-C_K(1))\det U$ has degree at most
+$d=1+\sum_{j=l+1}^K(j-1)$. Replacing column $j$ by ones saves
+$j-1$ degrees before multiplication by $u_j^j$. Substitute
+$a=l+s/(1+s)$ and multiply by $(1+s)^d$. Exact interpolation at
+$s=1,\ldots,d+1$ in the program gives nonnegative coefficients
+in all eight cases. Direct evaluation at one gives the table, and
+$a\ge2$ costs at least two.
+\end{proof}
+
+\subsection{Fixed top-up schedules}
+
+Consider a finite mixture of independently updated schedules at
+the same rate $a$, using the sum of the accounts as the budget bound. Normalize
+one account to $B=1$ initially. A purchase of weight $w$ adds $aw/j$ to $B$. The
+pre-update rule raises the label's spent weight to $p_j B$ if necessary, with
+$p_j\in[0,1]$ nondecreasing along the path. Write $s$ for that label's old spent
+fraction. Its multiplier and new fraction are
+\[
+ 1+(a/j)(p_j-s),\qquad p_j/\{1+(a/j)(p_j-s)\}.
+\]
+Here $s\le p_j$ by monotonicity. Intervening purchases only dilute the old
+fraction. By induction its new fraction is at most that in an uninterrupted
+single-label run, and each multiplier is at least the uninterrupted one. The same
+conclusion holds for a post-update target at $j>a$, with multiplier
+$(1-as/j)/(1-ap_j/j)$ and new fraction $p_j$.
+
+Let $D_j$ be the uninterrupted account after one fresh label goes through
+$K,\ldots,j$, and $D_{K+1}=1$. For $r>a$ the exact minimum unclipped multiplier
+for $r$ hits is $D_r^r$, attained by completing one label at a time to $1/r$. The
+same order minimizes every schedule. These words have no earlier trigger. Let
+$\Delta_j=D_j-D_{j+1}$ and $m=\lfloor a\rfloor+1$. The one label has spent
+$\sum_{j\ge m} j\Delta_j/a\le D_m$. Hence $\gamma_j=(j-a)\Delta_j/a\ge0$ sums to
+at most one, and convexity gives
+\[
+ D_r^r=\left(1+\sum_{j\ge r}\gamma_j\frac{a}{j-a}\right)^r
+ \le 1+\sum_{j\ge r}\gamma_j\big((1-a/j)^{-r}-1\big).
+\]
+This is domination on every minimal corner by geometric level masses, with unused
+mass kept constant. Multiply by the initial account sizes and sum. If the summed
+accounts start at $A<1$ and must reach one, the geometric potential with the same
+baseline and the automatic atom does so too, at the same quoted price $a/(1-A)$.
+Clipping the final purchase cannot change this necessity.
+
+\subsection{The cost of individual arrival records}\label{sec:stakes}
+
+A more flexible rule stores the earnings on a price row at the
+instant each label arrives. It can improve finite prices, yet the
+following restriction still costs a full $\log\psi$ relative to
+Theorem~\ref{thm:bounds}. Here $x_j$ denotes a fixed stake.
+Use a rule through rank six with per-label budget $c$ and target
+one. For $j>6$ take $x_j\ge0$ and for $6<j<l$ take
+$0\le\gamma_{j,l}\le1$. Put
+\[
+ a_l=c+\sum_{6<j<l}\gamma_{j,l}x_j<l,\qquad
+ b=c+\sum_{j>6}x_j .
+\]
+Let $C_j$ be total earnings at $1/j$ and $U_{ij}$ its value
+immediately after label $i$ visits that price, zero until then.
+On this visit spend $jp$ to earn
+\[
+ p=\min\left\{1-\sum_{l>6}C_l,\
+ \frac{x_j(1-\sum_{l>j}\gamma_{j,l}U_{il})+a_j C_j}{j-a_j}\right\}.
+\]
+Assign slots to labels at their first arrival at $1/6$, the sixth
+already triggering. Multiply the weights of this virtual six-label
+rule on $i$ by $1-\sum_{l>6}U_{il}$. Stop on full tail payment or
+virtual completion. The records sum to at most the current tail
+earnings, so all multipliers are in $[0,1]$. Virtual completion
+supplies at least the unpaid balance. Summing
+\[
+ jp\le x_j\Big(1-\sum_{l>j}\gamma_{j,l}U_{il}\Big)+a_j U_{ij}
+\]
+over the tail, including nonnegative right sides at unvisited
+levels, gives $\sum x_j+c\sum U_{ij}$ by cancellation.
+The six-label rule fits the remaining budget.
+
+\begin{proposition}\label{prop:records}
+The least quoted budget $b$ in this class guaranteeing unit payment
+has asymptotic form $\psi+2\log\psi+O(1)$.
+\end{proposition}
+\begin{proof}
+Consider $r>6$ labels each completing $K,\ldots,r$. There is no
+earlier trigger. A row balance from zero is bounded above by
+iteration of $C\mapsto(jC+x_j)/(j-a_j)$, since the stake multiplier
+is at most one. Thus necessarily
+\begin{equation}\label{eq:record}
+ 1\le\sum_{j\ge r}x_j\,\frac{(1-a_j/j)^{-r}-1}{a_j},
+\end{equation}
+using the limit at zero. An allowance for upward rounding by
+$1/Q$ per visit can be included by adding $j/Q$ to each stake
+in the upper estimates and the quote. We still have
+$a_j\le c+\sum_{6<i<j}x_i$.
+
+Suppose $b\le2\psi$, as larger budgets suffice for the lower
+bound. Write $X=\log K$, $R=\lceil X^4\rceil$, $\nu=1+4\psi/R$.
+Sum \eqref{eq:record} with weights $1/r$ for $r\ge R$.
+For $j\ge R$, $u=a_j$, we have $-\log(1-u/j)\le\nu u/j$.
+Extending the increasing right sum to $1\le r\le j$, the column
+without its stake is bounded by
+\[
+ \int_0^1\frac{e^{\nu u t}-1}{ut}\,dt+\frac{e^{\nu u}-1}{ju}
+ \le C\,\frac{e^u}{(1+u)^2}.
+\]
+The last rectangle bounds the Riemann error. Use the mean value
+theorem for $u\le1$. Otherwise the two halves of the integral are
+at most $\nu e^{\nu u/2}$ and $2e^{\nu u}/(\nu u^2)$, and
+$(\nu-1)u=o(1)$ uniformly. Integrate the increasing majorant
+$4C e^u/(2+u)^2$ over disjoint intervals of lengths $x_j$
+starting at $c+\sum_{6<i<j}x_i$. Splitting at $b/2$ gives
+\[
+ (1-o(1))X\le O(1)\int_0^b\frac{e^u}{(2+u)^2}\,du
+ \le O(1)\frac{e^b}{(2+b)^2}.
+\]
+Taking logarithms first gives $b\ge\psi-O(1)$, then
+$b\ge\psi+2\log\psi-O(1)$.
+
+For attainment take $c=6$, spending unit weight on each head
+level until the virtual target is paid, clipping the final purchase.
+Set $\gamma_{j,l}=\ind_{\{2j\le l\}}$ and now take $R>12$ a
+sufficiently large fixed integer. For $K>2R$ use $x_j=1$ on
+$6<j\le R$, then $x_j=A(j)-A(j-1)$ with one extra unit at $K$,
+where
+\[
+ A(t)=\log\log t+2\log\log\log t+C_R,\qquad A(R)=R .
+\]
+Thus $b=A(K)+1$. Since
+$0<A'(t)=(1+2/\log\log t)/(t\log t)<1$, rates are nondecreasing
+and at most $\max(6,\lfloor j/2\rfloor)<j$.
+
+It suffices to verify \eqref{eq:record} on a window
+$r\le j\le J_r<2r$. Indeed, at an unpaid rank-$r$ trigger every
+window row has at least $r$ visits and all subtractions come
+from rows outside the window. With $E$ their total earnings,
+each multiplier is at least $1-E$. The unclipped recurrence now
+gives window earnings at least $1-E$, a contradiction.
+For $6<r\le R$ the single term $j=r$ suffices by
+$(1-u/r)^{-r}\ge1+u$. Otherwise put $B=a_r$ and
+$J_r=\min(K,r+\lfloor r/B\rfloor)$. Each factor multiplying a stake
+is at least $(e^{B-1}-1)/B$, since $r/j\ge1-1/B$, $a_j\ge B$ and
+$(e^{ut}-1)/u$ increases in $u$ for $t\ge0$.
+If the window reaches $K$, its extra unit suffices. Otherwise at
+least $r/B$ stakes are each at least $1/(2r\log(2r))$ by integration
+of $A'$. We need $e^{B-1}-1\ge2B^2\log(2r)$. For $R<r<2R$ this
+follows from $B=\lfloor r/2\rfloor$. Above that range set
+$u=\log\log\lfloor r/2\rfloor$. Then $B=A(\lfloor r/2\rfloor)$,
+$e^B=e^{C_R}u^2\log\lfloor r/2\rfloor$, $B\le(3+C_R)u$ and
+$\log(2r)\le2\log\lfloor r/2\rfloor$. Since $C_R\to\infty$, one
+large fixed $R$ works throughout.
+\end{proof}
+
+\paragraph{Signed transfers.}
+There is a useful extension of the finite certificate in which a
+negative transfer can increase a stake multiplier above one.
+Proposition~\ref{prop:records} used the bound one.
+Let $c$ be a core budget for ranks through $s$ and $x_j>0$ base stakes for $j>s$.
+For $s<t<j$ take $\gamma_{tj}\le1$, and take $0\le\gamma_{0j}\le1$. Require
+\[
+ 0\le a_j=c\gamma_{0j}+\sum_{s<t<j}x_t\gamma_{tj}<j .
+\]
+Use the record $U_{ij}$ of cumulative row-$j$ earnings $C_j$ just after label
+$i$'s arrival. Write $C=\sum_{j>s} C_j$. The exact unrounded earnings at a new
+row-$j$ hit are
+\[
+ p=\min\left(1-C,\ \frac{x_j(1-\sum_{\ell>j}\gamma_{j\ell}U_{i\ell})+a_j C_j}{j-a_j}\right).
+\]
+Spend $jp$, update and record. Scale the core weights on label $i$ by
+$1-\sum_{\ell>s}\gamma_{0\ell}U_{i\ell}$. All factors are nonnegative since
+$\sum U_{i\ell}\le C\le1$, with unvisited entries set to zero. A negative
+coefficient adds weight. No row-sum condition is necessary. Stop spending at
+$C=1$ or on virtual core completion. In the latter case the scaled core earns at
+least $1-C$. The bound
+\[
+ jp\le x_j(1-\sum_{\ell>j}\gamma_{j\ell}U_{i\ell})+a_j U_{ij}
+\]
+holds even with clipping. Summing, including nonnegative right sides for
+unvisited prices and the scaled core budget, cancels each $U_{ij}$ by definition
+of $a_j$. This gives $c+\sum x_j$ per label.
+
+For a trigger $r>s$ select \emph{the same $r$ triggering labels} in each row
+$j\ge r$. Index just these labels backwards within each row, giving positions
+$h=1,\ldots,r$. For a nonnegative array $z_{jh}$ of total mass one, let
+$A_t^+(h)$ and $A_t^-(h)$ sum respectively the largest and smallest $h$ entries
+of row $t$. A sufficient test is
+\[
+ (j-a_j)z_{jh}\le
+ x_j\left(1-\sum_{t=r}^{j-1}\gamma_{tj}A_t^{\operatorname{sgn}(\gamma_{tj})}(h)\right)
+ +a_j\sum_{q<h}z_{jq},                                         \tag{ST}\label{eq:transfer}
+\]
+with zero terms ignored. Suppose the target has not been earned at the trigger.
+The core has not completed and $C<1$, so the payment equations were unclipped. In
+each selected equation retain only earlier selected payments in the positive
+$a_jC_j$ term. Multiply by $z_{jh}/x_j$ and move all record terms to the payment
+side. A selected row-$j$ payment at position $h$ occurs in precisely $h$ of the
+selected labels' row-$j$ records in each contributing row $t$. Its added
+coefficient is bounded above by the signed sum in \eqref{eq:transfer}. The
+remaining coefficient is $((j-a_j)z_{jh}-a_j\sum_{q<h}z_{jq})/x_j$. Thus its
+total coefficient is at most one. An unselected payment has only record
+coefficients, at most one by total mass and $\gamma\le1$. Summing yields
+$1\le C$, a contradiction. At fixed tail debits and stakes, increasing core
+credit only helps \eqref{eq:transfer} while $a_j<j$, directly by moving the $a_j$
+terms to the right. A fixed common set of $h$ labels alone allows every
+contributing row to put its largest $h$ entries on those labels under free
+permutations. Improving the positive-debit bound by ordering therefore needs more
+than that cardinality fact.
+
+\section{Certified finite-dimensional bounds and an anytime test}\label{sec:practical}
+
+We prove Theorem~\ref{thm:practical}. The three parts of the
+calculation have different roles. A stopping rule certifies the
+threshold one may use. A tree gives a lower bound on any valid
+correction. Minimizing \eqref{eq:pot} gives an independent benchmark.
+
+\subsection{Splitting the budget by arrival order}\label{sec:ordinal}
+
+A rule of size $j$ covers triggers at ranks at most $j$. Project the word onto
+those prices. Renumber labels at their first $1/j$ arrivals. At the $j$-th
+distinct label the word would already trigger, so a rule proved with $j$ labels
+works in a larger family. This is the projection used in \TGD, Proposition~5.12.
+
+For $j\ge8$ fix nonnegative numbers $p_{j,1},\ldots,p_{j,j}$ summing to at least
+one. Take a copy of the size-$t$ rule for each $1\le t<j$, on the full projected
+word through the trigger. Use the following rule for the label of ordinal $h$ at
+price $1/j$,
+counting from the beginning.
+
+\begin{enumerate}
+\item At that arrival pay weight $j p_{j,h}$.
+\item On all later crossings of this label use the weights of the size-$t$ copies
+multiplied by $p_{j,t+1}$ for $h\le t<j$. The other copies charge it zero. Every
+copy processes its own projected word regardless of multipliers.
+\end{enumerate}
+
+Suppose the trigger has rank $r\le j$ and $n$ labels have arrived at $1/j$ by
+then. Direct earnings are $\sum_{h\le n}p_{j,h}$. If $n<j$, then $r\le n$, and
+for \emph{each} $n\le t<j$ every participating label of the $t$-copy has ordinal
+at most $n$. Consequently all of its virtual earnings are paid with the same
+multiplier $p_{j,t+1}$. Its projection contains the trigger, so induction gives
+the missing $\sum_{h>n}p_{j,h}$. All other earnings are nonnegative. This proof
+includes extra labels and arbitrary changes of arrival order between prices. The
+set of labels in an initial segment at $1/j$ is used simultaneously across all
+smaller ranks.
+
+With uniform budgets $B_t$ the per-label sufficient condition is
+\[
+  B_j\ \ge\ j p_{j,h}+\sum_{t=h}^{j-1} B_t p_{j,t+1}
+  \qquad (1\le h\le j).                                      \tag{A}\label{eq:reserve}
+\]
+It holds for prefixes too. Once the $(t+1)$-st label arrives, its direct payment
+funds the entire share assigned to the size-$t$ copy. The new label therefore
+needs no reserve for that copy. This is why the rate of spending can grow with
+the arrival number. Equating successive right sides gives
+$p_{j,h}=(1-B_h/j)p_{j,h+1}$.
+
+\subsection{Elementary rules and the seven-label graph}
+
+For size one pay one. For sizes two through six the supplied
+tables use the exact corrections,
+\[
+ (B_1,\ldots,B_6)=
+ \left(1,\frac43,\frac32,\frac{1920}{1193},
+       \frac{79293900000}{46996167149},\kappa_6\right).
+\]
+Give each virtual label unit budget and start with amount $1/B_t$ due. A listed
+transition gives the weight (through five) or fraction of current budget retained
+(six), and the next row. An absent transition pays the entire remaining label
+budget and terminates the rule. At each next label with price $1/r$, subtract
+$w/r$ from the amount due and $w$ from its budget. The exact recursion checks
+$0\le w\le b_i$ for current budget $b_i$, nonpositive due on termination, and
+absence of a trigger on every continuing edge. It explores every next label,
+using the first unused slot for a new name. This is exhaustive because the order
+of naming is fixed only on arrival. Induction over the remaining crossings proves
+the claim. Multiplication by $B_t$ gives target one.
+
+\paragraph{Seven labels.}
+The table \path{seven.txt} uses the fraction of the \emph{amount due} retained
+after a move. It is a directed acyclic graph with root the last line, numbered
+from zero. Its certified uniform budget is
+\[
+ B_7=18258899343661673258304/10^{22}.
+\]
+The search reused policies at nearby normalized budget vectors.
+The certificate evaluates the resulting graph afresh by exact
+backward induction. In particular $B_7$ is a feasible quote,
+strictly above the sharp price $1/g_7$ in \eqref{eq:seven}.
+
+Keep slots in increasing order of the last denominator $m_i$, with 8 for an
+unused label. New labels use the first such slot. In slot $i$ the next price is
+$1/r$ where $r=m_i-1$. A dot pays $r$ times the amount due and terminates.
+Otherwise read the triple (child row, insertion slot, $p$), taking a run of equal
+signs to refer back to the first preceding triple. Set $f=p/10^6$, pay $r(1-f)$
+times the amount due and retain fraction $f$ of that amount. The child
+permutation first swaps the moving slot with the slot supplying the triple, then
+moves the label by swap to the first slot of its old denominator. Decrease that
+denominator to $r$ and insert the label at the indicated position in its new
+equal-denominator group, shifting intervening slots. The two swapped slots must
+have equal old denominators.
+The insertion must preserve the sorted profile.
+
+For unit due, let $v$ be the child's vector of cost bounds pulled back by this
+permutation. The required vector on the edge is
+\[
+                 r(1-f)e_i + f v .                              \tag{E}\label{eq:dag}
+\]
+For a dot use $r e_i$. The verifier checks all seven moves, validates the new
+state and lack of an earlier trigger on each continuing edge, rounds
+\eqref{eq:dag} componentwise up to units $1/Q$, $Q=10^{22}$, and takes the
+coordinatewise maximum. Children have strictly smaller row numbers. Thus
+induction proves the budget bound, while the recursion for due proves collection
+by the trigger. The state includes both row and denominator tuple. One row may
+require different cost vectors at different profiles.
+
+\subsection{Aggregation, rounding and the decision rule}
+
+Use $B_t$ rounded up to the grid $1/Q$ for $t\le6$ when building larger rules.
+Start $w_j=Q$, then set $w_h=\lfloor w_{h+1}(1-B_h/j)\rfloor$ in descending
+order. Set $P_{j,h}=\lceil Qw_h/\sum_u w_u\rceil$ and $p_{j,h}=P_{j,h}/Q$. The
+verifier checks positivity and total mass, then sets $B_j$ to the maximum of the
+required outlays in \eqref{eq:reserve}, rounded up to a multiple of $1/Q$. It
+checks $B_j\le j$.
+
+There is no need to run exponentially many copies. On each label maintain
+incoming integer amounts $x_j$, initially $x_K=Q$ and otherwise zero. When this
+label has ordinal $h$ at price $1/j$, $j\ge8$, earn
+$\lceil x_j P_{j,h}/Q\rceil/Q$ and add $\lceil x_j P_{j,t+1}/Q\rceil$ to $x_t$
+for $h\le t<j$. For each elementary size run a single virtual rule and multiply
+its charges on this label by $x_t/Q$. This amount is frozen by the time its first
+token is due. With no ceilings this sums the contributions of all copies by
+linearity. With ceilings each coefficient can only grow, so earnings still
+suffice.
+All copies of a given size process the same projected history.
+Update the arrival count or virtual elementary rule even at zero
+incoming mass.
+
+For a label, charge the remaining future rules their reserves $B_t x_t/Q$. Each
+update removes the old reserve at $j$. By \eqref{eq:reserve} the new charges and
+reserves increase the total outlay including reserves by at most
+\[
+              (j+\textstyle\sum_{t=h}^{j-1}B_t)/Q\le j^2/Q
+\]
+from rounding. Each label has at most one update per row. Thus
+the per-label budget is
+\[
+ b_K=\begin{cases}
+ B_K,&K\le7,\\
+ B_K+K^3/Q,&K\ge8 .
+ \end{cases}
+\]
+The schedule takes $O(K^2)$ integer operations and space.
+The function returned by \path{stopping_rule(K)} accepts each expanded crossing
+$(i,j)$ through first entry and returns its weight. This implementation
+uses $O(K^2)$ storage and $O(K)$ integer operations per crossing,
+plus the fixed tables.
+
+\paragraph{Testing without simulating the weights.}
+Maintain the next unhit denominator $d_i$, initially $K$, and counts
+$N_j$, initially zero. At an observation $x$ on label $i$, while
+$d_i>0$ and $d_i x\ge K b_K/\alpha$, set $j=d_i$, decrease $d_i$
+by one and increment $N_j$. Reject permanently as soon as $N_j=j$.
+These are precisely the first crossings of the running maxima, so
+the decision is equivalent to the event in Theorem~\ref{thm:practical}.
+The guarantee follows from Section~\ref{sec:game}. The procedure
+uses $O(K)$ additional storage after setup and $O(1+\text{new hits})$
+comparisons per observation. Over the entire stream there are at
+most $K^2$ new hits. The decision procedure needs no rule graphs.
+
+For instance, from the directory of \path{verify_paper1.py} the following monitors
+$200$ streams at level $1/20$. Supply nonnegative rational observations
+in time order, including time zero, with labels numbered from zero.
+\begin{verbatim}
+from fractions import Fraction
+from verify_paper1 import anytime_simes
+
+update = anytime_simes(200, Fraction(1, 20))
+for i, x in observations:
+    if update(i, x):
+        break  # reject the global null
+\end{verbatim}
+At a common time one may read the decision after all updates.
+Decreases and repeated observations leave the counts unchanged.
+The printed upper endpoints also give conservative corrections.
+
+\subsection{A dual lower bound for separate reserves}
+
+\begin{proposition}\label{prop:floor}
+At $K=200$, every recursive certificate of form \eqref{eq:reserve} using the same
+seven elementary budgets has price at least \emph{3.4943175390723}. Even
+replacing the whole base by optimal rules in every dimension through \emph{23},
+then using \eqref{eq:reserve} at each larger size, requires at least
+\emph{3.3071614497744}.
+\end{proposition}
+\begin{proof}
+
+The class considered here certifies each size with \eqref{eq:reserve}, allowing
+any nonnegative split of total at least one. For the children suppose $L_t$ are
+lower bounds on the budgets that can be quoted. Put $L_0=0$, $s_0=0$, and at size
+$j$ define
+\[
+ \lambda_h=(1-L_{h-1}s_{h-1})/j,\qquad
+ s_h=s_{h-1}+\lambda_h,\qquad 1\le h\le j .
+\]
+When $\lambda_h\ge0$, multiply \eqref{eq:reserve} by $\lambda_h$ and sum. The
+coefficient on $p_{j,h}$ is at least $j\lambda_h+L_{h-1}s_{h-1}=1$. Hence
+$B_j\ge1/s_j$. On the grid of step $1/Q$ round every $L_t$ down, round the
+successive $s_h$ up, and store $1/s_j$ rounded down. The map
+$s\mapsto 1/j+(1-L_{h-1}/j)s$ is increasing. The code checks $L_{h-1}<j$ and
+$L_{h-1}s_{h-1}<1$ even with the upper bound on $s_{h-1}$. For a free choice of
+elementary rules, their budgets must dominate the martingale lower bounds proved
+next, by Section~\ref{sec:game}. The two runs initialize $L_1,\ldots,L_7$ with
+the fixed quotes, or $L_1,\ldots,L_{23}$ with the exact values through six and
+the forcing bounds thereafter. The resulting downward bounds are the displayed
+numbers. They exclude $3.30$ under separate child reserves. A justification for
+sharing reserves would require a different inequality.
+\end{proof}
+
+\subsection{Forcing trees in the initial dimensions}
+
+A coordinatewise increase of a root vector is implemented by adding the same
+nonnegative vector everywhere on its subtree. Sorting a root permutes that entire
+subtree. The coordinates in the lower recursion use units $1/U$ with $U=10^{17}$.
+
+\paragraph{Seeds.}
+
+For dimensions two through six each leaf record is an axis vector and an internal
+record is a rational mixture of two earlier records. The verifier computes all
+root vectors as conditional means, checks the starting sum and walks the branches
+keeping componentwise maxima. Every leaf must pass the rank test. Together with
+the elementary rules this proves equality through six. The size-one root is $1$.
+
+For sizes seven through eleven the files \path{7.seed} through
+\path{11.seed} store the selected acyclic graphs. The following
+checks suffice to interpret them as forcing trees.
+
+\begin{itemize}
+\item State $m$ starts at $(k+1,\ldots,k+1)$, meaning no required prior marks. An
+entry $m_i\le k$ means that $i$ has already hit at least $1/m_i$. Actual maxima
+may be larger.
+\item A two-field line $(i,r)$ puts $\lceil U/r\rceil/U$ on axis $i$. At $r=1$
+this always wins. Otherwise the verifier requires $m_i=r+1$ and checks the
+rank-$r$ trigger after recording the new mark.
+\item A six-field line $(i,r,l,h,s_l,s_h)$ also requires $m_i=r+1$. In each child
+vector remove its source coordinate $s_l$ or $s_h$ and insert it at $i$,
+relabeling the child accordingly. The intervening slots, including both ends, are
+checked to have the same recorded denominator $r$ after the new mark. Thus both
+calls are valid from this updated history. Children are earlier lines, and a
+reused internal line must have the same history.
+\item Write $A,B$ for the permuted child roots in integer units and
+$y=\lceil U/r\rceil$. If $A_i\le y$ use $A$ with coordinate $i$ padded to $y$.
+Otherwise if $B_i\ge y$ use $B$. In the remaining case mix with probability
+$(y-B_i)/(A_i-B_i)$ on $A$, and round every coordinate of the mean upwards. In
+all cases the parent has the new mark before revealing the child. Both
+deterministic and mixed steps are martingale steps with the padding described
+above.
+
+\end{itemize}
+Induction from the leaves proves the unit event. All slots and line numbers are
+zero based and the last line is the root.
+
+\subsection{Remembering intermediate hits after a loss}\label{sec:loss}
+
+In a single-trial lottery a block of $m$ labels either enters a winning tree or
+leaves a record at $1/k$. The following version offers several successive
+opportunities to enter a different continuation. For example, losing after a
+block has reached $1/j>1/k$ leaves a mark useful toward a rank-$j$ trigger. The
+tree can use this even when the entire family never reaches $1/k$.
+
+Fix a dimension $k$ and integer grid
+\[
+ a_0=0<a_1<\cdots<a_H=k,\qquad
+ H=\min(k,120),\qquad a_i=\left\lfloor(ki+\lfloor H/2\rfloor)/H\right\rfloor .
+\]
+A state $(d,j)$, $0\le d<j\le H$, has $a_d$ retired labels already marked at
+$1/a_j$ or higher. A tree for this state uses only the remaining $k-a_d$ labels.
+Its guarantee takes these prior marks into account. Start at $(0,1)$. We build
+states by descending $d$.
+
+Choose $d<e\le H$, and set $m=a_e-a_d$. The first $m$ active labels are the new
+block. Specify the winning continuation in one of two ways.
+
+\begin{enumerate}
+\item \emph{Direct completion.} Take $e=j$, $z=a_j$, and on success put $1/z$ on
+every block label and zero elsewhere. Together with the retired labels this
+triggers rank $a_j$.
+\item \emph{A previously certified tree.} Take $m\le n\le k-a_d$, $n<k$, with
+descending root $v^{(n)}$ from the available dimensions. Let
+$A=\sum_{i=1}^m v_i^{(n)}$, $z=m/A\le k$. On success run this tree on the first
+$n$ active labels, zero elsewhere, randomly permuting its first $m$ coordinates.
+The block mean per coordinate before this reveal is $1/z$.
+
+\end{enumerate}
+Set $r$ to the least index at least $j$ with $a_r\ge z$. Require $e<r$ for the
+second choice. From stage $H$ proceed down to $r$. At stage $\ell>r$ advance with
+probability $a_{\ell-1}/a_\ell$, and on failure enter $(e,\ell)$ on the remaining
+labels with zero on the block. At $r$ succeed with probability $z/a_r$, otherwise
+enter $(e,r)$ in the same way. For direct completion this last failure has
+probability zero.
+
+Take conditional means of the indicated subtree roots at all stages. Conditional
+on reaching stage $\ell$, the residual chance of success is $z/a_\ell$. On every
+failure the block receives zero, hence each block label has \emph{current capital
+$1/a_\ell$} before the outcome of this stage. Consequently on failure $a_e$
+labels are marked at $1/a_\ell$, since $\ell\ge j$ and the previous $a_d$ labels
+had at least that price. This justifies the child state. Success gives the unit
+event in either case. The induction terminates because every positive-probability
+loss increases $d$, and success uses a smaller dimension or a terminal node.
+
+Before padding, the starting vector has $m$ entries $1/k$. On the remaining coordinates it is
+\[
+ \frac{zX+(a_r-z)Y+\displaystyle\sum_{\ell=r+1}^H
+              (a_\ell-a_{\ell-1})V_{e,\ell}}{k}.                  \tag{M}\label{eq:memory}
+\]
+Here $X$ is the winning suffix padded with zeros, $Y=V_{e,r}$ if needed, and
+$V_{e,\ell}$ is the already certified active root for that loss. The coefficients
+come from multiplying the stage probabilities. This overlaps the suffix with the
+winning tree and with \emph{all} the possible loss trees. Each child uses its own
+fixed relabeling of the active suffix.
+
+The program writes $z=p/q$ with $p=mU,\ q=\sum_{i\le m} Uv_i^{(n)}$ for a tree,
+or $p=a_j,\ q=1$ for direct completion. For integer entries $x,y$ of $X,Y$ and
+entry $w$ of the sum in \eqref{eq:memory}, the stored coordinate is
+\[
+ -\left\lfloor\frac{p(y-x)-q(a_r y+w)}{kq}\right\rfloor .
+\]
+The block entries become $\lceil U/k\rceil$. Each full vector is sorted only
+after this padding. The cached suffix sums are integer vector additions. The
+verifier checks the action conditions at every state used to form a root. The
+descending scalar recursion chooses actions by approximate total cost in integer
+units. For a winning tree of integer sum $T$, a loss estimate $g$ at $(e,r)$ and
+weighted later-loss sum $R$, its score before dividing by $k$ is
+\[
+ R+a_r g+\lfloor (T-g)p/q\rfloor .
+\]
+Direct completion uses $R+mU$. Check direct completion first and then eligible
+candidates by increasing $e$ and $n$, keeping the first minimum and rounding the
+result divided by $k$ up for the next search. The score selects the action. The
+upward-rounded vector
+recursion certifies its cost. The available dimensions after 11 are 12 through
+23, then the terms below $1000$ of the sequence
+$n_0=23$, $n_{i+1}=\lfloor(106n_i+50)/100\rfloor$, together with the sizes in
+Table~\ref{tab:practical}.
+The reciprocal of each certified root sum is a lower bound on
+$\kappa_k$ by Section~\ref{sec:game}.
+
+\begin{remark}[Choice of the winning prefix]
+At a fixed state and block size, freeze the winning tree and the loss
+continuation at each price. One can take the cost of a loss to be nondecreasing
+in the denominator by allowing any stronger record to use a tree for a weaker
+record. If the success cost is $C$ and the resulting step function of loss costs
+is $G$, the unpadded total times $k$ equals
+\[
+             zC+\int_z^k G(t)\,dt .
+\]
+Indeed on the interval ending at $a_\ell$ the loss tree uses index $\max(j,\ell)$
+whenever needed. This expression is concave in $z$ on the common feasible range.
+Replacing the largest $m$ entries by any subset only increases $z$. Provided the
+prefix choice is feasible, the endpoints to compare are that choice and $z=k$,
+the latter costing $C$ with no ladder gain. One can always realize cost $C$ by
+simply using the winning tree.
+
+The same argument tests a mixture of feasible winning continuations with the same
+$m$ and loss schedule. Let their success costs and block capitals be $C_i,A_i$,
+and let the conditional mixture on success use probabilities $\alpha_i$. Put
+$z_i=m/A_i$, $A=\sum_i\alpha_i A_i$, $\eta_i=\alpha_i A_i/A$. Then
+\[
+ z=\sum_i\eta_i z_i,\qquad z\sum_i\alpha_i C_i=\sum_i\eta_i z_i C_i .
+\]
+Concavity of the loss integral makes the combined cost at least the smallest
+individual cost. This argument concerns the unpadded scalar objective with a
+common monotone schedule, and leaves open changes to future dimensions from a
+different root profile. The vector certificates use explicit prefix choices and
+do not require monotonicity of the search scores.
+\end{remark}
+
+\subsection{Global isolation of the potential minimum}\label{sec:isolate}
+
+We finish the proof of Theorem~\ref{thm:practical} by deriving
+the benchmark column. Write $u_j=1-a/j$ in \eqref{eq:pot}.
+For efficiency we rescale the unknowns used for the small
+dimensions in Proposition~\ref{prop:prices} by an additional $1/j$.
+On $m\le a\le m+1$ put $d_j=\sum_{t=0}^{j-1}u_j^t$, and for $j>m$ set
+\[
+ \begin{gathered}
+ h_K=1/d_K,\qquad
+ h_j=\frac{\sum_{l>j}u_l^{l-j-1}h_l}{d_j}\quad(m<j<K),\\
+ P_{K,m}(a)=a+\sum_{j>m}j u_j^j h_j.
+ \end{gathered}\tag{P1}\label{eq:branch}
+\]
+Substitute $h_j=aw_j/(j u_j^j)$ and subtract consecutive equalities to obtain
+\eqref{eq:branch}. Indeed the diagonal term in row $j$
+is $d_jh_j$ and the differences of the higher-column terms
+give $u_l^{l-j-1}h_l$. Thus $P_{K,m}=C_K$ in the open branch. The denominators
+are positive through the endpoints, giving the closed-branch extensions including
+the limit at zero. At integer $j$ only $j u_j^j h_j$ is lost. Its derivative
+vanishes for $j\ge2$, and at one the derivative jumps upwards by $h_1(1)>0$.
+
+For $K=6,7,8,10$ the exact optimum is $P_{K,1}(1)$. In particular the fraction
+for seven is $5171044665979108/2404929966092225$. For the remaining rows it is
+$P_{K,m}(a_*)$ for the unique stationary point in the open interval in
+Table~\ref{tab:rates}, $m$ its lower endpoint's integer part.
+
+\begin{table}[tb]
+\centering
+\caption{Isolating intervals for the optimal rate. The other four
+sizes in Table~\ref{tab:practical} have optimal rate one.}
+\label{tab:rates}
+\small
+\begin{tabular}{@{}rrr@{}}
+\toprule
+$K$ & Left endpoint & Right endpoint\\
+\midrule
+20 & 1.4927542541817 & 1.4927542541818\\
+50 & 1.8644645985145 & 1.8644645985146\\
+100 & 2.0816583090837 & 2.0816583090838\\
+200 & 2.4041731303228 & 2.4041731303229\\
+500 & 2.7558772106759 & 2.7558772106760\\
+1000 & 3.0077806877982 & 3.0077806877983\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{A bound on a complex circle.}
+We use 48 real sample enclosures and one circle bound on each
+unit branch. The certificate uses only integer arithmetic.
+
+Write $c=m+1/2$. On $|a-c|\le1$, $|u_j(a)|\le u_j(c-1)$, and
+\[
+ |d_j(a)|\ge d_j(c)-\{d_j(c-1)-d_j(c)\}=2d_j(c)-d_j(c-1).
+\]
+Indeed expansion about $c$ gives alternating Taylor coefficients with nonnegative
+absolute coefficients, since $u_j(c)>0$. The verifier proves the last bound
+strictly positive for every denominator used. Hence \eqref{eq:branch} is analytic
+on a neighborhood of the disk. Replacing all numerator powers by their majorants
+at $c-1$, denominators by those positive lower bounds, and the leading $a$ by
+$c+1$ gives a computable upper bound $M$ on $|P_{K,m}|$.
+
+For the circle bound and the real nodes, the verifier uses outward rounding with
+scale $10^{46}$. For a rational argument $a=A/B$, put $v=jB,\ u=v-A$. Compute
+$d_j=(v^j-u^j)v/(v^j A)$ by integer powers, using $j$ at zero. Sequentially add
+each $h_j$ to the numerator for $j-1$, then multiply by $u/v$ before each further
+addition to a lower index. All such factors are nonnegative. On the circle use
+$A=2m-1,B=2$ and replace $(u,A)$ by $(u-2,A+2)$ for the center calculation. Every
+division rounds down for a lower endpoint and up for an upper endpoint.
+
+\paragraph{Interpolation error.}
+In local coordinate $x=a-m$, let $N=48,\ n=N-1$, $I$ be the degree-$n$
+interpolant at $i/n$, $0\le i\le n$, and $\omega(x)=\prod_{i=0}^n(x-i/n)$. On the
+bounding circle the opposite pairs of nodes give
+\[
+ |\omega|\ge D_0=\prod_{i=0}^{N/2-1}\{1-(1/2-i/n)^2\}.
+\]
+For $x\in[q/n,(q+1)/n]$, bounding each factor by its larger endpoint magnitude
+gives product at most $(q+1)!(n-q)!/n^N\le W=n!/n^N$. Each individual bound is at
+least $1/n$. Omitting one or two factors thus gives $|\omega'|\le NnW$,
+$|\omega''|\le N^2n^2W$.
+
+By residues and continuity at nodes the interpolation remainder is
+\[
+ P_{K,m}(m+x)-I(x)=\frac{1}{2\pi i}
+ \int_{|\zeta-1/2|=1}
+ \frac{P_{K,m}(m+\zeta)\omega(x)}{\omega(\zeta)(\zeta-x)}\,d\zeta .
+\] The circle has radius one and $|\zeta-x|\ge1/2$. Differentiating once and
+twice gives the common absolute error bound for $I'$ and $I''$
+\[
+ E=\frac{MW}{D_0}\left(2N^2 n^2+8Nn+16\right).
+\]
+For instance the three terms for the second derivative come from the second
+derivative of $\omega$, the cross term and the second derivative of the
+reciprocal.
+
+\paragraph{Global signs in the Bernstein basis.}
+The cardinal polynomial for node $i$ is
+\[
+ \frac{(-1)^{n-i}\binom ni}{n!}
+ \prod_{j\ne i}\{(n-j)x-j(1-x)\}.
+\]
+Multiplying these factors and dividing the coefficient of $x^s(1-x)^{n-s}$ by
+$\binom ns$ gives its Bernstein coefficients. We form interval coefficients of
+$I$ by signed linear combination of the node enclosures. First derivatives use
+$n$ times successive differences, then $n-1$ for the second derivative. Bernstein
+polynomials take values between the least and greatest coefficients since their
+basis is nonnegative and sums to one. On a piece we verify either $I'<-E$, $I'>E$
+or $I''>E$. If needed, subdivide by repeated midpoint averages of adjacent
+coefficients, taking the two outside diagonals, the Bernstein restriction formula
+obtained by the binomial expansion. Each half is multiplied by $2^n$ to keep
+integers, as is the error bound. In the new local coordinate derivative errors
+also shrink by the length or its square, so retaining the full error bound is
+conservative.
+
+It follows that every zero of the true derivative within a branch has positive
+second derivative. This includes subdivision boundaries, and applies on both
+sides of an integer with zero derivative. Continuity away from one and the upward
+jump there rule out a positive-to-negative crossing. The global test covers the
+unit branches from zero up to the ceiling of the certified candidate price.
+Higher rates are excluded by $C_K(a)\ge a$.
+
+\paragraph{Local test and value.}
+Let $P$ denote the corresponding branch.
+
+The verifier checks the one-sided signs at one for the corner optima. Otherwise
+for the bracket $(l,r)$ it checks $P'(l)<0<P'(r)$ and $P''>0$ on the closed
+bracket. Thus this minimum is unique and global. Convexity on the bracket gives
+\[
+        P(l)+(r-l)P'(l)\le P(a_*)\le P(l).
+\]
+The interval recursion uses units $10^{-24}$ for values and two derivatives. The
+power update $p\mapsto p u_j$ has derivatives $p'u_j-p/j$ and $p''u_j-2p'/j$,
+with power signs $+,-,+$ allowing zero. Products use the product rule. For
+$z=x/y$ with $y=d_j>0$ it encloses $z$, then $(x'-zy')/y$, then
+$(x''-2z'y'-zy'')/y$. Every endpoint uses directed integer division, taking the
+appropriate extremes when signs vary. At one the rational triangular equations
+themselves give the value. These local checks and the global strict sign tests
+specify the algebraic minima without a numerical optimizer.
+
+Taking the outward endpoints in Table~\ref{tab:practical} and
+rounding $100(1-b_K/x)$ down to two decimals, with $x$ the
+internal lower endpoint for $\kappa_K^{\pot}$, completes the proof.
+
+\section{Strict monotonicity and enlargement of the rejection region}
+\label{sec:corners}
+
+In arguments about physical first entry a tree is stopped at the first node at which its
+records enter $\sims$, unless specified otherwise. Stopping preserves
+the root cost. When a tree is stored with shared subtrees, we
+\emph{unfold it first}, retaining a distinct copy for each path of
+arrival. Discard branches of probability zero. This convention is
+essential when changing a leaf with a particular history.
+
+\subsection{First entry and the dimension step}
+
+\begin{lemma}[First entry]\label{lem:entry}
+In an optimal tree in dimension $k$, the vector at first entry is
+$e_i/r$ for some $i,r$, and $r$ is the sole triggering rank. When
+$r=k$, coordinate $i$ was strictly below $1/k$ at every earlier node.
+\end{lemma}
+\begin{proof}
+Run an optimal rule and consider the first purchase clearing the
+deficit. Just before it every budget is positive by
+Lemma~\ref{lem:tight}. Just afterwards $b\cdot v=0$. Only the
+purchasing label $i$ can have positive value, and its value must
+equal the quoted $1/r$ by zero slippage. If the simulated word
+were still nonterminal, no other label could help, since a zero
+of a nonnegative martingale is absorbing. Label $i$ would have to
+reach a strictly higher price with conditional probability one.
+Stopping there contradicts its present conditional mean. Thus the
+purchase triggers entry. It changes just the count at $1/r$.
+All lower crossings of $i$ in this jump have already been processed,
+there is no overshoot and all other values are zero. This proves
+uniqueness also for the physical records. For $r=k$ this is the
+first visit of $i$ to the lowest level.
+\end{proof}
+
+\begin{proposition}[Strict monotonicity]\label{prop:strict}
+For any stopped optimal tree in dimension $k$, let $P_k$ denote its
+probability of triggering rank $k$ alone. Then $P_k>0$ and
+\[
+        g_{k+1}\le g_k-\frac{P_k}{k(k+1)^2}<g_k\qquad(k\ge1).
+\]
+Consequently $\kappa_K>\kappa_{K-1}$ for every $K\ge2$.
+\end{proposition}
+
+\begin{proof}
+For $k\ge2$ the restricted statistic $\max_{r<k}r v_r^*$ has joint
+constant $\kappa_{k-1}$ in dimension $k$ by \TGD, Proposition 5.12.
+Permuting and scaling the tree by $k/g_k$ shows
+\[
+                  1-P_k\le g_k\kappa_{k-1}=g_k/g_{k-1}.
+\]
+The same estimate applies directly to the final records of an
+untruncated optimizer. Thus each strict step into $k$ supplies
+positive probability for the next one. Start with $P_1=g_1=1$.
+
+Suppose $P_k>0$. Stop at the first crossing of $1/k$ by any label.
+There are no earlier useful records, so each subtree rooted there
+costs at least $g_k$. Their average cost is $g_k$ by optional
+sampling. Hence each is optimal. \emph{Choose one whose conditional
+probability of sole rank $k$ is at least $P_k$}, which exists by
+averaging. Call this probability $P'$ and relabel a hitting coordinate
+as 1, so its root value $c_1$ is at least $1/k$.
+
+Put $h=1/(k+1)$. Lower every sole-rank-$k$ leaf $e_i/k$ of the
+chosen tree to $h e_i$, recomputing all conditional means. At any
+earlier node the decrease in coordinate $i$ is $1/k-h$ times the
+conditional probability of a changed descendant with that label.
+Whenever it is positive, Lemma~\ref{lem:entry} implies that the old
+coordinate was below $1/k$. No earlier grid crossing is lost on
+\emph{any} continuation. The modified tree therefore forces Simes
+or all $k$ records at least $h$, at cost $g_k-P'(1/k-h)$.
+
+Use the original tree on labels $1,\ldots,k$ with probability
+$p=h/c_1$, and the modified tree on $2,\ldots,k+1$ otherwise,
+padding the absent label by zero. Before this split the first
+coordinate equals $h$, so even on the second branch the added
+alternative forces rank $k+1$. The cost is
+\[
+ g_k-(1-p)P'(1/k-h)
+ \le g_k-\frac{P_k}{k(k+1)^2}
+\]
+since $p\le k/(k+1)$. This closes the induction.
+\end{proof}
+
+\subsection{A criterion for deterministic admissibility}
+
+Call $x_1\ge\cdots\ge x_K\ge0$ a strict corner if $x_i<1/i$ for all
+$i$. We seek $g(x)<g_K$ for $\sims(x)$ of Section~\ref{sec:game}.
+The direction of the inequality reflects the smaller capital required
+to force a larger event.
+
+\begin{proposition}[Corner criterion]\label{prop:corner}
+The capped $\phi_K$ is admissible among deterministic symmetric
+mergers if and only if $g(x)<g_K$ at every strict corner. It suffices
+to check $x_i=t/i$ for $t<1$ arbitrarily close to one.
+\end{proposition}
+\begin{proof}
+If a symmetric competitor $\phi'\le\phi_K$ is strictly smaller at
+$p^0$, all $p_i^0$ are positive. Choose
+$\phi'(p^0)<\alpha<\phi_K(p^0)\le1$, and put
+\[
+            \lambda=K\kappa_K/\alpha,\qquad
+            x_i=1/(\lambda p^0_{(i)})<1/i .
+\]
+On $V/\lambda\in\sims$ the competitor rejects by domination. On the
+added orthant the sorted clipped reciprocals are at most the sorted
+$p^0$, so symmetry and monotonicity again imply rejection. If
+$g(x)<g_K$, a permuted tree scaled by $\lambda$ and activated with
+probability $\min(1,K/(\lambda g(x)))>\alpha$ contradicts validity
+when $g(x)>0$. For an already attained target use activation one.
+This argument uses no homogeneity or continuity of $\phi'$.
+
+Every strict corner lies below a diagonal corner $(t/i)_i$ with
+$0<t<1$, whose added orthant is smaller. Conversely, equality
+$g((t/i)_i)=g_K$ gives a valid competitor
+\[
+ F(v)=\max\{T(v),\min_i i v_i^*/t\},\qquad
+ \phi'(p)=1\wedge K\kappa_K/F(1/p).
+\]
+Indeed the unit event for $F$ is the enlarged event and the scaling
+argument of Section~\ref{sec:game} bounds $F(V)$. Prepend a
+deterministic vector of ones at a new time zero with trivial
+initial information, delaying the original filtration by one
+step. A stopping time either stops immediately or induces an
+old stopping time. Joint validity is preserved and the maxima
+become $1\vee V=1/p$ (\TGD, Section~F.6). Thus the same bound
+applies to $F(1/p)$, also for Definition~3.1 by \TGD,
+Lemma~4.2(b). The displayed competitor is Borel and monotone.
+If any $p_i=0$, set $\phi'(p)=0$. At
+$p_{(i)}=i/(Mt)$ for $M>K\kappa_K/t$ the two statistics are $M$
+and $Mt$, respectively, with both caps inactive. Hence the
+improvement is strict.
+\end{proof}
+
+\begin{proposition}[Partial region in every dimension]\label{prop:partial}
+For each $K\ge2$, strict enlargement holds if
+\[
+ x_K<1/K,\qquad x_1<1/(K-1),\qquad x_i\le1/K\quad(2\le i<K).
+\]
+It also holds at every diagonal corner with $0<t<g_K$.
+\end{proposition}
+\begin{proof}
+Choose a sole-rank-$K$ path with final label $j$ by
+Proposition~\ref{prop:strict}. If another maximum reaches $1/(K-1)$,
+lower the last leaf to $x_K e_j$. All previous grid records persist
+by Lemma~\ref{lem:entry}, and the other records suffice.
+
+Otherwise stop on the path at the first time $K-1$ labels have
+reached $1/K$. The missing $j$ is below $1/K$. As next observation
+use the first time $j$ reaches $1/K$ or an earlier label reaches
+$1/(K-1)$. Entry is forced and no new grid record can intervene.
+Some positive mass must reach the higher price without that arrival
+of $j$, by its conditional mean. The selected path instead ends
+at $e_j/K$ at this observation. Pair a small mass $\eta>0$ of that
+leaf, reduced to $x_K e_j$, with a higher outcome of mass $p$ and
+quote $z\ge1/(K-1)$, by first revealing their conditional mean.
+Its higher coordinate is at least $pz/(p+\eta)\ge x_1$ for small
+enough $\eta$. Keep the remaining mass and continuations unchanged.
+Only $j$ decreases earlier, where it was below $1/K$. The paired
+leaf now covers the corner at strictly reduced root cost.
+
+For the diagonal use the ladder of \TGD, Proposition 5.6. Eliminate
+labels in uniformly random order, keeping value $t/r$ on each
+of $r$ survivors and zero elsewhere. The values are martingales
+with sum $t$ and ordered maxima $t/i$. Thus $g(x)\le t<g_K$.
+\end{proof}
+
+\subsection{A strictly larger diagonal range}
+
+\begin{proposition}\label{prop:diagonal}
+For $K\ge2$ write $p=1-g_K/g_{K-1}$, with $g_1=1$, and $m=\lfloor K g_K\rfloor$.
+Then $p>0,\ 1\le m<K$, and
+\[
+ g_K(t)<g_K\quad\text{if}\quad 0<t<
+ \min\left\{\frac{m+1}{K},\,g_K+\frac{p}{m-p}
+                          \left(g_K-\frac mK\right)\right\}.
+                                                         \tag{R}\label{eq:range}
+\]
+This extends $t<g_K$ whenever $K g_K$ is nonintegral. Exceptional
+dimensions cannot be consecutive.
+\end{proposition}
+\begin{proof}
+Work with the optimal \emph{word} distribution before stopping
+its conditional-mean tree at any earlier physical entry. In a game of size $k$,
+choose an optimal distribution and rename labels in order of first appearance.
+The resulting distribution is optimal since any rule against it can be simulated
+online before renaming, with exactly the same payoff under the original law. Its
+tree from Section~\ref{sec:game} has first coordinate at least $1/k$ at the root,
+since the first edge is deterministic. Label $k$ occurs only at endings of rank
+$k$.
+
+Let $P_k$ here be the probability of a rank-$k$ word ending. For $k\ge2$, ignore
+all $1/k$ crossings and run an optimal $(k-1)$-label rule, assigning labels by
+arrival at $1/(k-1)$. At most $k-1$ labels can be needed, since that many such
+arrivals already trigger. This rule earns at least $g_{k-1}$ on every word ending
+at a smaller rank. Hence $P_k\ge1-g_k/g_{k-1}$. Set $P_1=1$.
+Strict decrease from Proposition~\ref{prop:strict} gives $P_k>0$.
+
+Dropping coordinate $k$ altogether from the renamed tree saves at least $P_k/k$.
+At a rank-$k$ ending every other label has already crossed $1/k$. Scaling the
+remaining coordinates by $k/(k-1)$ therefore forces Simes in dimension $k-1$,
+also preserving all earlier-rank endings. Consequently
+\[
+ 0<P_k\le k g_k-(k-1)g_{k-1}<1\qquad(k\ge2),
+\]
+where the upper bound follows from strict decrease and $g_{k-1}\le1$. In
+particular $K g_K>1$ and consecutive values cannot both be integers.
+
+The size-$K$ ladder proves the result for $t<g_K$. We use a
+positive lower bound on the first bare purchase to go farther.
+For the rest of \eqref{eq:range}, assume $g_K\le t$ and the indicated strict
+upper bound. This requires $m<Kt<m+1$. Suppose $g_K(t)=g_K$, and use an optimal
+enlarged rule. First take all labels up through $t/(m+1)<1/K$, in any fixed legal
+order. No bare advance has occurred. Every weight so far is zero. Indeed, at each
+such price $y$ on label $i$, assuming all earlier weights zero, play a bare
+optimal tree permuted to give $i$ root value $c_i\ge1/K$. It still forces the
+union with the existing records. If weight $w$ were spent, future expected
+payment would be at most $g_K-wc_i$, by the remaining budgets on this tree. The
+target forces $w(c_i-y)\le0$, proving the induction.
+
+Now advance one label $i$ to $1/K$ with weight $w$. After this arrival the
+renamed tree with the last label assigned to $i$ and then zeroed out suffices to
+force bare entry. Its other coordinates cost at most $g_K-P_K/K$, since the
+deleted label's only needed record is already supplied. Consequently
+$g_K\le w/K+g_K-P_K/K$, so $w\ge P_K\ge p$. The size-$m$ ladder on any subset
+containing $i$ also suffices. The other $K-m$ requirements are covered by the
+preliminary records. The remaining budgets give
+\[
+ g_K\le w/K+t-wt/m\le t-p(t/m-1/K).
+\]
+This contradicts \eqref{eq:range}. The proof explains the exceptional tie. When
+$K g_K=m$, the ladder price at $t=g_K$ coincides with $1/K$, and this inequality
+leaves no positive margin.
+\end{proof}
+
+\subsection{The exact support criterion}\label{sec:live}
+
+Write $g=g_K$ and $g_t=g_K(t)$. We return to the word distribution
+of Section~\ref{sec:game}. The following construction uses only
+minimizers for the original event.
+
+Call a bare terminal word \emph{live} if some minimizing $P$ gives it positive
+mass. A prefix is live if it extends to a live word. One can choose a minimizing
+$P$ with exactly this support, by averaging one minimizer per live word and using
+convexity of $C$. One can determine the live edges with bare linear programs
+alone. Use nonnegative terminal masses summing to one, impose both lower bounds
+from each maximum in the $Z$ recursion, and fix the root sum to $g$. For every
+prefix maximize its mass on this face and keep it precisely when the maximum is
+positive. The inequalities suffice since the minimal recursion gives the smallest
+possible root sum for those masses. All coefficients are rational.
+
+At a nonterminal bare word $h$ write $d_i=K+1$ for an unseen label, and $d_i=d$
+when its last level is $1/d$. Its next price is $1/(d_i-1)$. A \emph{maximal
+nonterminal word} has the denominators $2,3,\ldots,K,K+1$ in some order. Its
+length is $K(K-1)/2$. It has precisely $r-1$ records at or above $1/r$ for each
+$r$, so every next move triggers. These are exactly the longest nonterminal
+words, since the $r$-th smallest denominator must be at least $r+1$.
+
+The condition in Theorem~\ref{thm:finite} is the existence of a
+maximal nonterminal word $h$ satisfying
+\[
+ \boxed{\quad
+ \forall i\ \exists q_i\preceq h\quad
+ \#_i(q_i)=\#_i(h)\quad\text{and}\quad q_i i\ \text{is live.}
+ \quad} \tag{L}\label{eq:live}
+\]
+Here $q\preceq h$ means that $q$ is a prefix of $h$, $\#_i$ counts occurrences of
+label $i$, and $q_i i$ denotes concatenation. Thus a live next step on $i$ must
+be available at some point after its last occurrence in $h$. The prefix may be
+$h$ itself. For the unseen label one may always take the empty prefix by
+permutation symmetry. For the last letter of $h$, the only choice is $h$, so $h$
+is itself live. In particular \eqref{eq:live} can be tested by walking the
+support tree, flagging every available next label at a node and clearing the flag
+of the label just advanced before flagging the new node's children.
+
+\begin{proof}[Proof of the support equivalence in Theorem~\ref{thm:finite}]
+By Proposition~\ref{prop:corner} we need to determine when
+$g_t<g$ for $t$ arbitrarily close to one.
+
+\paragraph{Geometry of the added levels.}
+
+Put $\tau=(K-1)/K$ and take $t>\tau$. On each label the levels alternate, with
+$t/r$ immediately before $1/r$. Call a label marked when its next bare level has
+been approached at the corresponding lower level, and clear that mark when it
+actually advances. Delete the lower-level letters to read the bare prefix. Prior
+to bare entry, corner entry requires exactly a maximal nonterminal word with
+\emph{all} labels marked. Indeed, at $t/r$ the count must be at least $r$, and
+for $r<K$ those labels have already crossed $1/(r+1)$. Nonentry to the bare event
+caps the latter count at $r$. Thus every such cap is attained, giving the stated
+denominators. Then exactly one additional mark is needed at each rank. The
+converse follows by counting. In particular the last step to corner entry is a
+mark.
+
+\paragraph{Sufficiency.}
+Assume \eqref{eq:live}.
+
+Fix the minimizer above charging every live word and its conditional-mean tree
+$v$. Follow $h$ in the enlarged game, inserting the final mark of each $i$ at
+$q_i$, before leaving that prefix. For each actual advance first insert the
+required mark just before it. Order simultaneous instructions for final marks
+arbitrarily. Every mark used this way points to a live child of the current bare
+prefix, including the preliminary marks since $h$ is live. The path ends at the
+corner.
+
+Run an optimal enlarged rule, clipping payments to the unpaid target and
+extending by zero after payment. Write $D=g_t-L\ge0$ for the deficit after total
+payment $L$, and $b$ for remaining budgets. At a current bare prefix $q$ let
+\[
+ M=b\cdot v(q)-D.
+\]
+While nonterminal, $D\le b_j$ for every $j$, since that label alone can now climb
+to one. Also $D\le b\cdot v(qi)$ for \emph{every} live child $qi$. To see this,
+follow its conditional word distribution starting with the edge $i$, inserting
+missing lower levels immediately before the corresponding actual advances and
+skipping marks already made. Stop on any earlier enlarged trigger. The payments
+are bounded in expectation by $b\cdot v(qi)$, because each inserted or actual
+price is at most the corresponding node value and the weights are adapted to this
+finite revealed path. The argument works also after a mark, with the updated
+budgets. At termination $D=0$ gives the same nonnegative margins directly.
+Consequently $M\ge0$ and the margin at any chosen live child is at most $M/\rho$,
+with $\rho=P(qi)/P(q)>0$, by averaging.
+
+For a mark at $ty$, where $y$ is the next actual price of $i$, put $u=v(qi)$, so
+$u_i\ge y$. Spending $w$ reduces that child's margin by $w(u_i-ty)$. With
+$\epsilon=1-t$ this proves
+\[
+ yw\le M/(\rho\epsilon),\qquad
+ M'\le(1+1/(\rho\epsilon))M,\qquad D'\ge D-M/(\rho\epsilon).
+ \tag{L1}\label{eq:mark}
+\]
+At an actual advance on the prescribed path, $M'\le M/\rho$. Moreover
+\[
+ D'\ \ge\ aD-M/\rho,\qquad
+ a=1-y/u_i+(y/u_i)\sum_{j\ne i}u_j>0.                         \tag{L2}\label{eq:advance}
+\]
+Indeed $D+M/\rho\ge b\cdot u\ge u_i(D-D')/y+D\sum_{j\ne i}u_j$. If $a=0$, the
+child vector is $y e_i$. No other label could then advance anywhere below it, by
+nonnegativity. The child is nonterminal, so every word below it would have to
+cross a strictly higher next price on $i$. This contradicts the conditional mean
+$y$ at the child, by stopping at that next crossing.
+
+There are many preliminary marks in this description. For a mark inserted
+immediately before its actual advance, combine the two steps. The combined margin
+at the child is still at most $M/\rho$, since both purchases cost at most $y$.
+Inequality \eqref{eq:advance} still holds since their total weight is at least
+$(D-D')/y$. Thus only the $K$ final marks cost factors $1/\epsilon$.
+
+For explicit constants put $\Delta=g-g_t$. Initially $M=\Delta,D=g_t$. Maintain
+$M\le B\Delta/\epsilon^s,\ D\ge A g_t-C\Delta/\epsilon^s$ after $s$ final marks,
+starting at $(B,A,C)=(1,1,0)$. At a final mark replace the triple by
+$((1+1/\rho)B,A,C+B/\rho)$. At a combined advance replace it by
+$(B/\rho,aA,aC+B/\rho)$. Equations \eqref{eq:mark}--\eqref{eq:advance} prove
+these updates. At the end $D=0$, so
+\[
+ \Delta\ge\frac{A g\epsilon^K}{C+A\epsilon^K}
+ \ge \frac{A g}{A+C}\epsilon^K>0.
+\]
+Here $A>0$ and $C$ are independent of $t$. For $0<t\le\tau$,
+$g-g_t\ge g-g_{(1+\tau)/2}>0$, so decreasing the constant
+if necessary gives the claimed bound throughout $(0,1)$.
+
+\paragraph{Necessity and the plateau rule.}
+
+There exists an optimal bare rule paying strictly above $g$ on \emph{every}
+nonlive terminal word. The function $C(P)$ is a maximum of finitely many linear
+functions by the recursion. The polytope of distributions with $C(P)\le z\le K$
+is compact and contains $(P,C(P))$ for every distribution, since total payment
+never exceeds $K$. Write $N(P)$ for the mass on nonlive words. At every vertex
+with $z=g$, $N(P)=0$. Therefore for some $\delta>0$, $z-\delta N(P)\ge g$ at
+every vertex and hence throughout. One can take the minimum of $1$ and the
+positive ratios $(z-g)/N(P)$ at vertices with $N(P)>0$. The same separation
+argument as in Section~\ref{sec:game}, subtracting $\delta$ from each nonlive
+terminal payoff, gives a rule paying at least $g+\delta$ on every such word and
+at least $g$ elsewhere.
+
+Suppose \eqref{eq:live} fails. Ignore marks and follow this rule on actual
+advances up to the first mark on $i$ at a bare prefix $q$ for which $qi$ is not
+live. Such a mark must occur on every corner-first path, since its final marks
+would otherwise certify \eqref{eq:live}. At this first exceptional mark simulate
+the bare advance $i$ immediately, paying the rule's weight at $ty$. In the future
+skip the corresponding actual advance if it occurs, simulate all other actual
+advances, and ignore further marks except as follows. If the enlarged corner
+triggers while the simulation is still nonterminal, simulate one triggering bare
+advance at the price of that final mark. This is possible because the real bare
+prefix is then maximal, and the simulated record vector dominates it. If the
+simulation is strictly ahead in one coordinate it must already have triggered. If
+the exceptional mark itself completes the corner its simulated advance already
+triggers. Stop spending at simulated termination.
+
+The simulated word always ends by enlarged termination. Every simulated move uses
+the right label and weight, and at most two purchases lose at most $1-t$ each. On
+a path with an exceptional mark the simulated word extends $qi$, hence earns at
+least $g+\delta$ before losses. Other terminating paths end by ordinary bare
+entry. The constructed rule guarantees $g$ for
+\[
+             \max(\tau,1-\delta/2)<t<1.
+\]
+Since $g_t\le g$, this is an interval of equality. The explicit
+improvement is $1\wedge K\kappa_K/F(1/p)$ with $F$ as in
+Proposition~\ref{prop:corner}. The simulation uses only observed
+prefixes, so it defines a deterministic rule.
+\end{proof}
+
+\subsection{A flat left derivative}\label{sec:derivative}
+
+\begin{proposition}\label{prop:derivative}
+For every $K\ge2$,
+\[
+                 0\le g-g_t=O_K((1-t)^2)\quad(t\uparrow1).
+\]
+In particular the left derivative at one, defining $g_K(1)=g_K$, is zero even in
+the admissible cases.
+\end{proposition}
+\begin{proof}
+
+Use a \emph{duplicate-price word game}. Keep exactly the letters and stopping
+convention for $t>\tau$, including the distinction between the mark and the
+actual advance, but pay $1/r$ at both copies. This auxiliary game has value $g$.
+Simulating any duplicate rule against bare words by inserting paired letters
+immediately gives the upper bound. For the lower bound, run a bare rule using
+just the marks as the advances. On any terminating word these marks force the
+bare event, since every actual advance was preceded by its mark, and at a corner
+the marks alone reach all ranks.
+
+No optimal distribution in this duplicate game charges a corner-first ending. To
+prove it use its tree from Section~\ref{sec:game}, and play a bare optimal rule
+on marks alone, clipped at $g$. Let $W$ be the total nominal payment and $Y$ the
+vector at a leaf. Write $v_i$ for the arriving label's node value at each
+purchase and $y$ for its nominal price. The three nonnegative quantities
+\[
+ W-g,\qquad \sum w(v_i-y),\qquad b^{\rm end}\cdot Y
+\]
+have expectations summing to zero, by conditioning $Y$ at the purchase nodes and
+using the root sum $g$. Thus they vanish on all positive-mass paths. At every
+prefix the unpaid amount equals the dot product of remaining budgets with the
+node vector, by conditioning the remaining payments and unspent terminal value.
+
+At the first purchase clearing the target, all budgets just before it are
+positive. Indeed the mark-only bare rule with positive deficit must still cover a
+climb by any one label alone. The purchase has positive weight, so its label $i$
+is at exactly its price $y$. Just after payment the dot product is zero. Thus
+this node has vector $y e_i$. No other label can make any further move below it.
+The purchase must be the first triggering mark in the mark-only simulation.
+Otherwise every descendant path must still reach a strictly higher mark on $i$ to
+end, contradicting its conditional mean. This uses that every terminal word has a
+triggering mark-only prefix.
+
+On a corner-first word this triggering mark is strictly earlier than the final
+mark. Immediately before the final mark the actual profile is maximal and at
+least one other final mark is present since $K\ge2$. That other mark together
+with the actual records already triggers the mark-only simulation. From the node
+$y e_i$ just identified, the only possible next step is therefore the actual copy
+of $y$ on $i$. It cannot trigger the bare event on the assumed corner-first word.
+An actual copy cannot newly complete the corner either. The same holds on every
+descendant, since this step and its prefix are fixed. Hence all descendants must
+reach a strictly higher mark on $i$, again impossible by conditional expectation.
+This proves the assertion.
+
+Apply the vertex argument of Section~\ref{sec:live} to this duplicate game. There
+is a rule with payment at least $g$ everywhere and at least $g+\delta$ on
+corner-first words, for some $\delta>0$. Use the same weights at the true prices.
+It loses at most $K\epsilon$ on any word, where $\epsilon=1-t$, by the budgets. A
+second rule ignores marks except when a mark finishes the corner. Then it takes
+the corresponding triggering bare step, losing at most $\epsilon$ there. It
+guarantees $g$ on bare-first words and $g-\epsilon$ on corner-first words. For
+sufficiently small $\epsilon$, take the pointwise convex combination of these
+weight tables giving the first rule fraction $\epsilon/\delta$. It pays at least
+$g-K\epsilon^2/\delta$ everywhere. Indeed on a corner ending the extra slack
+contributes $\epsilon$,
+covering the loss of the second rule. Convex combination preserves
+the individual budgets and gives a deterministic table.
+\end{proof}
+
+\begin{corollary}
+The only possibilities near one are an interval of equality or
+\[
+       g-g_t\sim c(1-t)^j,\qquad c>0,\qquad j\in\{2,\ldots,K\}.
+\]
+\end{corollary}
+\begin{proof}
+The enlarged words and terminal rows are fixed for $t>\tau$. Include a value
+variable in $[0,K]$ in the finite rule polytope and bound it above by each
+terminal payment. The coefficients are affine in $t$. Each candidate vertex
+obtained from a full-rank selection of active constraints is rational in $t$ by
+Cramer's rule. There are finitely many selections. The signs of their nonzero
+determinants, feasibility tests and pairwise value differences are fixed
+sufficiently close to one from the left, after clearing denominators. A
+maximizing vertex exists by compactness, so the optimum there is one rational
+function. Its bounded difference from $g$ has a removable singularity if
+necessary. If \eqref{eq:live} holds, Proposition~\ref{prop:derivative} and the
+quantitative bound of
+Section~\ref{sec:live} give the asserted range for its vanishing order. Otherwise
+the plateau rule gives equality.
+\end{proof}
+
+\section{Exact corrections and admissibility through seven}\label{sec:numerics}
+
+We complete the proof of Theorem~\ref{thm:finite}. The corrections
+at two and three are due to \TGD, Theorem~1.1(c), and the value at
+four to He \cite{he}. At two, symmetric admissibility is
+\TGD, Proposition~F.5(c). Table~\ref{tab:live} gives a single
+support witness at each size. The exact seven-label value, in
+units of the guarantee, is
+\begin{equation}\label{eq:seven}
+ g_7=\frac{83208136158551896258199691434094236763426686805233122138761291109}
+ {150219648354324849279377956331165761524259947243539865493175432100}.
+\end{equation}
+The sharp correction is its reciprocal.
+
+\begin{table}[tb]
+\centering
+\caption{Sharp corrections and witnesses for \eqref{eq:live}.
+The entries in the last column are the lengths of the prefixes
+$q_i$ in label order, with labels numbered from one.}
+\label{tab:live}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rcll@{}}
+\toprule
+$K$ & $\kappa_K$ & Maximal word $h$ & Prefix lengths\\
+\midrule
+2 & $4/3$ & \texttt{1} & 1, 1\\
+3 & $3/2$ & \texttt{112} & 2, 3, 3\\
+4 & $1920/1193$ & \texttt{111223} & 3, 5, 6, 6\\
+5 & $79293900000/46996167149$ & \texttt{1111222334} & 4, 7, 9, 10, 10\\
+6 & $73277119707822000/41811696974956223$ & \texttt{123333311122445} & 10, 12, 7, 14, 15, 15\\
+7 & $1/g_7$ & \texttt{121233333322211444556} & 15, 13, 10, 18, 20, 21, 21\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Matching witnesses and live edges}
+
+At seven, for example, mark label 3 at length 10, label 2 at 13
+and label 1 at 15. The other marks come at lengths 18, 20 and twice
+at 21. Each is a live next edge. The following finite verification
+gives both inequalities for the price and establishes liveness
+without solving any enlarged game.
+
+Represent an unseen label by $m_i=K+1$ and a seen one by its last
+denominator. Use common integer units for the deficit $D>0$ and
+the budgets $b$. A move on $i$ has $r=m_i-1$. If $b_i\ge rD$,
+finish immediately. Otherwise put $d=rD-b_i>0$ and retain $u$
+on that label. The child target is $(d+u)/r$ and the constraint
+\eqref{eq:cuts} for a child root $v/n$ reads
+\[
+ (rv_i-n)u\ge nd-r\sum_{j\ne i}b_jv_j .
+\]
+In particular let $a\le r$ be the largest rank with exactly $a-1$ records already
+at $1/a$ or higher. Climbing this label alone triggers at $1/a$. If $b_i<aD$, its
+axis tree suffices to disprove the request. Otherwise $a<r$ in this case, and the
+cut from $e_i/a$ gives $u\ge da/(r-a)$.
+
+Try the strongest stored lower bound on $u$ against the child. An unsuccessful
+visit supplies another cut. A violated zero-slope cut itself realizes the
+crossing. A lower bound exceeding $b_i$ also gives a cheaper tree, by evaluating
+its cut at $b_i$. When opposed bounds conflict, mix their two child trees so the
+mean of label $i$ equals $1/r$. If the bounds are from $x/n$ and $y/m$ with
+$rx_i>n,\ ry_i<m$, use masses proportional to $n(m-ry_i)$ and $m(rx_i-n)$. The
+positive combination cancels the slope of the incompatible inequalities, so the
+weighted cost is strictly below the request. The crossing at the new parent
+supplies the needed record before either continuation. These operations explain
+the search and the stored binary trees.
+
+\paragraph{Checking the rule.}
+The lower bound on $g_K$ uses only successful decisions in the final exact pass.
+At each continuing move the verifier checks nonentry and $0<u\le b_i$. For
+$u=L/H$ it passes budgets $rHb_j$ for $j\ne i$, $rL$ on $i$, and target $Hd+L$,
+dividing all by a common divisor. This is exactly the child game after spending
+$b_i-u$. The recursion certifies every possible next letter up to permutation of
+equal (record, budget) pairs. Sorting again after each move preserves the
+choices, since the permutation can be tracked from the observed history. The
+recursion has strictly increasing total numbers of crossings. A successful return
+from the root therefore certifies a rule by induction. The search terminates
+because, inductively, each position has a finite set of possible returned costs.
+These come from axis costs, relabeled child costs and pairwise mixtures at the
+crossing price. Every new failed child query strictly violates the current
+candidate and cannot repeat an already enforced cut. The root trials that fail
+decrease strictly among finitely many values.
+
+For exact reuse at fixed records one can cap each budget at $(m_i-1)D$. If a
+capped label ever arrives it can then clear the initial target by itself, and
+until then its budget is untouched. Thus a coordinatewise larger vector of capped
+budgets divided by target can reuse a proved rule by scaling. Only exact
+cross-products are used in this comparison. In separate preliminary passes,
+integer buckets of normalized budgets are used to find trial cuts cheaply. Their
+apparent successes are discarded, and the exact cache starts empty. The trial
+targets and these buckets only affect the search order. Even arbitrary proposed
+cuts would suffice for the proof if the exact recursion succeeds and the
+independently checked forcing tree matches its value.
+
+\paragraph{Checking the tree.}
+For the upper bound on $g_K$ the program reconstructs every conditional mean from
+positive split probabilities and axis leaves, including the permutations. It
+checks the sum at the root and walks both children with running grid records
+until bare entry, breaking ties in label order. Any leaf without entry fails the
+check. The distribution of the resulting words is optimal, since any bare rule
+played on these observed crossings has expected payment at most the tree cost, by
+Section~\ref{sec:game}. Thus every encountered edge is live. One such
+distribution suffices to prove \eqref{eq:live}. Failure to see the edges in a
+single distribution would not settle necessity. The three additional feasibility
+checks in Section~\ref{sec:stair} use the same exact recursion. All tree means,
+budget comparisons and values in the program use integers or fractions.
+
+For reproducibility the initial targets at $K=2,\ldots,7$ are
+$1,1,0.63,0.60,0.570597,0.565$, respectively. At the resulting
+matching values, the check for each displayed word verifies
+its length and multiplicities, that $i$ does not occur after
+position $|q_i|$, and that the prefix $q_i i$ actually occurs
+in the tree. This proves the finite assertions by \eqref{eq:live}.
+
+\subsection{The canonical staircase fails at six}\label{sec:stair}
+
+Write $g=g_K$. Let $h_0=1^{K-1}2^{K-2}\cdots(K-1)^1$, with exponents denoting
+repetitions, and let $L(h_0)$ be the payment of an optimal bare rule there. Then
+\[
+  g-L(h_0)=1/K\text{ for every optimal rule}
+       \quad\Longleftrightarrow\quad h_0 K\text{ is live}.
+\]
+The unused label can pay at most $1/K$ on the last step. A live terminal word
+must pay exactly $g$ under every optimal rule by averaging against an optimizer
+charging it. This alone would allow a smaller deficit and a smaller final
+purchase. However increasing just that terminal purchase to one preserves
+optimality, so the deficit must be $1/K$. Conversely, on a nonlive terminal word
+the strict-slack rule of Section~\ref{sec:live} pays more than $g$, forcing a
+smaller deficit. This also explains why checking one chosen optimal rule does not
+decide the identity.
+
+For $2\le K\le5$ the canonical terminal edge occurs in the checked
+support, proving the universal identity in those dimensions.
+
+\paragraph{An optimal rule with a smaller deficit.}
+For $K=6$ put
+\[
+ b_6=\frac{15610741272964}{20354755474395},\qquad
+ D_6=g-(1-b_6)/6.
+\]
+After the first $1/6$ arrival keep $b_6$ of its budget. The verifier proves
+feasibility with deficit $D_6$ and all other budgets one. If the same label next
+reaches $1/5$, the verifier proves feasibility for both choices
+\[
+ b_5\in\{69/100,7/10\},\qquad D_5=D_6-(b_6-b_5)/5
+\]
+with the same other budgets. For a different next letter use the certified rule
+from the first state. On a repeat keep $7/10$. Unless that same label next
+reaches $1/4$, use its certified $7/10$ continuation. On a third consecutive
+appearance, use the $69/100$ rule with an extra $1/100$ spent at $1/4$, and then
+its unchanged continuation. Budgets now coincide with the latter rule's budgets.
+On every extension of this triple the payment increases relative to that rule by
+\[
+              \frac1{100}\left(\frac14-\frac15\right)=\frac1{2000}.
+\]
+The modification is defined by observed prefixes, and works after any relabeling.
+The first-state certificate and the two second-state certificates cover every
+alternative. On $h_0=1^5 2^4 3^3 4^2 5^1$ the last unused label could
+supply at most $1/6$ on the next step under the $69/100$ rule.
+Thus the modified deficit is at most
+\[
+ \frac16-\frac1{2000}=\frac{997}{6000}<\frac16 .
+\] Clipping at the target, if desired, preserves this bound. The six-label
+canonical terminal word is absent from \emph{every} optimum, even though another
+order satisfies \eqref{eq:live}.
+
+\subsection{Sibling values and ordered splits}
+
+Consider a positive-probability path to a sole-rank-$K$ leaf $e_j/K$
+in a binary optimal tree. At a split on the path, the other child
+is its sibling. Take the coordinatewise maximum of the \emph{root
+vectors} of the siblings, delete coordinate $j$ and sort the remaining
+coordinates in decreasing order as $u_1,\ldots,u_{K-1}$.
+
+\begin{proposition}[Unordered sibling criterion]\label{prop:sibling}
+If
+\[
+                         u_i\ge1/i\quad(1\le i<K),
+ \tag{S}\label{eq:S}
+\]
+then $g(x)<g_K$ at every strict corner. Any subset of the splits
+satisfying \eqref{eq:S} suffices.
+\end{proposition}
+\begin{proof}
+Fix $0<t<1$ with $t\ge\max_i i x_i$. Replace the final leaf by
+$x_K e_j$. Work upwards in the unfolded tree. At a selected split
+let $A$ be the sibling of probability $p$, $B$ the original
+continuation and $B'$ its modified copy, using the same letters
+for their roots. Set $q=\min(1,p/t)>p$. With probability $1-q$
+follow an untouched $B$. With probability $q$ first reveal
+\[
+             R=(p/q)A+(1-p/q)B',
+\]
+then resolve this mixture. Omit any zero-probability branch.
+The new parent is
+\[
+        (1-q)B+qR=pA+(1-p)B-(q-p)(B-B').
+\]
+By induction the old parent loses only a nonnegative amount in
+coordinate $j$. At an unselected split retain the probabilities
+and recompute the mean, multiplying the decrease by $1-p$.
+
+On any departure from the modified path all old Simes-relevant records
+are preserved because every decreased value on the shared prefix was
+below $1/K$. On the fully modified path each $R$ dominates $tA$.
+Taking maxima coordinate by coordinate before sorting, \eqref{eq:S}
+covers the first $K-1$ targets and the final leaf supplies $x_K$.
+The root saving is $1/K-x_K$ multiplied by $q-p$ at each selected
+split and by $1-p$ at every other split. All factors are positive.
+\end{proof}
+
+\begin{corollary}[Ordered spine formula]\label{cor:spine}
+After relabeling, suppose $j=K$ and the path has designated splits
+in order $i=1,\ldots,K-1$, possibly separated by other nodes. At
+split $i$ the current value of label $i$ is $h_i=1/(i+1)$, its
+sibling is the leaf $e_i/i$, and the continuation has value zero
+in that coordinate. If the full path has probability $\pi$, an
+attainable saving is
+\[
+ \Delta(x)=\pi(1/K-x_K)\prod_{i<K}\frac{q_i-p_i}{1-p_i},
+ \qquad p_i=\frac{i}{i+1},\qquad q_i=\frac{h_i}{\max(h_i,x_i)} .
+ \tag{O}\label{eq:spine}
+\]
+\end{corollary}
+\begin{proof}
+The conditional mean forces sibling probability $p_i$. Use
+$q_i>p_i$ in the preceding construction. Since only the last label
+can decrease, $R_i$ has coordinate $i$ equal to
+$p_i/(i q_i)=\max(h_i,x_i)$. Each designated sibling still triggers
+using the preceding $i-1$ marks. The factors replace the continuation
+probabilities $1-p_i$ in $\pi$ by $q_i-p_i$.
+\end{proof}
+
+\begin{proposition}[Extracting splits from records]\label{prop:marks}
+Suppose on a sole-rank-$K$ path with last label $j$ the other labels
+can be ordered $j_1,\ldots,j_{K-1}$ so that the first hits of
+$1/(r+1)$ by $j_r$ occur in nondecreasing time order. Then
+$g(x)<g_K$ for every strict corner.
+\end{proposition}
+\begin{proof}
+Mark these nodes. At mark $r$ the preceding $r-1$ records are at
+least $1/r$, and the current value of $j_r$ lies in
+$[1/(r+1),1/r)$ since the path has not triggered. Some descendant
+leaf pays on $j_r$ by conditional expectation. Every such leaf is
+$e_{j_r}/r$. Indeed all lower levels of $j_r$ have been recorded,
+its next level $1/r$ triggers immediately, and
+Lemma~\ref{lem:entry} rules out any overshoot at payment.
+
+Divert a sufficiently small amount $\eta>0$ of the mass of one such
+leaf, strictly less than its mass, to a new immediate terminal sibling
+at the mark. The other child is a copy of the marked subtree with
+that mass removed. In common mass units an affected node there of
+old mass $m$ and vector $v$ now has vector
+\[
+                       (mv-\eta e_{j_r}/r)/(m-\eta).
+\]
+The marked parent keeps its value. Only $j_r$ can decrease in the
+copy. Its lower levels were already recorded, and a later necessary
+crossing at $1/r$ is terminal and retains its value. The new immediate
+sibling triggers by the earlier marks.
+
+Make the diversions in order, successively in the residual copy for
+coincident marks. The later paying leaves have distinct labels, so
+they retain positive mass and their marked coordinates cannot
+decrease. By finiteness and continuity, the diversions can preserve
+every strict grid gap along the chosen path. In particular $j$ stays
+below $1/K$ before the leaf. The new binary splits provide precisely
+the siblings required by \eqref{eq:S}. At any intervening split,
+including a nonbinary one, propagate the change by the original
+continuation probability. Proposition~\ref{prop:sibling} now applies.
+\end{proof}
+
+\begin{remark}\label{rem:flat}
+A last-rank leaf need not itself satisfy \eqref{eq:S}. In the
+three-dimensional optimum below the right-right path visits
+\[
+ (1/3,2/9,1/9),\qquad (0,1/3,2/9),\qquad e_3/3 .
+\]
+The maxima are flat at $1/3$. The sibling roots are
+$(1/2,1/6,1/18)$ and $(0,1/2,1/6)$, giving only $(1/2,1/2)$ after
+deleting label 3. Condition \eqref{eq:live} instead asks about edges in the union
+of optimal word supports.
+\end{remark}
+
+\subsection{Independent branch certificates through six}
+
+The following verification also gives explicit gains at every
+corner in dimensions two through six. It uses the original
+label order in the search and renames fresh labels by first
+appearance. Its trees need not be the ones used in
+Table~\ref{tab:live}.
+
+\paragraph{Generating the two witnesses.}
+Represent an unseen label by denominator $K+1$, and advance $r+1$
+to $r$ at price $1/r$. At a proposed deficit $G$, use common integer
+units for $G$ and the budgets. For each possible next letter use
+\eqref{eq:cuts}. With $c=v/n$ the constraint reads
+\[
+ (rv_i-n)u\ge n(rG-b_i)-r\sum_{j\ne i}v_j b_j .
+\]
+Start with the singleton lower bound and $u\le b_i$. Try the least
+allowed $u$ and ask the child for the remaining guarantee
+$G-(b_i-u)/r$. A cheaper child tree gives a violated constraint.
+Keep these constraints for that labeled record state. Inconsistent
+bounds give a cheaper parent by the mixture in Section~\ref{sec:game}.
+Each failed trial removes a candidate using a cut from a finite list.
+On failure at the root replace the target by the new tree's root sum.
+The sums decrease strictly until a feasible rule is found.
+Only the final matching witnesses are needed for the proof.
+The verifier replays the elementary certificates of
+Section~\ref{sec:practical} directly.
+
+\begin{table}[tb]
+\centering
+\caption{Matching certificates. Words end at first entry. Canonical
+words name labels in order of first appearance. The last two columns
+count leaves with sole rank $K$ and those satisfying \eqref{eq:S},
+respectively.}\label{tab:cert}
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$K$ & Canonical words & Labeled words & Leaves & Sole $K$ & Sibling covers\\
+\midrule
+2 & 2 & 4 & 2 & 1 & 1\\
+3 & 11 & 63 & 6 & 3 & 2\\
+4 & 322 & 7\,420 & 25 & 10 & 3\\
+5 & 88\,417 & 10\,303\,925 & 147 & 59 & 12\\
+6 & 327\,649\,597 & 230\,829\,184\,056 & 922 & 396 & 8\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Verifying the guarantee.}
+Each listed arrival specifies the next row and either the absolute
+weight (through five) or the fraction of the budget retained (six).
+A missing entry spends all of that label's
+budget and ends spending. Visit every previously seen label and one
+fresh representative at each unpaid prefix, keeping individual budgets.
+For listed entries check feasibility and absence of entry before
+recursing. For each missing entry check that this last purchase pays
+the entire deficit. Only then count the suffixes by a shared recursion
+with zero spending. This proves coverage of all words by relabeling.
+
+As a check on completeness, sort the letter counts before entry as
+$a_0\le\cdots\le a_{K-1}$. Safety means exactly $a_j\le j$. Every
+ordering leading to a safe vector stays safe. If $m_t$ labels have
+count $t$ and $D=\sum_j a_j$, then the number of labeled words
+from this profile with the last move from count $t$ is
+\[
+ \frac{K!}{\prod_s m_s!}\frac{D!}{\prod_j a_j!}\,m_t
+ \quad\text{when }\#\{j:a_j>t\}=K-t-1 ,
+\]
+and zero otherwise. The count after appending the letter uses
+$d=K-m_0+\ind_{\{t=0\}}$ distinct labels. Summing agrees for each
+$d$ with the canonical counts multiplied by $K!/(K-d)!$
+(Table~\ref{tab:cert}). On the word advancing labels
+$i=1,\ldots,K-1$ in turn to $1/(i+1)$ the verified deficit is
+\emph{exactly} $1/K$ for each of these particular rules. The counterexample in
+Section~\ref{sec:stair} explains why this check alone cannot
+establish a universal identity.
+
+\paragraph{Verifying the tree.}
+A leaf stores a label and its terminal payment. Each internal node
+stores a rational left probability and its two children. Recompute
+vectors by conditional means and carry forward separate running
+maxima along every unfolded path. The program checks the root sum,
+first entry on every leaf and the equalities of
+Lemma~\ref{lem:tight} at each prefix. Root sum and guarantee coincide
+at the reciprocals of the displayed values for five and six. For
+two, three and four the same checks recover $4/3,3/2$ of \TGD\ and
+$1920/1193$ of He \cite{he} as corrections.
+
+\begin{table}[tb]
+\centering
+\caption{One ordered spine per tree. L and R select the left and right
+child. The root has depth zero. The last column is the largest value
+of the final label strictly before the leaf.}\label{tab:paths}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rlcrr@{}}
+\toprule
+$K$ & Path & Split depths & Path probability $\pi$ & Prior maximum\\
+\midrule
+2 & \texttt{R} & 0 & $1/2$ & $1/4$\\
+3 & \texttt{LRR} & 1,2 & $1/9$ & $1/9$\\
+4 & \texttt{LLRLRR} & 2,4,5 & $9/800$ & $1/16$\\
+5 & \texttt{LLLRLLRLRR} & 3,6,8,9 & $2612271/5286260000$ & $1/25$\\
+6 & \texttt{LRLLRLLRRLRR} & 4,7,8,10,11 & $129631/13410335268$ & $24952583/439020000$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Splicing and lifting.}
+Table~\ref{tab:paths} gives the designated splits in the generated
+trees. The label order, including the final label, is $1,\ldots,K$
+through five and $3,1,2,4,5,6$ at six. At each designated split
+the verified triple of values on its label is
+$(1/(i+1),1/i,0)$ at parent, terminal sibling and continuation.
+The program rebuilds the ordered splices at $x_i=t/i$ for
+$t=0,7/10,999/1000$, and all sibling covers of Table~\ref{tab:cert}
+at the last value. At six and $t=999/1000$ the ordered saving is
+\[
+              \frac{\pi\,5!}{6000\cdot999^5}
+              =\frac{129631}{667170878048818279300236600}.
+\]
+For \emph{every} strict corner, positivity follows from
+\eqref{eq:spine}. Proposition~\ref{prop:corner} proves admissibility.
+
+At six the first two root values are $1/6$ and the total probability
+of sole rank six is $1528466788461839/12212853284637000$.
+Lowering all 396 such leaves and applying the mixture of
+Proposition~\ref{prop:strict} with $p=6/7$ gives root cost
+$g_6-P_6/(6\cdot7^2)$. Both branches are checked on every path.
+This illustrates the strict dimension step. The separate matching
+certificates give the sharper value in \eqref{eq:seven}.
+
+\section{A randomized merger and simultaneous inference}\label{sec:random}
+
+Ramdas and Manole \cite{rm} develop randomized improvements of
+probability inequalities. Xu and Ramdas \cite{xr} use a common
+uniform variable to randomize multiple tests under dependence.
+Section~F.5 of \TGD\ discusses randomization of potential tests.
+For corrected Simes we derive an explicit lower bound on the
+collection at a nonrejecting prefix, even when the optimal rule
+uses its full history.
+
+\begin{theorem}[Randomized domination]\label{thm:random}
+Let $K\ge2$, let $U$ be uniform on $(0,1)$ independently of the
+entire input experiment, and put $\delta_K=1-\kappa_K/K$. Then
+\[
+ \phi_{R,K}(p,U)=
+ \begin{cases}
+ \min\{\phi_K(p),\,\kappa_K p_{(K-1)}\},& U\le\delta_K,\\
+ \phi_K(p),& U>\delta_K
+ \end{cases}
+\]
+is a valid randomized merger at every level $0<\alpha<1$. It is
+symmetric and nondecreasing in the inputs for each seed. It is
+everywhere at most $\phi_K$ and strictly smaller with positive
+probability on attainable inputs. Its worst-case rejection probability
+at each level is $\alpha$.
+\end{theorem}
+
+\begin{proof}
+Write $\kappa=\kappa_K$. Since $1\le\kappa\le H_K<K$,
+$0<\delta_K<1$. First work on the finite grid of prices $\lambda/r$.
+Scale the optimal unit rule to collect at least one on success,
+with weight budget $\kappa/\lambda$ per label. At an unsuccessful
+prefix with at least $K-1$ arrivals at the lowest price there is
+exactly one missing label. Its next letter at $\lambda/K$ completes
+the event, adding at most $\kappa/K$ to the collection. The rule
+must therefore already have collected at least $\delta_K$ on
+\emph{every} such prefix. Thus it covers the increasing grid payoff
+\[
+ J_\lambda(v)=\ind_{\{T(v)\ge\lambda\}}
+   +\delta_K\ind_{\{T(v)<\lambda,\ v_{K-1}^*\ge\lambda/K\}} .
+\]
+To pass to actual suprema, run this argument at
+$(1-\epsilon)\lambda$ with budgets $\kappa/((1-\epsilon)\lambda)$.
+The serialized arrivals cover at least $J_\lambda(V)$, including when
+a supremum equals an unattained threshold. The stopping-weight bound
+gives $\E J_\lambda(V)\le K\kappa/((1-\epsilon)\lambda)$. Let
+$\epsilon\downarrow0$.
+
+At $\lambda=K\kappa/\alpha$ all tested prices exceed one. Thus
+$J_\lambda(V)$ is exactly the conditional rejection probability
+over $U$, proving validity. The conclusion also holds for the
+jointly valid $p$-vectors of \TGD, Definition 3.1. For each $\eta>0$
+that definition gives a copy $p'$ and process reciprocals
+$\widehat p\le p'+\eta\ind$ almost surely. Use an independent seed
+on this space. Both sections have Lipschitz constant at most
+$K\kappa$ in the supremum norm. Rejection at $p'$ implies rejection
+at $\widehat p$ at level $\alpha+K\kappa\eta$. Let $\eta\downarrow0$.
+
+For strictness take $K-1$ entries equal to $t\in(0,1/\kappa)$ and
+one equal to one. Then $\kappa t<\min(1,K\kappa t/(K-1))=\phi_K(p)$.
+A common pulse of height $1/t$ on those labels with probability $t$,
+zero otherwise, realizes the point. Finally the randomized rejection
+region contains the precise deterministic one for every seed.
+\end{proof}
+
+Validity here averages over the independent seed. At $K=2$ the
+improved section alone rejects when $\min p_i\le3\alpha/4$.
+Independent pulses hitting this threshold with probability
+$3\alpha/4$ each give rejection probability
+$1-(1-3\alpha/4)^2>\alpha$ for $0<\alpha<8/9$.
+
+\subsection{One seed for all intersections and all looks}
+
+Consider a fixed family $[K]=\{1,\ldots,K\}$ with true set $I_0$.
+Assume each true stream is valid in the filtration of the whole
+experiment. At every look $n$ and for every nonempty intersection
+$I$ of size $s$ use $\phi_{R,s}(p(I;n),U)$ with the \emph{same}
+independent $U$, taking the singleton rule to be the identity.
+For fixed $U$ rejection is nested in the level and persists over
+time. We use the true-discovery formulation of closed testing
+\cite{gs,ghs}. For closure with growing families see de Heide \cite{dh}.
+
+\begin{corollary}\label{cor:closure}
+At fixed level $\alpha$ let $\mathcal U_n$ consist of the empty set
+and the intersections not locally rejected by time $n$. Then with
+probability at least $1-\alpha$, simultaneously for all $n$ and
+$R\subseteq[K]$,
+\[
+ d_n(R):=|R|-\max_{I\in\mathcal U_n}|I\cap R|
+                   \le |R\setminus I_0|.
+\]
+These lower bounds dominate those based on $\phi_s$ pathwise,
+and strict improvement is possible.
+\end{corollary}
+\begin{proof}
+If $|I_0|\ge2$, apply Theorem~\ref{thm:random} to its suprema.
+For $|I_0|=1$ use the ordinary maximal bound
+$\Prob\{\sup_n E_n^i\ge1/\alpha\}\le\alpha$.
+In either case $I_0$ remains in every $\mathcal U_n$ with
+probability at least $1-\alpha$. The empty set always remains. On this event
+the maximum is at least $|I_0\cap R|$ for every $n,R$. The randomized
+test only removes sets. For the full family of size $s\ge2$, take
+$s-1$ entries equal to $\alpha/\kappa_s$ and the last equal to one.
+The full intersection survives the deterministic test but is removed
+when $U\le\delta_s$. Thus $d_n([s])$ rises from zero to at least one.
+The pulse in Theorem~\ref{thm:random} realizes this configuration.
+\end{proof}
+
+For fixed $s$ and $j=|I\cap R|$ it suffices to test the $j$ largest
+running $p$-values in $R$ together with the $s-j$ largest outside.
+Their sorted vector dominates every other feasible choice, so some
+such $I$ survives exactly when this one does. Maximize $j$ over the
+surviving choices. This uses only symmetry and monotonicity.
+
+\begin{table}[tb]
+\centering
+\caption{Local denominators and randomization probabilities. The
+ordinary threshold at rank $r$ is $r\alpha/(s\kappa_s)$. When
+$U\le\delta_s$ the extra threshold at rank $s-1$ is
+$\alpha/\kappa_s$ for $s\ge2$.}\label{tab:local}
+\small
+\begin{tabular}{@{}rcc@{}}
+\toprule
+$s$ & $s\kappa_s$ & $\delta_s$\\
+\midrule
+1 & $1$ & $0$\\
+2 & $8/3$ & $1/3$\\
+3 & $9/2$ & $1/2$\\
+4 & $7680/1193$ & $713/1193$\\
+5 & $396469500000/46996167149$ & $31137387149/46996167149$\\
+6 & $439662718246932000/41811696974956223$ & $29598843690319223/41811696974956223$\\
+7 & $7/g_7$ & $1-1/(7g_7)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Thresholds for FDP exceedance}
+
+Table~\ref{tab:local} gives the local constants. The same corrections
+enter a separate bound for self-consistent testing (\TGD,
+Theorem 7.2). Suppose $K_0=|I_0|\ge1$, $0<q<1$, and for every $n$
+all $i\in R_n$ satisfy $p_i(n)\le q|R_n|/K$. Put
+the false discovery proportion $\FDP(R)=|R\cap I_0|/(1\vee |R|)$. For $0<x\le1$ and
+$m_x=\min(K_0,\lceil xK\rceil)$,
+\[
+ \Prob\{\exists n:\FDP(R_n)\ge x\}\le
+              \min\left(1,\frac{q K_0}{xK}\kappa_{m_x}\right).
+\]
+Indeed the event requires $i=\lceil x|R_n|\rceil\le m_x$ true
+records of at least $K/(q|R_n|)$ at some nonempty $R_n$.
+Thus the statistic restricted to the first $m_x$ true ranks reaches
+$xK/q$. Apply \TGD, Proposition 5.12. For unknown $K_0$ we may take
+$q=x\alpha/\kappa_{\lceil xK\rceil}$, and for known $K_0$ we may take
+$q=x\alpha K/(K_0\kappa_{m_x})$ when below one. For $K=100$ and
+$\alpha=1/20$ the unknown-count choices at $x=0.04$ and $0.05$ are
+$1193/960000$ and $46996167149/31717560000000$, respectively.
+Sharpness for the restricted statistic need not imply sharpness for
+a particular FDP exceedance event.
+
+\section{Two processes and generalized means}\label{sec:means}
+
+For $G_q(v)=(\sum_i v_i^q)^{1/q}$ put $c_{K,q}=c_K^{\joint}(G_q)$.
+These are the statistics for means of order $-q$ of the reciprocals
+(\TGD, Sections F.5--F.6). For $q>1$, He \cite{he} gives a computable
+finite-$N$ approximation $D_N$ to the limiting constant. We give an
+exact two-process formula and explicit bounds at $q=2$.
+
+\begin{proposition}\label{prop:means}
+For $1\le q<\infty$ let $f(s)=(1-s^q)^{1/q}$ on $[0,1]$. Then
+\[
+ c_{2,q}=\frac1{2t},\qquad
+ \int_t^{f(t)}f(s)\,ds=t f(t),\qquad 0<t<2^{-1/q}.
+\]
+In particular $c_{2,1}=1+1/\sqrt2$ and $c_{2,2}=1/(2\sin\theta)$
+where $\theta+\sin\theta\cos\theta=\pi/4$, $0<\theta<\pi/4$. Also
+\[
+                    1.3881114<\lim_{K\to\infty}c_{K,2}<1.773 .
+\]
+\end{proposition}
+
+\begin{proof}
+For $a,b\ge0$ with $a^q+b^q\le1$ let $D(a,b)=b f(b)-\int_a^{f(b)} f(s)\,ds$.
+Since $f$ is an involution the interior partial derivatives are $f(a),f(b)$.
+Thus $D$ is symmetric and $D(t,t)$ increases from negative to positive
+up to the fixed point. This proves uniqueness. For $a,b\ge t$,
+$D(a,b)=\int_t^a f+\int_t^b f\ge0$.
+
+At unit scale replace each record below $t$ by $t$. As each advances spend
+$-df(s)/f(t)$ up to first contact with $a^q+b^q=1$. Integration
+by parts gives collection at least
+\[
+ \frac{-\int_t^a s\,df(s)-\int_t^b s\,df(s)}{f(t)}
+        =2t-\frac{a f(a)+b f(b)-D(a,b)}{f(t)} .
+\]
+If the first label makes contact, $D=b f(b)$, so spending its
+remaining $f(a)/f(t)$ at $a$ pays the remaining nominal deficit exactly.
+An observed jump may earn more. Exchange labels
+for the other case. Serialize jumps and integrate only to contact.
+Interval masses and the contact price are Borel functions of the
+observed records. Each charged price is covered by the observation.
+The floor only enlarges the event. Reduced scaling as in
+Section~\ref{sec:game} gives $c_{2,q}\le1/(2t)$.
+
+Conversely, restrict to $a,b\ge t$ with $a^q+b^q\le1$.
+Here $f(b)\ge a\ge t>0$ and $D(a,b)\ge0$, so
+$H(a,b)=f(b)^{-1}\int_a^{f(b)}f(s)\,ds\le b$. Use
+marks $A(a,b)=(a,H(a,b))$, $B(a,b)=(H(b,a),b)$. Both have scalar
+product $a f(a)+b f(b)-D(a,b)$ with $(f(a),f(b))$. Subdivide from
+$t$ to the fixed point and reflect by $f$, obtaining an invariant
+grid of vanishing mesh $\eta$. Start at $A(t,t)=(t,t)$. At an
+interior pair the next levels $a^+,b^+$ cannot pass the boundary.
+From $A$ mix $A(a^+,b)$ and $B(a,b^+)$ to match the first mean,
+possible since $H(b^+,a)\le a<a^+$. From $B$ match the second.
+Stop at the boundary. Each advance records the new price, so the
+records force $G_q\ge1$.
+
+Against the parent's vector $(f(a),f(b))$, the first child's scalar product
+increases by $\int_a^{a^+}(f(a)-f(s))\,ds$, between zero and
+$(a^+-a)\omega_f(\eta)$ for the modulus of continuity $\omega_f$.
+The second child satisfies the analogous bound. One coordinate
+mean is exact and the other coefficient is at least $t$.
+Thus the marks are coordinatewise submartingales, dominated by
+the martingales of conditional terminal means. Summing conditional
+excesses costs at most $2(f(t)-t)\omega_f(\eta)/t$ in extra root
+sum, since total path length is at most $2(f(t)-t)$. Symmetrize,
+scale and let $\eta\downarrow0$. The two special cases follow by
+integration, using $t=\sin\theta$ for $q=2$.
+
+Run the ladder until two survivors remain, then attach one independent
+joint pair experiment starting at $K/2$ per survivor after
+symmetrization. The eliminated records are $K/r$, $3\le r\le K$.
+Thus $c_{K,2}^2\ge c_{2,2}^2+\sum_{r=3}^K r^{-2}$ in the mesh limit.
+The limiting lower bound is $\sqrt{c_{2,2}^2+\pi^2/6-5/4}$.
+The program checks $t<0.4039727534$ by the positive series for
+$\arcsin t$ and rational bounds on $\pi$, giving the claimed decimal.
+
+For the upper bound let $0<s<1$, $u=1-s$, and take a Borel integer
+$n=n(s)\ge0$ with $sn$ bounded. Put
+\[
+ P_s(i)=
+ \begin{cases}u^{n+1-i},&i\le n,\\ u+s(i-n),&i\ge n+1,\end{cases}
+ \quad A=2\int_0^1u^{n+1}\,ds,\quad
+ a^2=2\int_0^1(sn-u+3u^{n+1})\,ds .
+\]
+Then $\Delta P_s(i)\le s P_s(i)$ and $si\le sn-u+P_s(i)$ by
+the supporting line through $n,n+1$. Integrate
+$P_s(N_v(s/a))$ against $2\,ds$ and add a jump $2A$ at $1/a$
+on first arrival. This is a rate-$a$ potential since $P_s(i)\le1+K$.
+It starts at $A$ and reaches $3A$ if $G_2(v)\ge1$. Indeed on paths with
+$\max_i v_i<1/a$ the layer integral
+$2\int_0^1 s N_v(s/a)\,ds=a^2G_2(v)^2\ge a^2$, so the support
+inequality suffices. Otherwise the automatic term and the initial
+mass already give $3A$. Normalization by $3A$ gives $c_{K,2}\le3a/2$.
+
+Increasing $n$ by one changes $sn-u+3u^{n+1}$ by
+$s(1-3u^{n+1})$. Thus $n=\lfloor\log3/L\rfloor$ for $L=-\log u$
+minimizes it. With $r=\log3/L-n$ the integrand inside
+parentheses is $sn+u(e^{rL}-1)>0$ and at most
+$s\log3/L\le(1-s/2)\log3$ by convexity and $L\ge2s/(2-s)$.
+Use this estimate below $8749/10^5$, with $\log3<1099/1000$ by
+the exponential series. On the successive intervals descending
+from one take $n=0,\ldots,11$ with endpoints in units of $10^{-5}$
+\[
+ \begin{gathered}
+ 100000,\ 66667,\ 42265,\ 30664,\ 24016,\ 19726,\ 16732,\\
+ 14525,\ 12831,\ 11491,\ 10404,\ 9505,\ 8749 .
+ \end{gathered}
+\]
+On each interval $[l,h]$ of constant $n$ the contribution to $a^2$ is
+\[
+ n(h^2-l^2)+(1-h)^2-(1-l)^2+
+ \frac6{n+2}\big((1-l)^{n+2}-(1-h)^{n+2}\big).
+\]
+Summing these rationals with the small-interval bound gives
+$9a^2<4(1773/1000)^2$. Finally random embedding by zero extension,
+permutation and scaling by $K/m$ from $m$ labels makes $c_{K,2}$
+nondecreasing. The uniform bound therefore applies to the limit.
+\end{proof}
+
+\section{Finite certificates in Lean 4}\label{sec:lean}
+
+The library \path{lean4_simes/} in the code archive uses Lean 4.37.1 and
+\texttt{Std}, without Mathlib. Its 186 declared theorems are
+kernel checked, with no \texttt{sorry} or \texttt{native\_decide}.
+The axiom audit uses only \texttt{propext}, \texttt{Classical.choice}
+and \texttt{Quot.sound}.
+
+\paragraph{Matching certificates.}
+For $K=2,\ldots,6$ the library proves exact optimality in the
+rational game by a forcing tree and a labeled rule with matching
+cost and guarantee. It checks rational barycenters, running
+maxima, prefix-dependent relabeling, individual budgets and the
+arithmetic of uniform cyclic relabeling. At six the compressed
+certificate has $3\,497$ nodes. Each edge pays the arriving
+label's charge and funds the permuted child's required budgets
+per unit of remaining deficit. The matching witnesses also
+bound the real game by Section~\ref{sec:game}.
+
+\paragraph{Admissibility and its statistical interpretation.}
+The theorem \texttt{corrected\_simes} proves validity and maximality
+by inclusion of interior rejection regions in the rational finite
+tests \texttt{Merger.Passes} for $K=2,\ldots,6$. A competitor is a
+rational-valued function on rational vectors, symmetric and
+coordinatewise nondecreasing on the rational unit cube. If it passes
+the tests and contains all corrected rejection regions at rational
+levels in $(0,1)$, these regions coincide. Each test uses a finite
+rational binary tree with axis leaves and rational parameters for
+activation $a\in[0,1]$, scale $s>0$ and level $\alpha\in(0,1)$. It requires
+$a\le\alpha$ if
+\[
+ as\sum_{j=0}^{K-1}v_{\rm root}(\operatorname{rot}_j i)\le K
+ \quad\text{for every }i
+\]
+and every active path rejects for every cyclic rotation at inputs
+$1/\max(1,s v_i^{\max})$. Here $\operatorname{rot}_j$ is cyclic shift
+by $j$ and $v_i^{\max}$ is the path maximum. The tests are necessary
+for statistical validity by the activation argument. Lean checks
+the ordered splice for every rational labeled corner.
+
+For the bridge to nonnegative real Borel mergers, a strict
+improvement can only occur with all coordinates positive. Choose
+a rational separating level and then a rational vector just below
+the input still missed by corrected Simes, using its continuity.
+The competitor still rejects by monotonicity. The rational splice
+for that corner gives a cheaper tree. Scale by $K/(\alpha g_K)$
+and choose a rational activation strictly above $\alpha$ satisfying
+the displayed constraints. Symmetry gives rejection on all rotations.
+This contradicts the necessary test without any continuity assumption
+on the competitor. Real validity follows from Section~\ref{sec:game}.
+
+\paragraph{The dimension step.}
+The comparison \texttt{strict\_monotonicity\_step} assumes optima
+in both dimensions and a stopped optimizer with a specified first
+coordinate at least $1/K$ and positive sole-rank mass. Attainment,
+selection at first entry and propagation of positive mass for all
+$K$ are supplied by Section~\ref{sec:game} and
+Proposition~\ref{prop:strict}.
+
+\paragraph{Scope.}
+The asymptotic bounds of Sections~\ref{sec:groups}--\ref{sec:lower}
+and the value of $\kappa_7$ are outside the Lean development. The
+library also contains auxiliary inequalities and finite results
+that this paper does not use, and they are included in the count
+of theorems.
+
+\paragraph{Reproduction.}
+The code archive accompanying this paper contains the program
+\path{verify_paper1.py}, the scripts and tables it calls and the
+Lean sources. In its directory \path{paper1_simes_asymptotics/} run
+\texttt{python3 verify\_paper1.py} with assertions enabled. It checks numerical claims with integer and
+rational arithmetic and saves \texttt{verify\_paper1.log}.
+The finite checks of the active profile
+illustrate the estimates. The bounds uniform in $K$ follow from
+the proofs above. The Lean development builds separately.
+
+{\setlength{\bibsep}{3pt plus 1pt}
+\bibliographystyle{plainnat}
+\bibliography{references}}
+\end{document}

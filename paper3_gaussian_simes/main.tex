@@ -1,0 +1,3876 @@
+\documentclass[11pt]{article}
+% The ogonek in the references needs T1 under pdfLaTeX.
+\ifdefined\pdftexversion
+\usepackage[T1,OT1]{fontenc}
+\DeclareTextAccentDefault{\k}{T1}
+\fi
+\usepackage[letterpaper,textwidth=6.05in,textheight=8.85in,centering]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,url,array}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Benjamini--Hochberg and Simes tests for correlated Gaussian evidence and common-filtration copulas},pdfauthor={Jing Qian}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\J}{\mathcal J}
+\newcommand{\F}{\mathcal F}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\TGD}{\textnormal{\textsc{TGD}}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\pathprob}{\operatorname{path}}
+\newcommand{\Phibar}{\overline\Phi}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\eps}{\varepsilon}
+\setlength{\belowcaptionskip}{4pt}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\parindent}{1.4em}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 3pt}
+\widowpenalty=6000
+\clubpenalty=6000
+\setcounter{topnumber}{2}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\textfraction}{0.12}
+\raggedbottom
+\newcommand{\FDR}{\operatorname{FDR}}
+\newcommand{\FDP}{\operatorname{FDP}}
+\newcommand{\one}{\mathbf 1}
+\title{\LARGE Benjamini--Hochberg and Simes tests for correlated\\
+Gaussian evidence and common-filtration copulas}
+\author{Jing Qian\thanks{\raggedright ORCID: \texttt{0009-0009-2961-3648}. Code, certificates, logs and Lean~4 proofs: \url{https://github.com/Civitasmass/common-filtration-simes} (tag \texttt{v1.0}).}\\ \normalsize Independent Researcher}
+\date{December 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Consider Benjamini--Hochberg testing on the reciprocals of running
+maxima of Gaussian test martingales. At a fixed look the false
+discovery rate is at most $a=m\alpha/K$ for path-monotone bets
+if every true null has nonnegative correlation with every other
+stream. Under the global null this gives Simes validity at every
+stopping time, even when positive regression dependence of the
+reported values fails. With $L=K-m$ alternatives the expected
+supremum of the false discovery proportion is at most
+$a\min\{H_{L+1},1+\log(1/a)\}$. We give sharpness regimes for
+both factors. For two-sided Robbins mixtures at levels up to
+$0.05$ we prove Simes validity through twenty prior time units
+if sign changes make the correlations nonnegative, and without
+this condition through dimension four. At growing horizons one
+signal can cause nominal FDR failure even at fixed positive
+equicorrelation. For own-past bets increasing
+in the current observation, uniform global-null validity holds
+exactly when the nonzero correlations form a positive matching.
+Finally we represent jointly valid copulas by continuous-time
+supermartingales in a common filtration. Deterministic threshold
+schedules force independence for absolutely continuous copulas.
+Last-crossing inequalities and explicit constructions classify
+several families. A bivariate Gaussian copula is jointly valid
+exactly when its correlation is nonnegative.
+\end{abstract}
+
+\section{Introduction}
+
+An experimenter follows $K$ measurements on each incoming unit.
+Each stream reports the strongest evidence it has seen. If all
+null hypotheses are true, a false alarm today remains a false
+alarm tomorrow. With signals present, a discovery tomorrow can
+reduce today's false discovery proportion. This difference matters
+even for independent experiments. At level $0.05$ with three true
+nulls and one delayed signal, a choice of reporting time can raise
+the false discovery rate above $0.05$. At a prespecified time the
+same null strategies admit the sharper bound $0.0375$.
+
+The question arises in the common-filtration model of Tavyrikov,
+Goeman and de Heide \cite{tgd}, hereafter \TGD. They ask in
+Section~9 when the Simes test \cite{simes} needs no correction for
+correlated Gaussian streams, and how to recognize joint validity
+from a law alone. In earlier work \citet{carefree} proposed testing
+with running maxima and gave a numerical example in a common
+filtration where the e-BH procedure applied to them exceeds its
+nominal level.
+We study the first question together with the
+false discovery rate (FDR) of the Benjamini--Hochberg procedure
+\cite{bh}, abbreviated BH. We then address the second question
+for copulas. A common argument runs through the two problems.
+A null crossing pays for a fraction of the final rejection set.
+The order in which other crossings become known determines how
+much of this payment can be used. With uniform margins each
+marginal budget is exhausted, imposing exact conditional odds
+on every subsequent crossing of that coordinate.
+
+Classical Simes and BH theory gives sufficient conditions in terms
+of the dependence of the reported values \cite{sarkar,by,br}.
+For Gaussian paths one can instead test a conditional covariance
+between a single new increment of capital and an event concerning
+a later rank. This gives the sharp fixed-look sign condition in
+Part~I. The distinction between a fixed look and a selected look
+leads to an exact optimization over the available signals.
+Part~II treats two-sided evidence. A first-passage bound for one
+stream gives a common numerical input for three dependence
+regimes. Part~III allows a bet to depend arbitrarily on past
+observations and identifies the role of the information available
+to the bettor.
+
+In Part~IV we may choose the entire experiment to realize a
+given law. Even in two dimensions, knowing the signs of regression
+effects or the size of Simes tests does not settle this problem.
+We use finite words of crossings to construct a continuous-time
+representation and derive constraints of unbounded rank.
+A general answer in terms of the law is due to
+\citet[Theorem~1]{he} (version~2). Joint validity is equivalent to
+feasibility of a linear program on every dyadic grid. We start from
+this criterion, restated for words of crossings in
+Proposition~\ref{prop:lp}, and use the stopping duality of the
+same paper. Our contributions are the exact continuous-time
+representation, the rank constraints, the rigidity of
+deterministic threshold schedules and the classification of
+particular families, for which a sequence of grid programs does not by
+itself give a decision. We give explicit certificates where
+numerical bounds enter.
+For unrestricted jointly valid evidence the sharp Simes correction
+$\kappa_K$ (the divisor of the Simes critical values) has leading order $\log\log K$ by \TGD. The companion
+paper \cite{qian} treats its second-order behavior and admissibility.
+
+\part{BH at fixed and selected looks}
+\section{Experiment and rank covariances}\label{sec:models}
+
+Fix a family of $K$ hypotheses. Let $H_0$ be the true set,
+$m=|H_0|$, $L=K-m$, and put
+\[
+ 0<\alpha<1,\qquad q=\alpha/K,\qquad a=mq,\qquad
+ b_r=1/(rq),\qquad c=b_K .
+\]
+Independent units $X_n=(X_{1n},\ldots,X_{Kn})$ are Gaussian with
+deterministic means $\mu_n$, unit variances and a fixed correlation
+matrix $\Sigma$, possibly singular. True coordinates have zero
+mean at every date. We write $\Phi,\varphi$ for the standard
+normal cdf and density. The full past contains all earlier units.
+The own past includes every earlier observation of the specified
+stream, including those on which it placed no bet. Updates and
+decisions use complete units as in \TGD, Example~2.2 and Remark~2.3.
+All rules are measurable in the indicated data and any independent
+initial seed. We condition on the seed throughout, requiring the
+fairness and order assumptions conditionally. Increasing and
+decreasing are understood in the weak sense unless qualified.
+
+The nonnegative capital $E_i(n)$ starts at one, uses its own data
+unless stated otherwise and is a martingale under its null.
+In particular a finite predictable coefficient $\lambda_{in}$
+gives the multiplier
+\[
+ \exp\{\lambda_{in}X_{in}-\lambda_{in}^2/2\}.
+\]
+Fresh units preserve the null martingale property in the full past.
+A process is \emph{path-monotone} if each value is nondecreasing in
+each individual observation up to that date. For varying bets these
+are the increments of the cumulative sum. Deterministic nonnegative
+coefficients, deterministic starts and prespecified mixtures of
+such capitals have this property. Predictable nonnegative coefficients
+alone guarantee monotonicity in the current observation.
+
+At a look $n$ report $p_i(n)=1/\max_{0\le j\le n}E_i(j)$.
+With the date understood, BH takes
+\[
+ R=\max\bigl(\{r:p_{(r)}\le qr\}\cup\{0\}\bigr)
+\]
+in increasing order and rejects all $p_i\le qR$ when $R>0$.
+With $V$ true rejections put $\FDP=V/(R\vee1)$ and
+$\FDR=\E\FDP$. Empty rank maxima are zero throughout. The global
+Simes test rejects if $R>0$. Under the global null its rejection
+probability equals FDR. The distinction between $a$ and $\alpha$
+in Table~\ref{tab:models} is essential when signals are present.
+
+\begin{table}[ht]
+\centering\small
+\caption{Guarantees for reciprocal running maxima. An edge is a
+nonzero off-diagonal correlation. Uniformity refers to the strategy
+class in the first column. Self-consistency requires $p_i\le qR$
+for each rejection. The bound needs this only for true rejections.}\label{tab:models}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.59in}
+ >{\raggedright\arraybackslash}p{1.94in}
+ >{\raggedright\arraybackslash}p{2.16in}@{}}
+\toprule
+Experiment & Hypotheses on dependence & Conclusion\\
+\midrule
+Path-monotone, fixed look & All edges touching a null are positive
+ & $\FDR\le a$. Any negative null edge can break this bound.\\\addlinespace[4pt]
+Self-consistent reports, path-monotone nulls & Nonnegative correlations
+among nulls & $\E\sup\FDP\le a\min\{H_{L+1},\,1+\log(1/a)\}$\\\addlinespace[4pt]
+Robbins, scaled time $\le20$, $\alpha\le.05$
+ & Nonnegative after sign changes, or $K\le4$
+ & Global validity at all looks. See Theorem~\ref{th:partial} for signals.\\\addlinespace[4pt]
+Own past, increasing current moves
+ & Global null. All edges positive and disjoint
+ & Necessary and sufficient for uniform Simes validity\\\addlinespace[4pt]
+Same, $L\ge1$ & Every null isolated
+ & Necessary and sufficient for uniform $\FDR\le a$ at fixed looks\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These Gaussian null processes are jointly valid in the sense of
+\TGD, Definition~2.1. That definition permits general e-processes
+adapted to the common filtration. Definition~3.1 concerns the law
+of a vector of $p$-values and is recalled in
+Section~\ref{sec:word}. Additional structure on the Gaussian
+strategies is essential for our uncorrected bounds.
+
+\subsection{A fixed look}\label{sec:fixed}
+\begin{theorem}[Path-monotone bets]\label{th:fixed}
+At a deterministic horizon $N$, suppose each stream is path-monotone
+and $\Sigma_{ij}\ge0$ for $i\in H_0$ and every $j$. Then
+$\FDR\le a$. With fixed weights $q_i\ge0$, $\sum_i q_i=\alpha$,
+and critical values $q_i r$, the bound is
+$\sum_{i\in H_0}q_i$. Different deterministic look schedules and
+deterministic time-varying correlations satisfying the sign
+condition at every unit are allowed.
+\end{theorem}
+
+\begin{proof}
+For each true $i$ we bound its expected share of the rejections.
+Let $R_i$ be the count with $p_i$ forced to zero. In a filtration
+$\F$ take any nonnegative martingale $M$ starting at one with
+$\max_{n\le N}M_n\ge1/p_i(N)$. Define
+\[
+ T_r=\inf\{n:M_n\ge b_r\}\wedge N,\qquad
+ D_r=\ind_{\{R_i\ge r\}},\qquad \Delta M_n=M_n-M_{n-1}.
+\]
+It suffices to have nonnegative conditional covariance, namely
+\begin{equation}\label{eq:cov}
+ \E[\Delta M_n D_r\mid\F_{n-1}]\ge0
+ \quad\text{on }\{T_r<n\le T_{r-1}\},\qquad 2\le r\le K .
+\end{equation}
+In fact it suffices that the sum of the corresponding unconditional
+contributions on these sets be nonnegative for each $i$.
+
+Forcing makes rank one feasible. Lowering a rejected value
+leaves the number qualifying at every higher rank unchanged.
+Conversely $p_i\le qR_i$ preserves feasibility at $R_i$, so
+$R=R_i$ on rejection of $i$, including ties. Its share is
+\[
+ \frac{\ind_{\{p_i\le qR_i\}}}{R_i}\le qM_{T_{R_i}} .
+\]
+Overshoots help, and the left side vanishes on a miss. The time
+chosen by $R_i$ need not be a stopping time. Instead, nesting gives
+\begin{equation}\label{eq:tel}
+ M_{T_{R_i}}=M_{T_1}
+ -\sum_{r=2}^K D_r\sum_{n=1}^N
+ \ind_{\{T_r<n\le T_{r-1}\}}\Delta M_n .
+\end{equation}
+The nonempty active intervals partition $(T_{R_i},T_1]$, even
+for simultaneous crossings or tied misses. Bounded stopping at
+$T_1$ gives expectation one. The interval indicators are predictable,
+so \eqref{eq:cov} gives nonnegative expectations for the subtracted
+terms. Summation over $H_0$ proves the assertion. For weighted BH
+count the indices meeting their own critical values, always
+excluding zero weights. For $q_i>0$ use $q_i$ in place of $q$
+throughout its calculation, including the thresholds for $M$.
+When $q_i r\ge1$, $T_r=0$ and $q_iM_0\ge1/r$.
+
+For Gaussian data let $M=E_i$ and use the full past. Given the past,
+$M_n$ increases weakly in $X=X_{in}$. Hold fixed all future units
+and today's residual vector
+$(X_{jn}-\mu_{jn}-\Sigma_{ji}X)_{j\ne i}$. These are jointly
+independent of $X$ by Gaussian projection, also for a singular
+matrix. Increasing $X$ raises the other observations in directions
+$\Sigma_{ji}\ge0$, so the conditional probability of $D_r=1$
+is nondecreasing in $X$. Two nondecreasing functions of a scalar
+have nonnegative covariance, by taking half the mean product of
+their differences on independent copies. This proves \eqref{eq:cov}.
+\end{proof}
+
+The charged capital needs only current monotonicity. For each other
+stream it suffices that the relevant rank events are ordered along
+the regression direction. Uncorrelated neighbors need no order for
+this charge. For a discrete test supermartingale with the same
+monotonicities use
+\[
+ M_n=E_i(n)+\sum_{j=1}^n
+ \{E_i(j-1)-\E[E_i(j)\mid\F_{j-1}]\}.
+\]
+The added terms preserve current order and dominate the reported
+capital. All other entries used for the rank remain as reported.
+This is a dependency-control argument in the sense of
+\citet[Section~3, Lemma~3.2(ii), (5) and (7)]{br}. The scalar Gaussian
+regression step parallels \citet[Theorem~1.2 and Section~3.1,
+Case~1]{by}.
+
+\begin{corollary}\label{cor:global}
+Under the global null with entrywise nonnegative correlations,
+path-monotone strategies give an uncorrected Simes test of level
+$\alpha$ simultaneously over all looks, including every stopping time.
+\end{corollary}
+\begin{proof}
+The rejection events increase to their union. Apply
+Theorem~\ref{th:fixed} at each deterministic horizon.
+\end{proof}
+
+\paragraph{Why regression on the reported value can fail.}
+Weak positive regression dependence on a subset (PRDS) requires
+$\Prob(D\mid p_i\le u)$ to be nonincreasing in $u$ for every
+decreasing event $D$ in the vector of $p$-values and every null $i$.
+Take identical Gaussian streams. Let $A$ be a positive first
+observation and $B$ an upper-decile event on the second unit.
+Use $M_1=1/2+\ind_A$, $M_2=5\ind_B+\ind_A$ on the first stream.
+The second pays $2\ind_A$ and holds. These are path-monotone
+martingales. For the first reported value $p$, the events at $1/5$
+and $2/3$ are $B$ and $A\cup B$. The other value is at most $1/2$
+exactly on $A$. Consequently
+\[
+ \Prob(A\mid p\le1/5)=1/2<10/11=\Prob(A\mid p\le2/3).
+\]
+Using the second stream's own sign for the decreasing event, the
+strict reversal persists near correlation one by coupling and the
+absence of mass at the raw Gaussian cutoffs.
+
+In sequential permutation tests \citet[Theorem~4.2]{fbr} obtain
+weak PRDS at the specified exceedance times under independent
+permutation sampling and a strong PRDS assumption. Other ways
+to handle several looks include group sequential spending
+\citep[Definition~3.1 and Theorem~3.1]{group} and sequential
+rejection boundaries \citep[Theorem~3.1]{bs}. Here each look
+uses the original BH critical values.
+
+\subsection{Brownian observations and completion}\label{sec:brown}
+\begin{proposition}\label{prop:brown}
+The fixed-look and global conclusions hold for correlated Brownian
+noises with the same null-to-other sign condition and deterministic
+added drifts on alternatives. Assume continuous own-filtration null
+martingales. Require own-path measurable adapted versions with
+continuous evidence paths for \emph{all} streams under their actual
+laws. Each evidence value must increase weakly under addition of
+a deterministic piecewise linear path starting at zero with
+nonnegative slopes. Almost sure order for each such ramp suffices.
+Complete all streams after the fixed horizon by multiplying their
+terminal capitals by independent geometric Brownian martingales
+tending to zero. The resulting ultimate inverse maxima are weakly
+PRDS on the nulls, with uniform null margins.
+\end{proposition}
+
+\begin{proof}
+First consider a bounded variable $Z$ in a scalar Brownian
+filtration, ordered under ramps. Write its prediction martingale
+as $\E Z+\int h\dd B$. For $s<t$ condition on the past, the
+centered bridge on $[s,t]$ and the increments after $t$. Increasing
+$B_t-B_s$ adds a linear ramp, constant thereafter. Integrating over
+positive displacements and using the strictly positive Gaussian
+density gives order for almost every ordered pair of endpoints
+for almost every realization of the other pieces. Scalar covariance
+therefore gives $\E[Z(B_t-B_s)\mid\F_s]\ge0$. Testing against
+nonnegative bounded simple predictable processes $H$ yields
+$\E\int Hh\dd t\ge0$. Approximate $h^-$ in predictable $L^2$ by
+such processes to get $h\ge0$.
+
+For $Z=M_N$ nonnegative and integrable, apply this to $Z\wedge k$.
+The prediction martingales are bounded above by $M$ simultaneously
+by continuity and converge uniformly in probability by the weak
+maximal inequality. Stopped at $N$ or first passage of $b>1$,
+all are bounded by $b$, so terminal convergence holds in $L^2$.
+Isometry gives convergence of their integrands up to that stop.
+Letting $b$ increase proves nonnegativity locally. Zero is absorbing.
+
+Regress each centered path on the entire charged Brownian path
+$B_i$, writing $B_j=\Sigma_{ji}B_i+Z_j$ with the residual vector
+independent of $B_i$. Integrate $D_r$ over the residuals.
+The projected variable increases under ramps by the sign condition,
+Fubini and quasi-invariance under each deterministic ramp.
+Rational dates and continuity give the order of the maxima. With
+deterministic time-varying correlations, the induced shift has
+derivative $\Sigma_{ji}(t)$ times the ramp slope. Approximate it
+in $L^2$ by nonnegative step functions. Translates of bounded Borel
+functionals converge in probability by approximation by continuous
+cylinder functions and the uniform $L^2$ bound on the shift
+densities. The same approximation gives the shift formula for
+stochastic exponentials of deterministic locally square-integrable
+nonnegative coefficients.
+
+Now $M_{T_{r-1}}-M_{T_r}$ is own-path measurable. Its stochastic
+integrand is that of $M$ on $(T_r,T_{r-1}]$, square-integrable
+by boundedness at both stops. Pair it by isometry with the
+nonnegative integrand of the projected prediction. This gives
+$\E[D_r(M_{T_{r-1}}-M_{T_r})]\ge0$ and proves the continuous
+version of \eqref{eq:tel}.
+
+For completion use fresh independent Brownian motions $W_i$,
+independent of the experiment, with factors $\exp(W_i(s)-s/2)$
+in their natural past. The completed null stopped at $b>1$ is
+bounded and tends to $b\ind_{\{\tau_b<\infty\}}$, since the
+unstopped limit is zero. Thus it hits with probability $1/b$.
+For a decreasing event $D$ of the completed values the projection
+argument applies also to the charged stream. At any finite
+prediction horizon integrate out the future increments too,
+continuing a ramp constantly beyond that horizon. Before completion
+it orders both past maxima and terminal multipliers. After completion
+the new noises are independent. Pair the prediction with the
+difference of the capitals stopped at $b>d\ge1$, both truncated
+at that horizon. Bounded convergence gives
+\[
+ \Prob(D\mid U_i\le1/b)\ge\Prob(D\mid U_i\le1/d),
+\]
+where $U_i$ is the completed value and $d=1$ uses time zero.
+This is the claimed weak PRDS property.
+\end{proof}
+
+Enlarging rejections by completion can lower FDP when signals are
+present. This is why \eqref{eq:tel} uses the original ranks.
+For the other coordinates in the proof it suffices directly to
+assume measurable ramp-ordered maxima and terminal values. A
+finite-energy drift on compact intervals preserves almost sure
+continuity by absolute continuity. In general checking versions
+only at deterministic times can miss a spike.
+
+Indeed take identical noises with one null
+$M_t=\exp(B_t-t/2)$ and add $t^{1/4}$ to the other path.
+The limit at zero of the observation divided by $t^{1/4}$ detects
+the shift almost surely. On detection subtract the drift and, for
+a fixed integer $n$, pay $b_1$ only at $n+\Phi(B_n)$ if
+$b_2\le\max_{t\le n}M_t<b_1$, staying at one otherwise.
+This adapted rule is constant under its own null and equals one
+almost surely at each fixed time even after a fixed ramp.
+At $n+1$ the null share is at least the indicator of a top hit by
+$n$ plus half the indicator of the intermediate band. Its lower
+bound in expectation tends to $3q/2>q$.
+
+\section{Stopping, capacity and sharpness}\label{sec:stop}
+
+Let $m>0$. Take $U_i=\inf_n p_i(n)$ over all potential looks of
+each true stream, including future looks if monitoring is cut
+short. Write $u_1\le\cdots\le u_m$ for their order statistics,
+$S=\min_j m u_j/j$, $F(x)=\Prob(S\le x)$, and $H_k=\sum_{j=1}^k1/j$.
+
+\begin{theorem}[Simultaneous bound]\label{th:stop}
+Assume Theorem~\ref{th:fixed} on the null streams alone. At any
+looks consider any reports of size $R$ for which each reported
+true null has $p_i\le qR$. Then
+\[
+ \E\sup\FDP\le a\min\{H_{L+1},1+\log(1/a)\}.
+\]
+The supremum includes all such sets and times. The factor
+$H_{L+1}$ is sharp uniformly in the level for each fixed $K,m$.
+At fixed $\alpha$ and limiting null fraction $\pi\in(0,1]$,
+the logarithmic bound is attainable in the limit with
+$a\to a_*=\pi\alpha$. For independent nulls the supremum over
+all sizes is strictly below $\alpha(1+\log(1/\alpha))$ at every
+fixed level.
+\end{theorem}
+
+\subsection{The upper bounds}
+For $d_j=\max(j,\lceil u_j/q\rceil)$ we have pathwise
+\begin{equation}\label{eq:capacity}
+ \FDP\le G(U):=\max_{j:\,d_j\le j+L} j/d_j
+ \le \min(1,a/S).
+\end{equation}
+Indeed $V>0$ implies $u_V\le qR$ and $V\le d_V\le R\le V+L$.
+The last bound uses $j/d_j\le qj/u_j$, with value one for the
+minimum if $S=0$. The measurable majorant also bounds outer
+expectations for arbitrary classes of reports. Integration of
+the tail from $a$ to one with $x=a/t$ gives
+\begin{equation}\label{eq:link}
+ \E\sup\FDP\le a+a\int_a^1 F(x)\frac{\dd x}{x^2}
+ \le a(1+\log(1/a))\le\alpha(1+\log(1/\alpha)).
+\end{equation}
+Only null Simes validity $F(x)\le x$ is needed here. It follows
+from Corollary~\ref{cor:global} even for unattained infima. At
+$x<1$ use a common finite horizon for the finitely many witnesses
+at $x+\eps$, then let $\eps\downarrow0$.
+
+For each $0\le l\le L$ put
+\[
+ v_l=\max\{j:u_j\le q(j+l)\},\qquad f_l=v_l/(v_l+l)
+ \quad(0/0=0).
+\]
+These are the true rejection count and FDP with $l$ zero signals
+and the remaining signals at one. We have $G=\max_l f_l$ by
+\eqref{eq:capacity} in one direction and by taking $l=d_j-j$
+for each feasible $j$ in the other. Indeed $v_l\ge j$ then.
+Theorem~\ref{th:fixed} with constant outside ranks gives
+$\E f_l\le a$ for every $l$. For infinite monitoring use
+$q+\eps<1/K$ at increasing finite horizons. The ultimate $v_l(q)$
+is at most the lower limit of those finite counts. Apply Fatou
+and send $\eps$ to zero. Since $v_{l+1}\ge v_l$, we have
+$f_{l+1}\ge f_l(l+1)/(l+2)$, using $v_l\ge1$ when positive.
+Consequently
+\begin{equation}\label{eq:harm}
+ \E\sup\FDP\le\E\left[f_L+\sum_{l=0}^{L-1}(f_l-f_{l+1})_+\right]
+ \le \E\left[f_L+\sum_{l=0}^{L-1}\frac{f_l}{l+2}\right]\le aH_{L+1}.
+\end{equation}
+If the number of rejected signals is confined to $[b,d]$, the
+same proof gives $a(1+H_{d+1}-H_{b+1})$. If that number is fixed
+or independent of $U$, conditioning gives $a$ since $V\le v_l$.
+
+The integral in \eqref{eq:link} is the linking inequality of
+\citet[Theorems~1--3]{su}. Equation~(2.1) and Lemma~2.4 there
+use a rounded denominator and an informed rank choice when enough
+signals are available. Equation~\eqref{eq:capacity} imposes the
+finite capacity before maximizing. \citet[Section~3.2,
+Theorem~3.2, Proposition~3.3 and Theorem~3.4]{fxr} already take
+an expected supremum over weighted self-consistent sets and give
+consequences under positive regression dependence among nulls.
+\TGD, Sections~7.3--7.4, give simultaneous bounds including a
+restricted-rank bound and corrections for general joint validity.
+Their Example~7.3 attains $aH_{L+1}$ for $(L+1)a\le1$ with
+random initial allocation and informed signals. The extra input
+in \eqref{eq:harm} is the fixed-$l$ bound for the null experiment.
+
+Related reductions to armwise infima and self-consistency occur
+in bandit testing \citep[Appendix~B, Lemma~1]{jj}
+\citep[Section~3.1, Proposition~1]{xwr}. For sequential resetting
+and discoveries over intervals, \citet[Theorem~2]{wwz} obtain a
+related uniform logarithmic bound.
+
+Arrivals, freezing, selection of a subset and unions of past
+reports all obey \eqref{eq:capacity} if the null comparisons hold
+with the original $K$. For a union each member qualified at a
+size no larger than the union. Changing the denominator to the
+number arrived can invalidate the conclusion. With two independent
+uniform nulls test the first at $\alpha$ and then both by BH.
+The chance of ever rejecting is $\alpha+(1-\alpha)\alpha/2$.
+
+\paragraph{When the count preserves the order.}
+In the independent-unit Gaussian model suppose each charged null
+capital is a martingale nondecreasing in its current innovation.
+If the reported count is measurable in the potential data and
+nondecreasing in each regression direction, including the charged
+observation, any such self-consistent report costs at most $a$ in
+expectation. Use $R\vee1$ in place of $R_i$ in
+\eqref{eq:cov}--\eqref{eq:tel}. Only the implication from rejection
+to crossing is used. Under Theorem~\ref{th:fixed}, BH at a bounded
+data-nondecreasing stopping time has this property since extending
+observation also enlarges the count. Truncation gives the result
+for almost surely finite times. For a count determined on an
+infinite path keep that count fixed in the identity and charge
+only calls with a witness by $N$, then increase $N$. For unattained
+thresholds use an arbitrarily small enlargement. Reporting at a
+specified exact count $r>0$ and otherwise abstaining costs at most
+$\sum_{i\in H_0}\Prob(U_i\le qr)/r\le a$. A jump across $r$
+does not qualify.
+
+Current order matters here. With $K=3$ and one independent null,
+let the null hit $b_2$ with probability $2q$ and then double on
+a negative sign or lose its stake. Let two independent signals
+both qualify at $q$ with probability $p>2/3$, using the shifted
+bets below. Abstain unless both qualify, then report one on a
+negative sign and two on a positive sign, including the null if
+qualified and filling with signals. The count increases weakly
+in the data but the null contributes $p(q+q/2)>q$.
+
+\subsection{Realization by Gaussian observations}
+
+Fix a null experiment ending at a deterministic horizon and freeze
+it there. Schedule one new slot per signal. In its slot a signal
+pays $1/q$ on exceeding the null upper $q$ quantile and zero
+otherwise. With large deterministic means all succeed with
+probability arbitrarily close to one. At the end of the null
+experiment choose the smallest maximizing $l$ for $f_l$ and stop
+after $l$ slots. This is a stopping time with the labels in the
+rule fixed in advance. On success the FDP is $G$. The error in
+expectation is at most the sum of the slot failure probabilities.
+Thus $\E G$ is the exact supremum for the given finished experiment
+and freely scheduled signals. A positive exponential bet with a
+large mean works too. Independent uniforms followed by delayed
+zeros and timing chosen from the null data already occur in
+\citet[Appendix~G.5, Figure~6 and Lemma~G.5]{fxr}.
+
+For a null use successive fresh upper-tail bets with probabilities
+$\alpha,(K-1)/K,(K-2)/(K-1),\ldots,1/2$, multiplying by the
+reciprocal on success and by zero on failure. This ladder has
+$\Prob(p\le rq)=rq$ by telescoping. It realizes the exact grid
+comparisons of a uniform random variable in finite time. The
+law itself is discrete, as required by the distinction in \TGD,
+Section~3.1 and Appendix~C.3. Use
+disjoint blocks for independence at any contemporaneous correlation
+or simultaneous identical noises for copies. A vanishing convex
+admixture of the identity and the all-ones matrix approximates the
+copy designs by positive definite, strictly positively correlated
+ones. All raw cutoffs have zero mass. Alternatively run a unit-speed
+$\exp(B_t-t/2)$ on each private or group block. Its ultimate
+inverse maximum is uniform by bounded stopping and decay. Mesh
+$h$ with observations $\Delta B/\sqrt h$ and coefficients $\sqrt h$
+gives exactly its sampled values. Growing blocks and vanishing mesh
+recover all finite comparisons by continuity, compact witnesses and
+atomlessness. Thus the lower bounds hold also as suprema with
+deterministic nonnegative exponential bets.
+
+\paragraph{Independent streams.}
+Independent superuniforms couple above independent uniforms by
+quantiles. Since $G$ decreases in each value, its expectation
+under independent uniforms is optimal at fixed size. Retaining
+only $j=1$ gives the lower bound
+\begin{equation}\label{eq:minbin}
+ B_{K,m}=\sum_{r=1}^{L+1}
+ \frac{(1-(r-1)q)^m-(1-rq)^m}{r}.
+\end{equation}
+For $K=4,m=3$, stopping on the first nonempty BH result or at the
+end of the fourth slot realizes the maximum on success. An earlier
+rejection has FDP one. This is the four-coordinate idea of
+\citet[Section~7.3, Theorem~5 and Appendix~C, Example~1]{jpw}.
+Reading the delayed zero as coordinate four, enumeration of the
+$5^3$ null bin triples gives the following corrected expression
+for the ideal experiment. A triple with $s$ misses has mass
+$q^{3-s}(1-\alpha)^s$ and contributes one if $v_0>0$, otherwise
+$v_1/(1+v_1)$. Summing gives $3\alpha(6-\alpha)/16$, exceeding
+$\alpha$ for $0<\alpha<2/3$. At $\alpha=.05$,
+\[
+ \E G=357/6400,\qquad B_{4,3}=56409/1024000=0.0550869140625 .
+\]
+Give the signal a mean four above its slot cutoff. Independence
+and Chebyshev give the finite lower bound
+$15B_{4,3}/16=169227/3276800>.05$. At the same level
+$B_{200,180}=0.133212266$ to nine places.
+
+At fixed $K,m$ each summand of \eqref{eq:minbin} divided by $a$
+tends to $1/r$ as $\alpha\downarrow0$. Moreover integration of
+$m(1-x)^{m-1}$ over each bin gives
+$B_{K,m}\ge a[H_{L+1}-(m-1)q(L+1)]$. With
+$L=\lfloor1/\alpha\rfloor$, $m=\lceil\alpha^{-2}\rceil$ this
+attains the leading $\alpha\log(1/\alpha)$ term. See also
+\citet[Theorems~4 and 6]{su}. Size must be allowed to grow in this
+assertion. A fixed finite support as in Fact~2 of
+\citet[Appendix~G.5]{fxr} cannot work for all small levels,
+since even $\alpha H_K$ eventually falls below any fixed positive
+fraction of $\alpha(1+\log(1/\alpha))$. Their online Theorem~3.5
+fixes the initial null count and allows further hypotheses.
+
+\paragraph{Replication at fixed level.}
+Use $n$ independent groups of $g$ copies, $m=ng$. For $\pi<1$
+take $L=\lfloor ng(1/\pi-1)\rfloor$, and for $\pi=1$ take
+$L=g\lceil\sqrt n\rceil$. Send both $n,g$ to infinity.
+For the ordered latent group uniforms $Y_{(j)}$, take ranks $jg$
+in \eqref{eq:capacity}. Then $d_{jg}/g$ lies between
+$\max(j,nY_{(j)}/a)$ and that value plus $1/g$. Replication thus
+removes the rounding loss. We use the exponential spacings and
+unrounded uniform identity of \citet[Theorem~6 and the following
+display]{su}. For partial sums $\Gamma_j$ of independent standard
+exponentials, $Y_{(j)}$ has the joint representation
+$\Gamma_j/\Gamma_{n+1}$ by changing variables to the sum and
+proportions (Jacobian equal to the sum to power $n$). For fixed
+$J$, the first $J$ scaled denominators are tight and $L/g\to\infty$,
+so all those ranks are feasible with probability tending to one.
+The limiting lower bound is
+\[
+ \E\min\left(1,\frac{a_*}{\min_{j\le J}\Gamma_j/j}\right).
+\]
+Indeed $n/\Gamma_{n+1}\to1$ almost surely. The same coupling gives
+$\min_{j\le n} nY_{(j)}/j\to\inf_{j\ge1}\Gamma_j/j$ almost surely.
+Each finite minimum is uniform by the forced-count calculation
+for independent uniform nulls at every level. Let $J\to\infty$
+and integrate $\min(1,a_*/u)$ over $0<u<1$ to get
+$a_*(1+\log(1/a_*))$. The case $\pi=1$ still uses a growing
+number of signals.
+
+\paragraph{Strict gap for independent nulls.}
+If a sequence reached $\alpha(1+\log(1/\alpha))$ in the limit,
+strict increase in $a$ would force $a\to\alpha$. A bounded-size
+subsequence would eventually have $L=0$ and be bounded by $\alpha$.
+It remains to consider $m\to\infty$ and, by coupling, independent
+uniforms. Choose
+$\alpha<b<d<e<\min(2\alpha,1)$.
+With probability bounded away from zero,
+$m u_1\in[b,d]$ and $m u_j>ej$ for every $j\ge2$.
+Indeed specify one exceptional uniform. The count of others below
+$e(k+1)/m$ has mean at most $\eta k$ for all large $k$, where
+$e<\eta<1$. Markov's inequality at exponential parameter
+$\log(1/\eta)$ bounds the probability of at least $k$ by
+$(\eta\exp(1-\eta))^k$. Choose $k_0$ so the sum over $k>k_0$
+is below $1/2$. Conditioning every other uniform above
+$e(k_0+1)/m$ has probability tending to $\exp(-e(k_0+1))$ and
+only raises those uniforms. Requiring the exceptional uniform
+in $[b/m,d/m]$ costs $(d-b)/m$, with $m$ disjoint choices after
+the exclusions. This proves the probability assertion.
+
+On that event $S\in[b,d]$. The unrounded bound is at least $a/d$,
+whereas $G\le\max(1/2,a/e)$ since the first rank requires a
+denominator of at least two. The limiting gap is positive.
+For independent uniforms the unrounded expectation equals the
+right side of \eqref{eq:link} at $a$. This completes the proof
+of Theorem~\ref{th:stop}.
+
+For comparison, at a complete-unit stopping time $\tau$, e-BH
+using current capitals gives $1/R\le qE_i(\tau)$ on rejection.
+Optional sampling and Fatou then suffice. See \citet[Theorem~3.3]{wdr}
+on passing from local to global validity. Historical maxima lack
+that stopped expectation bound.
+
+\section{Boundaries at a fixed time}\label{sec:boundary}
+
+\subsection{An arbitrary negative edge}
+\begin{proposition}\label{prop:negative}
+For prescribed $K,H_0,\Sigma,\alpha$, a negative correlation
+between a true null and any other coordinate permits fixed-time
+$\FDR>a$ with path-monotone bets.
+\end{proposition}
+\begin{proof}
+Call the pair $i,j$, with $i$ true. Give all nulls the private
+ladders above, except that the last upgrade of $i$ from $b_2$
+to $b_1$ uses a fair sign coin simultaneously with one move of
+$j$. Preassign all private coins. Other signals hold capital one,
+with a nonzero mean on an unused date. Replacing the simultaneous
+coins by independent ones gives FDR exactly $a$ by the forced
+count and the exact grid comparisons.
+
+If $j$ is false, let it make a single upper-tail bet to $b_1$.
+Set its mean to the upper $q$ quantile so that success is a sign
+coin. Conditional on the remaining nulls, let $r_0,r_1$ be the
+forced counts for $i$ on failure and success of $j$. We have
+$r_1\ge2$. At ranks at least two the last coin of $i$ is irrelevant.
+Thus the only change is on $r_0=1$, which has positive probability
+since the other nulls can all miss. There the charge increases by
+\[
+ 2q\{\Prob(X_i>0,X_j-\mu_j\le0)-1/4\}>0
+\]
+by negative regression, including perfect anticorrelation.
+All other null shares have unchanged expectations.
+
+If $j$ is true, synchronize its move to $b_2$, its first move
+when $K=2$. FDP is now the indicator of any rejection. Interaction
+requires both coordinates eligible and no feasible rank at least
+two on failure of $j$. Then no outsider can have a top hit, as
+it would give rank two with $i$. Either simultaneous success
+suffices, and two failures do not. All other branches depend on
+at most one coin. Negative correlation strictly reduces the
+intersection of the two nondegenerate upper tails, by strict
+normal regression or the opposite-tail formula at $-1$.
+The branch with both eligible and all outsiders missing has
+positive probability. This proves strict excess.
+\end{proof}
+
+Under the global null the excess is nominal. For one null alone
+its rejection implies $U_i\le\alpha$, so FDR never exceeds
+$\alpha$ for any family size.
+
+\subsection{Constant positive likelihood ratios}\label{sec:speeds}
+We can also retain a fixed coefficient in each stream for the
+global-null necessity argument. This yields more information on
+the role of the speeds. For bivariate drifted Brownian maxima,
+\citet{djr} study infinite-time asymptotics and \citet{dhk}
+give finite-time bounds for positive correlation and proportional-level
+asymptotics for $-1<\rho<1$. The argument here conditions on
+one passage and compares all the other ranks.
+Let $B$ be a Brownian vector with covariance rate $\Sigma$, and set
+\[
+ E_i(t)=\exp\{\beta_i B_i(t)-\beta_i^2t/2\},\qquad \beta_i>0 .
+\]
+Sampling on a grid of spacing $h$ gives a constant coefficient
+$\lambda_i=\beta_i\sqrt h$.
+
+\begin{proposition}[Speed dependence]\label{th:sign}
+Under the global null, a negative entry permits strict excess
+at some positive speeds, already on a finite grid. If all off-diagonal
+entries are nonpositive and at least one is negative, the
+infinite-horizon continuous test has strict excess at every positive
+speed vector. For $K\ge3$, at any fixed speeds and level there
+also exist mixed-sign matrices giving strict conservatism.
+\end{proposition}
+\begin{proof}
+Over the whole half-line each $p_i$ is uniform by bounded stopping
+and decay. The shares in the proof of Theorem~\ref{th:fixed} give
+$\Prob(R>0)=q\sum_{i,r}\Prob(R_i=r\mid p_i\le rq)$.
+Telescoping yields
+\begin{align*}
+ \Prob(R>0)-\alpha
+ &= q\sum_{i=1}^K\sum_{r=2}^K
+ \bigl[\Prob(R_i\ge r\mid p_i\le rq)\notag\\[-2pt]
+ &\hspace{39mm} -\Prob(R_i\ge r\mid p_i\le(r-1)q)\bigr].
+\end{align*}
+In particular independent uniforms give equality.
+
+Write $B=AZ$ with $AA^\top=\Sigma$ and independent standard
+Brownian innovations $Z$. The density process stopped at $1/s$,
+$0<s<1$, is bounded and ends at $\ind_{\{p_i\le s\}}/s$. Under this
+change of measure the innovation drift is $\beta_i A_{i\cdot}^\top$
+until passage and zero thereafter, by Girsanov's theorem on each
+finite interval. Thus with one fresh Brownian vector $W$ of covariance
+rate $\Sigma$, the conditional paths for all $s$ are coupled by
+\begin{align*}
+ T_s&=\inf\{t:\beta_i W_i(t)+\beta_i^2t/2=\log(1/s)\},\\
+ B_j^{[s]}(t)&=W_j(t)+\Sigma_{ji}\beta_i(t\wedge T_s).
+\end{align*}
+The drift of the conditioning log likelihood has reversed. The
+identity holds on the full path space by consistency and the bounded
+density. It requires no inverse of $\Sigma$. A smaller $s$ delays
+$T_s$. With nonnegative correlations this increases every other
+maximum, so all brackets in this identity are nonpositive.
+Monitoring a subset can only decrease rejection. For nonpositive
+off-diagonals the inequalities reverse on the continuous paths.
+
+\paragraph{Strictness.}
+Take a vertex $i$ with a negative neighbor in the latter case.
+In the $r=2$ bracket put $t_\ell=2\log b_\ell/\beta_i^2$ for
+$\ell=1,2$, so $t_2<t_1$. Follow the deterministic path
+$W=-\Sigma_{\cdot i} f$, where $f$ is zero until after $t_1$.
+The two transversal passages occur at the indicated times. For
+$d_j=-\Sigma_{ji}>0$ the later log values are
+$\beta_j d_j(f(t)-\beta_i t_\ell)-\beta_j^2t/2$. With $m_-$ such
+neighbors define
+\[
+ D(t)=\min_{2\le s\le1+m_-}\ord_{s-1}
+ \left\{\frac{\log b_s/\beta_j+\beta_j t/2}{d_j}:d_j>0\right\},
+\]
+where the order is from smallest to largest. Center a narrow
+triangular pulse at $t_*>t_1$ of height
+$D(t_*)+\beta_i(t_1+t_2)/2$, with rising slope larger than every
+$\beta_j/(2d_j)$. Before the pulse the other log values are
+nonpositive. During it all positive maxima occur at its apex.
+Zero-correlation coordinates stay below all levels. Thus the test
+with $i$ set to zero reaches rank at least two for the earlier stop
+and fails for the later stop, with strict margins for the relevant
+order statistics.
+
+Continue the path at zero to a large deterministic time. A sufficiently
+small uniform tube preserves the passages and strict comparisons.
+It has positive probability even for singular $\Sigma$, since the
+path is the image under $A$ of the Cameron--Martin path
+$-A^\top e_i f$. Terminal capitals can be made so small that the
+sum of their conditional probabilities of a subsequent $c$-hit is
+less than one by Ville's bound. This proves strictness for the
+running maxima over the entire half-line.
+
+\paragraph{Mixed signs.}
+Retain a negative pair at speed one and give the other streams
+speeds $\eps,\eps^2,\ldots$. The covariance in the individual clocks is
+\[
+ \Cov\{\beta_j B_j(s/\beta_j^2),\beta_l B_l(t/\beta_l^2)\}
+ =\Sigma_{jl}\min(s\beta_l/\beta_j,t\beta_j/\beta_l).
+\]
+It vanishes on separated scales. Gaussian finite-dimensional
+convergence and marginal Brownian tightness give convergence on
+compacts to the retained pair and independent singletons.
+After own time $T$ the chance of ever reaching log value zero is
+$2\Phi(-\sqrt T/2)$, by integrating $\min(1,E_i)$ at that time.
+Here $\Phi$ denotes the standard normal cdf and $\varphi$ its density.
+This tail bound and the absence of marginal threshold atoms extend
+convergence to rejection probabilities. The limiting strict excess
+persists. Sampling on successively finer nested grids with horizons
+tending to infinity gives a finite violation by the same absence of
+atoms.
+
+Conversely start with one pair of correlation $1/2$ and independent
+remaining streams. The pair gives a strictly negative bracket at
+$r=2$. Keep the conditioning path near zero through both stops.
+Choose its neighbor's driving path to cancel the longer drift
+$\beta_i(t\wedge t_1)/2$ and add a late triangular pulse making
+its log value at the apex exceed $\log b_2$ by strictly between
+zero and $\beta_j\beta_i(t_1-t_2)/2$. Use a steep rise and keep
+all other paths near zero. The shorter tilt misses, the longer
+succeeds. Full rank and the previous tail argument give positive
+probability. Continuity in $\Sigma$ follows from the same compact
+and tail bounds. Small negative entries elsewhere preserve the
+strict inequality.
+\end{proof}
+
+\subsection{Opposite streams and explicit finite grids}\label{sec:opposite}
+
+For unit speeds and drivers $B,-B$ write
+$H(x,y)=\Prob(p_+\le x,p_-\le y)$. For $0<x,y<1$,
+\[
+ H(x,y)=\sum_{n=2}^\infty(-1)^n(xy)^{n(n-1)/2}(x^n+y^n).
+\]
+Indeed let $a=\log(1/x)$ and $b=\log(1/y)$. At the first positive
+passage $\tau$ of $a$ by $B_t-t/2$, the distance to the negative
+boundary is $a+b+\tau$ and the positive distance resets to zero.
+The speed-$n$ exponential stopped at $\tau$ is bounded by $e^{na}$
+and gives
+$\E[e^{-n(n-1)\tau/2}\ind_{\{\tau<\infty\}}]=e^{-na}$.
+By the strong Markov property the probability of $n$ alternating
+visits starting positive is $x^{n(n+1)/2}y^{n(n-1)/2}$.
+In fact the remaining $n-1$ visits contribute
+$\exp\{-n(n-1)(a+b+\tau)/2\}$ by induction, starting with a single
+hit. Visits eventually cease by the drift and cannot accumulate in
+finite time by continuity and separation. For a longest alternating
+sequence of length $L\ge2$, both starting signs work for lengths
+below $L$ and exactly one works at $L$. The alternating sum therefore
+counts this path once, with even truncations above and odd below.
+For $u,v>1$ the joint cdf of the maxima is
+$1-1/u-1/v+H(1/u,1/v)$.
+
+With one positive stream and $K-1$ identical negative streams the
+rejection event is the union of $p_+\le q$, $p_-\le(K-1)q$ and
+$\max(p_+,p_-)\le\alpha$. Inclusion-exclusion gives
+\[
+ \alpha+H(\alpha,\alpha)-H(q,\alpha)-H(\alpha,(K-1)q).
+\]
+Truncations at 12 and 13 give rational brackets of width below
+$10^{-35}$ in Table~\ref{tab:opposite}.
+\begin{table}[ht]
+\centering\small
+\caption{Opposite streams. Each first row gives the continuous
+probability rounded to twelve places. Each second row gives a strict
+finite-grid lower bound, also valid with the independent noise
+specified in the text.}\label{tab:opposite}
+\begin{tabular}{@{}clrrr@{}}
+\toprule
+$K$ & Monitoring & $\alpha=0.05$ & $\alpha=0.2$ & $\alpha=0.5$\\
+\midrule
+2 & Continuous & 0.050004687497 & 0.201199120013 & 0.543548017829\\
+  & Grid & 0.050004612456 & 0.201198819972 & 0.543547267789\\
+3 & Continuous & 0.050004166664 & 0.201065858997 & 0.538614438477\\
+  & Grid & 0.050004066573 & 0.201065458907 & 0.538613438386\\
+4 & Continuous & 0.050003515622 & 0.200899291262 & 0.532479464639\\
+  & Grid & 0.050003390462 & 0.200898791101 & 0.532478214479\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Transfer to a grid.}
+Take $h=10^{-16}$, $T=256$, $N=T/h$, $\lambda=10^{-8}$ and
+$\eta=10^{-6}$. One may replace each driver $B_i$ by
+$\sqrt{1-\eps}\,B_i+\sqrt\eps\,W_i$ with independent standard noises
+$W_i$ and $\eps=10^{-18}$, giving positive definiteness. For one
+threshold $b$ in the tables, the chance of disagreement between the
+reference infinite continuous hit and the sampled hit is at most
+\[
+ \eta/b+10^{-11}.
+\]
+The strip $[be^{-0.4\eta},be^{0.4\eta}]$ for the reference maximum
+costs $(e^{0.4\eta}-e^{-0.4\eta})/b<\eta/b$. The late return bound
+from Proposition~\ref{th:sign}, reflection for the driver difference
+of variance rate at most $2\eps$, and the drop between the first
+upper-strip hit and the next sample give total residual error at most
+\[
+ 2\Phi(-8)+4e^{-\eta^2/(64\eps T)}
+ +\Phi\left(-\frac{\eta/8-h/2}{\sqrt h}\right)<10^{-11}.
+\]
+Indeed the last two terms exclude a driver error exceeding $\eta/4$
+and a log drop exceeding $\eta/8$. Their sum in log units is less
+than $0.4\eta$. Omit the driver term without perturbation.
+For a lower bound only lost hits count. At rank $r$ there are just
+two reference maxima, so their strips $[b_r,b_r e^{0.4\eta}]$ cost
+at most $2(1-e^{-0.4\eta})/b_r<\eta/b_r$ together. Charge residual
+errors separately to all $K^2$ copy and rank combinations. The
+total loss is at most $\eta\alpha(K+1)/2+K^2 10^{-11}$.
+
+\paragraph{Coarse monitoring.}
+For two opposite
+streams at speed one and $N=2$, condition on the first absolute
+observation $x$. Put $l_j=\log(1/\alpha)+j/2$ and
+$h_j=l_j+\log2$. By symmetry the probability is
+\[
+ 2\left[\Phibar(h_1)+\int_0^{h_1}\varphi(x)
+ \{\Phi(x-h_2)+\Phi(-x-a(x))\}\dd x\right],
+\]
+where $\Phibar=1-\Phi$, $a(x)=h_2$ below $l_1$ and $l_2$ above.
+The probabilities at levels
+$.05,.2,.5$, rounded to ten places, are respectively
+$.0009317691,.0224657202,.1240396824$. Thus the excess can
+disappear on a coarse grid.
+
+To certify the rounding put $t=x/h_1$. For each branch, extend
+the integrand without the Jacobian analytically to $|t|\le2$.
+Since $h_1<4.2$, all imaginary parts have magnitude at most $8.4$.
+Vertical integration bounds the modulus of each cdf by
+$1+8.4e^{36}$ and the density by $e^{36}$. Thus the product
+with the sum is bounded by $20e^{72}<2^{110}$. Through degree
+179 the integrated Taylor polynomial in $t$ has error at most
+$2^{110-179}$ on the unit interval, before the factor $2h_1$,
+by Cauchy's estimate. Compute the coefficients by differentiating
+$\varphi(y+st)$, whose derivative is $-s(y+st)\varphi(y+st)$,
+then integrating for the cdf and splitting at $l_1/h_1$.
+
+\subsection{One fitted signal}\label{sec:pilot}
+
+The next example leaves the correlations positive and changes
+only the form of the signal bet. Take $m=K-1$, $\alpha=.05$ and
+equicorrelation $\rho$. Each null has a private upper-tail bet
+with success probability $2q$ to reach $b_2$, otherwise zero. In
+one common unit all successful nulls double on a positive sign or
+lose their stake. On this unit the signal starts sampling with
+$X=8+Z$. On the next it observes $Y=v+Z'$,
+$v=4+(\log b_2)/8$, betting $X_+$ for a payoff
+$\exp(X_+Y-X_+^2/2)$. Here $Z,Z'$ are independent standard normals.
+Each strategy is fair under its own null. A larger training value
+can lower the payoff by increasing the quadratic penalty.
+
+Let $w_n=\Prob(\operatorname{Bin}(m,2q)=n)$. Given $Z=z$ put
+$x=8+z$ and
+\[
+ h=\Phi\left(\rho z/\sqrt{1-\rho^2}\right),\qquad
+ A_r=\Phi(v-x/2-(\log b_r)/x)
+\]
+with $A_r=0$ for $x\le0$. With one successful start the share
+is $1/2$ if the signal passes rank two and otherwise the null sign
+indicator. Conditional on $Z$, the payout noise is independent
+of the signs. With $n\ge2$ starts all $n$ nulls reject and the
+signal joins exactly when it passes rank $n+1$. Thus
+\begin{equation}\label{eq:pilot}
+ \FDR=\int_{\R}\left\{
+ w_1[h+(1/2-h)A_2]+\sum_{n=2}^m w_n
+ \left(1-\frac{A_{n+1}}{n+1}\right)\right\}\varphi(z)\dd z .
+\end{equation}
+
+\begin{table}[ht]
+\centering\small
+\caption{Fixed-time FDR at level $0.05$. The left panel encloses
+\eqref{eq:pilot}. The right panel reports Monte Carlo estimates
+and sample standard errors for stationary plug-in bets.}\label{tab:plug}
+\begin{tabular}{@{}rrc@{\qquad}rrcc@{}}
+\toprule
+\multicolumn{3}{c}{One plug-in signal}&\multicolumn{4}{c}{All streams, $K=50$, $N=500$}\\
+\cmidrule(r){1-3}\cmidrule(l){4-7}
+$K$ & $\rho$ & FDR interval & $m$ & $\rho$ & Estimate & SE\\
+\midrule
+20 & .9 & $[.05159,.05164]$ &50 &.5 &.014667&.001097\\
+50 & .5 & $[.05079,.05084]$ &40 &.5 &.013174&.000595\\
+200& .5 & $[.05140,.05145]$ &50 &.9 &.008083&.000817\\
+200& .9 & $[.05350,.05355]$ &40 &.9 &.010229&.000717\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the left panel retain $n\le4$ and $|z|\le5$, adding the
+binomial remainder and $6\cdot10^{-7}$ by Mills' bound to the
+upper endpoint. On complex disks of radius $1/2$ about this segment,
+$|x|\ge2.5$. The imaginary parts of the arguments of $\Phi$ are
+bounded by $1.04$ and $.86$, using $\log b_2\le\log 2000$.
+Vertical integration gives
+$|\Phi(s+it)|\le1+|t|e^{t^2/2}/\sqrt{2\pi}$.
+Hence $|h|<1.72$, $|A_r|<1.51$, $|\varphi(z)|<.46$.
+Since $\sum_{n\ge1}w_n\le.1$, the integrand has modulus below
+one. Cauchy's fourth derivative bound is $384$, giving composite
+Simpson error at step $1/32$ at most $1/49152$.
+Appendix~\ref{app:cert} describes the outward arithmetic.
+
+For context, in the right panel each stream uses its positive
+running mean after the first observation. The last ten means
+are $.15$ when $m=40$. Each row uses 12,000 replicates, sharing
+noise between the two mean configurations at each correlation
+(seed 416297). The standard error is the sample standard deviation
+of FDP divided by $\sqrt{12000}$. The universal case with this
+immediate start and constant means remains open.
+
+\subsection{All streams fitting after a common warm-up}\label{sec:warm}
+\begin{proposition}
+For every fixed $0<\alpha<1$ and all sufficiently large $m$,
+there are $K=m+1$ streams with strictly positive correlations
+and positive definite covariance giving fixed-time $\FDR>\alpha$
+when all streams bet zero for $w$ observations and then use
+$\lambda_{n+1}=(S_n/n)_+$, $S_n=\sum_{k=1}^n X_k$.
+The signal has deterministic, time-varying means.
+\end{proposition}
+
+\begin{proof}
+Use independent null Brownian motions $B_i$ and signal noise
+$B_*=r\sum_{i=1}^m B_i+\sqrt{3/4}\,B_0$ with
+$r=1/(2\sqrt m)$ and $B_0$ independent. Starting at time one
+the null stochastic exponentials have coefficients
+$\lambda_t=(B_t/t)_+$. Their quadratic variation clocks diverge,
+since
+\[
+ \int_1^T\lambda_t^2\dd t
+ =\int_0^{\log T}(e^{-s/2}B_{e^s})_+^2\dd s .
+\]
+The stationary normal process inside the positive part has
+correlation $e^{-|s-t|/2}$. For independent standard normals $X,Y$
+and $Y_d=dX+\sqrt{1-d^2}Y$, the $L^2$ distance between the squared
+positive parts of $Y_d,Y$ is at most
+$\|Y_d-Y\|_4\||Y_d|+|Y|\|_4=O(d)$ for $0\le d\le1$.
+Thus the integrand has mean $1/2$ and integrable covariance.
+Its average over length $u$ has variance $O(1/u)$. Chebyshev and
+summability along $u=k^2$ give divergence by monotonicity.
+Brownian time change gives decay of the capital to zero. Its
+local martingale stopped at $1/s$ is bounded and ends at
+$\ind_{\{U_i\le s\}}/s$. The ultimate null values are therefore
+independent uniforms.
+
+\paragraph{Selection by a signal.}
+Put $h=2+100\log(1/q)$. For now take the signal value zero on
+$A=\{B_*(h)<0\}$ and one otherwise. Condition on all null paths
+other than $i$ and let $r_0,r_1$ be the forced counts with the
+signal absent and present. The conditional expected share is
+\begin{equation}\label{eq:gainplug}
+ q\{1+\Prob(A\mid U_i\le qr_1)-\Prob(A\mid U_i\le qr_0)\}.
+\end{equation}
+To couple the two conditional laws tilt by the stopped capital
+above. By Brownian change of drift up to the hit, solve with fresh
+Brownian motion $W$
+\[
+ Y_t=W_t+\int_1^t (Y_v/v)_+\dd v,\qquad t\ge1,
+ \quad Y_t=W_t\quad(t\le1).
+\]
+The drift is globally Lipschitz on each such time interval.
+The tilted log capital before the hit is
+$\int\lambda\dd W+\tfrac12\int\lambda^2\dd t$ with
+$\lambda_t=(Y_t/t)_+$. Solve once without stopping, then for
+each level retain the drift only up to the corresponding hit,
+using the same $W$ afterwards. This constructs the conditional
+law on each compact interval, hence on the full path by the
+bounded terminal density. Increasing $s$ stops the nonnegative
+drift earlier. Since $r_1\ge r_0$ and $B_0$ stays independent,
+\eqref{eq:gainplug} is at least $q$.
+
+\paragraph{A uniform gain.}
+The branch $r_0=1,r_1=2$ has probability bounded below uniformly
+for large $m$. It suffices that the $k$th other null value exceed
+$q(k+2)$ for every $k$. For large $k$ the binomial mean below
+this cutoff is at most $\alpha(k+2)\le\eta k$ for some $\eta<1$.
+Use the geometric tail bound in Section~\ref{sec:stop}, excluding
+all other uniforms through $q(k_0+2)$ first. This exclusion has
+probability tending to $\exp(-\alpha(k_0+2))$ and raises the
+remaining order statistics. We can further require
+$|r\sum_{j\ne i}B_j(h)|\le C\sqrt h$ by subtracting a Gaussian
+tail with variance at most $1/4$ in these units, for large fixed $C$.
+
+On the fresh path let $\tau_2,\tau_1$ be the hits of $b_2,b_1$
+by the tilted capital. For some fixed $\delta\in(0,1)$ the event
+\[
+ \tfrac12\le Y_t/t\le\tfrac52\ (1\le t\le h),\quad
+ \tau_2\le h-1,\quad \tau_1-\tau_2>\delta,\quad |W_h|\le C\sqrt h
+\]
+also has probability bounded below. Indeed $1\le W_1\le2$ and
+$\sup_{t\ge1}|\int_1^t v^{-1}\dd W_v|<1/2$ together have fixed
+positive probability by a Brownian clock of length one. While
+positive, $Y_t/t=W_1+\int_1^t v^{-1}\dd W_v$, so the band holds.
+Its log drift by $h-1$ is at least $(h-2)/8$. The noise stopped
+on exit from the band has variance at most $25h/4$, so failure to
+hit $b_2$ by then within the band costs $o(1)$ by Chebyshev.
+From $\tau_2\wedge(h-1)$ the maximal inequality bounds the cost
+on the band of the next hit within $\delta$, when $\tau_2\le h-1$,
+by $(25\delta/4)/(\log 2-25\delta/8)^2$ for small $\delta$.
+Choose $\delta$ small and then $C$ large.
+
+The two events are independent in this coupling. On their
+intersection the two locations of $B_*(h)$ before adding the
+residual differ by at least $r\delta/2$. In $\sqrt h$ units both
+are bounded by $C+rC+(5/2)r\sqrt h$, bounded uniformly in $m$.
+The residual density in these units has a positive lower bound
+on that compact interval. Elsewhere the coupled gain is nonnegative.
+The mean difference in \eqref{eq:gainplug} inside braces is thus
+at least $c_1/\sqrt{mh}$ beyond one, for $c_1>0$ independent of
+$m,i$. The total surplus over $\alpha$ is at least
+$q(c_1\sqrt{m/h}-1)>0$ eventually.
+
+\paragraph{Finite implementation.}
+Fix such $m$. Sample on a mesh $1/w$ with observations
+$\sqrt w\,\Delta B$. The coefficient at $n/w\ge1$ equals
+$w^{-1/2}(B_{n/w}/(n/w))_+$. On compacts the continuous
+coefficient has square-integrable supremum. Isometry and the
+maximal inequality give uniform convergence in probability of
+the left stochastic sums, and Riemann sums give the compensators.
+Increase the compact horizon along a diagonal sequence.
+The ultimate null maxima have no threshold atoms and the sign
+at $h$ has no tie. Thus some finite $w,N$, $T=\lfloor wh\rfloor$,
+$N>T+3$, give strict excess with the ideal signal determined by
+the cumulative signal noise $W_T^*$ in observation units.
+
+At these fixed indices set the \emph{cumulative} deterministic
+signal means to $-D$ through $T-1$, $D$ at $T$, $-D^2$ from
+$T+1$ through $N-2$, and $(N-1)d$ at $N-1$. Give the last
+\emph{increment} mean
+\[
+ d=D\sqrt{(2D+2+1/T)/T}.
+\]
+Write $W=W_T^*$, $A'=W_{N-1}^*/(N-1)$ and let $X,Z$ be the
+unit noises at $T+1,N$. For each fixed noise path, eventually
+only those two bets are active. Their log gains are
+\begin{align*}
+ G_1&=\frac{D+W}{T}(-D^2-D+X)-\frac{(D+W)^2}{2T^2}\\
+ &=-D^3/T-D^2\{(1+W)/T+1/(2T^2)\}+O(D),\\
+ G_2&=(d+A')(d+Z)-(d+A')^2/2
+     =d^2/2+dZ+A'Z-(A')^2/2 .
+\end{align*}
+Thus $\log E_N=-D^2W/T+O(D^{3/2})$. The first loss diverges
+and the final sign gives all the ideal comparisons almost surely.
+Bounded convergence supplies finite $D$. At each deterministic
+time, conditional on the past, an active log gain has a density
+and an inactive step copies the preceding log wealth. Induction
+from zero excludes an atom at every positive log threshold.
+The covariance is positive definite by the independent residual.
+Adding a sufficiently small common normal component and rescaling
+preserve the finite decisions in probability and give strictly
+positive correlations.
+\end{proof}
+
+\part{Two-sided Robbins normal mixtures}
+\section{Global testing over a finite time window}\label{sec:rob}
+
+For a normal prior of precision $c_0>0$ the Robbins mixture
+\cite{robbins} at unit $n$ is
+$(1+n/c_0)^{-1/2}\exp\{S_n^2/[2(c_0+n)]\}$.
+Under a null embed $S_n/\sqrt{c_0}=B_{n/c_0}$. In scaled time
+$t$ the martingale and the boundary for level $b$ are
+\begin{align*}
+ M(t)&=\int_{\R}e^{\theta B_t-\theta^2t/2}\varphi(\theta)\dd\theta
+      =(1+t)^{-1/2}\exp\{B_t^2/[2(1+t)]\},\\
+ H_b(t)&=\sqrt{(1+t)\log(b^2(1+t))}.
+\end{align*}
+Thus $M(t)\ge b$ exactly when $|B_t|\ge H_b(t)$. For signals add
+the scaled cumulative mean to $B_t$. Completing the square gives
+the integral identity. Fresh increments give the joint-filtration
+martingale property, and the Brownian law of the iterated logarithm
+gives $M(t)\to0$ almost surely. Call $\Sigma$ sign-flippable if
+conjugation by a diagonal matrix with entries $\pm1$ makes it
+entrywise nonnegative.
+
+\begin{theorem}[Two-sided global null]\label{th:rob}
+Let $0<\alpha\le.05$ and $N/c_0\le20$. Under the global null,
+for every $K$ with sign-flippable $\Sigma$ and $d=4/13$,
+\begin{equation}\label{eq:global}
+ \Prob(\text{BH ever rejects by }N)
+ \le (2d/.8)\alpha+(d^2/.2^2)\alpha^2<.89\alpha .
+\end{equation}
+For every positive semidefinite correlation matrix and $K\le4$,
+the probability is at most $\alpha$. At $\alpha=.05$ it is below
+$.03993691,.04492903,.04820550$ for $K=2,3,4$, respectively.
+Both results allow continuous monitoring and different deterministic
+grids in this window.
+\end{theorem}
+
+This answers the global-null question in \TGD, Sections~8--9,
+for all persistent designs of Section~G.1. They have $K=200$,
+$c_0=100$, $N=2000$ and independence, equicorrelation $.5$,
+independent blocks of ten at $.9$ or independent pairs at $-.9$.
+Flip one sign in each negative pair. Stopping or capping can
+only remove global crossings. The independent transient experiment,
+with 48 staggered components over 4800 units, is already covered
+by \TGD, Proposition~2.5. Its uncapped one-sided average also
+satisfies Theorem~\ref{th:fixed}. The arbitrary-matrix assertion
+adds, for example, three streams with equicorrelation $-.49$.
+The negative product around this triangle survives all sign flips.
+
+\subsection{One first-passage budget}
+
+Write $M=(M^++M^-)/2$ by conditioning the mixing normal on its
+positive or negative half-line. On a positive crossing of $b\ge20$,
+$M^-\le1$, hence $M^+\ge2b-1\ge39b/20$, and symmetrically
+for negative crossings. Let $\tau_{20}$ be the continuous first
+hit of 20, $C=\{\tau_{20}\le20\}$, and $Q$ have density $M(20)$.
+Reflection preserves $C$ and interchanges the half-mixtures.
+Thus bounded-time stopping gives
+\[
+ \E[M^+(20)\ind_C]=\E[M^-(20)\ind_C]=Q(C)=20\Prob(C).
+\]
+The exact continuous hit pays for either sign even if the sampled
+value overshoots.
+\paragraph{A cover of the first-passage event.}
+Set $H(t)=\sqrt{(1+t)\log(400(1+t))}$ and $t_j=j/4$ for
+$0\le j\le80$. At passage time $s\in(t_i,t_{i+1}]$ the driver
+equals $\pm H(s)$. Conditional on passage, the probability of being
+beyond the same side at $t_j$ for $j>i$ is at least
+\[
+ L_{ij}=\Phi\left(\frac{H(t_i)-H(t_j)}{\sqrt{t_j-t_i}}\right).
+\]
+Indeed with $L=\log(400(1+t))$,
+$H'=(L+1)/(2H)>0$ and $H''=-(L^2+1)/(4H^3)<0$.
+The secant slope to $t_j$ times $\sqrt{t_j-s}$ decreases with $s$.
+Apply the strong Markov property, counting equality at $s=t_j$
+as success. Take $v_j\ge0$ with
+$\sum_{j>i}v_jL_{ij}\ge1$ for every cell. Summation and the two
+marginal tails give
+\begin{equation}\label{eq:cover}
+ 20\Prob(\tau_{20}\le20)
+ \le 40\sum_{j=1}^{80}v_j\Phi(-H(t_j)/\sqrt{t_j})
+ < 0.5990534098.
+\end{equation}
+To specify the certificate take $D_0=10^{12}$,
+$l_{ij}=\lfloor D_0 L_{ij}\rfloor$ and
+$a_j=1+\lfloor2D_0\Phi(-H(t_j)/\sqrt{t_j})\rfloor$.
+For $j=80,\ldots,1$ set
+\[
+ z_j=\max\left(0,\left\lceil\frac{D_0^2-
+ \sum_{k>j}z_k l_{j-1,k}}{l_{j-1,j}}\right\rceil\right),
+ \qquad v_j=z_j/D_0.
+\]
+All 80 inequalities hold with the rounded kernels and
+\[
+ \frac{20\sum z_j a_j}{D_0^2}
+ =\frac{3744083810985952836097}{6250000000000000000000}.
+\]
+Appendix~\ref{app:cert} gives the enclosures. We use the simpler
+bound $Q(C)<3/5$ in the sign argument.
+
+\subsection{Separating the two sides}
+
+After reorientation the correlations are nonnegative and the
+two-sided statistic is unchanged. On a common refinement of the
+finite looks let $C_i^+$ be the largest observed $M_i$ with
+$B_i>0$ and $M_i\ge20$, or zero if absent. Define $C_i^-$ by
+reflection. Use descending order and put
+$Z_\pm=\max_r r C^\pm_{[r]}/K$. We claim for $z>0$ that
+\[
+ \Prob(Z_+\ge z)\le d/z,\qquad d=(20/39)(3/5).
+\]
+Use the positive-side step-up count with thresholds
+$\max(20,zK/r)$. Its first observed positive crossings define
+nested stopping times $T_r$ capped at the horizon. At a hit
+$M_i^+$ pays at least $(39/20)zK/r$. Thus the actual share is at
+most $20M_i^+(T_{R_i})/(39zK)$, with $R_i$ forced for this rule.
+Apply \eqref{eq:tel} to $M_i^+$ with these times. Positive-side
+rank events increase in the increments, so \eqref{eq:cov} holds.
+The times need only be nested and pay the stated amounts.
+On no observed positive hit of 20 all the times equal the horizon
+and the actual share is zero. Subtract this unused terminal
+capital on that event from the first term of \eqref{eq:tel}.
+The remaining expectation is at most $\E[M_i^+(20)\ind_C]$,
+by extending to time 20 and using the martingale property.
+Sum over $i$. This proof also bounds an individual positive share
+at the ordinary $b_r$ by $dq$, with arbitrary fixed outside ranks.
+A positive hit of $b_r$ has probability at most $dqr$ by the same
+payment at that hit, even if preceded by a negative hit.
+
+The event $Z_+\ge x$ is increasing in the oriented increments
+and $Z_-\ge y$ decreasing. Their joint probability is at most the
+product. Indeed for two Gaussian copies of covariance $\Sigma'$
+of the increment array, interpolate the cross-covariance from
+zero to $\Sigma'$ as $s\Sigma'$. For smooth bounded increasing
+$f,g$ with bounded derivatives, Gaussian integration by parts
+gives derivative
+$\sum_{ij}\Sigma'_{ij}\E[\partial_i f(X)\partial_j g(Y)]\ge0$
+for $\E[f(X)g(Y)]$. Reverse one function and approximate the
+events smoothly. Independent smoothing handles singular laws
+since the finite raw threshold comparisons have no ties.
+
+If rank $r$ is feasible assign one witnessing sign to each of $r$
+streams. A sign assigned $j$ of them gives $Z_\pm\ge j/(\alpha r)$.
+Thus $Z_++Z_-\ge1/\alpha$. Either one is at least $.8/\alpha$
+or both are at least $.2/\alpha$. The two marginal bounds and the
+product bound give \eqref{eq:global}. On nested dense grids all
+needed crossings converge almost surely. Each hit before the
+terminal time is followed immediately by a strict crossing by
+Brownian oscillation against a locally bounded slope and the
+strong Markov property. Equality at the fixed endpoint has zero
+probability.
+
+\subsection{A bound without signs}\label{sec:words}
+
+For a stream $i$ let $Q_i$ denote its tilt as above. If adapted
+nonnegative weights at the sampling times sum to at most one
+and are spent only at or after a hit of $c\ge20$ by this stream,
+\[
+ \E\sum_t w_{i,t}M_i(t)=\E_{Q_i}\sum_t w_{i,t}
+ \le Q_i(\tau_{20}\le20)<.5990534098 .
+\]
+\paragraph{Spending after passage.}
+Record first arrivals at $b_K,\ldots,b_1$ in temporal order, breaking
+ties by coordinate and then increasing capital level. Label streams
+by order of first appearance. The $l$th occurrence of a label has
+rank $r=K+1-l$ and pays at least $K/(\alpha r)$ per unit spent.
+Stop the word on first rejection. On every such word there are
+adapted nonnegative weights, with budget one per label, satisfying
+\[
+ \sum w/r\ge d_K,\qquad
+ (d_2,d_3,d_4)=(3/4,\,2/3,\,1193/1920).
+\]
+These are reciprocal sharp corrections, the first two from \TGD\
+and the fourth-dimensional value from \citet{he}. We include
+the weights and verify the pathwise guarantee in
+Appendix~\ref{app:weights}. Every unfinished prefix extends to a
+rejecting word. Spending several weights at one observation is
+permitted since the entire batch is known. All purchases take place after the required hit, so the
+one-stream bound applies. Summing over the streams yields
+$\Prob(R>0)<\alpha\cdot 0.5990534098/d_K$ and the stated bounds.
+For $K=1$ use Ville's bound. The dense-grid argument above
+completes the proof of Theorem~\ref{th:rob}.
+
+In particular $c_0=1,2,5,100$ allows $N=20,40,100,2000$,
+respectively. For $K\le4$ at $\alpha=.05$ the highest boundary
+is at most 80. Capping at 1000 or stopping after the first hit
+of 500, retaining overshoot, leaves every rejection event unchanged.
+
+\subsection{Conditional dependence and longer horizons}
+
+A sign reversal of an entire stream leaves the Robbins statistic unchanged. At
+one deterministic time centered Gaussian squares are positively quadrant dependent (PQD), since
+the conditional probability of exceeding an absolute threshold is
+increasing in the other absolute value by normal symmetry and
+unimodality. The conditional squares given the past are shifted.
+For $0<|\rho|<1$, consider past sums at
+$(m,-\operatorname{sign}(\rho)m)$ and both next absolute sums
+exceeding $m$. As $m\to\infty$ the marginal probabilities tend to
+$1/2$ and the joint probability tends to
+$1/4-\arcsin(|\rho|)/(2\pi)$ by the Gaussian angle formula.
+Strict failure persists on an open set of positive probability
+by continuity. Thus \TGD, Proposition~2.6, cannot be invoked.
+Moreover, sign changes preserve the product of three correlations
+around a triangle, so entrywise absolute values need not be
+attainable.
+
+At $|\rho|=1$ the two paths of squares agree. More generally,
+independent groups of signed copies are valid at all horizons.
+Set the whole group of multiplicity $m$ to zero in the rank
+calculation, obtaining $R_g$ independent of its common $p$-value.
+The group's expected share is at most
+$\E[mq R_g/R_g]=mq$ by superuniformity. Sum over groups. For
+genuinely correlated paths the all-horizon question remains open.
+In particular the first-passage budget under $Q_i$ tends
+to one as the horizon increases, since under the mixture tilt the
+driver has a nonzero random drift almost surely.
+
+\section{Signals over the same time window}\label{sec:partial}
+\begin{theorem}[Two partial-null regimes]\label{th:partial}
+At a fixed look with $K\le200$, $0<\alpha\le.05$ and $N/c_0\le20$,
+the following bounds hold.
+\begin{enumerate}
+\item If the nulls use Robbins running maxima, possibly with a
+common deterministic cap, in independent sign-flippable blocks
+of size at most ten independent of the signal reports, then
+$\FDR\le a$ for arbitrary signal values. For the combination of
+the stopped 60-signal profile and ten-stream blocks specified
+below, $\FDR<.95602\,a$.
+\item Suppose each true null's reported value dominates its own
+centered Robbins inverse running maximum on $[0,20]$. For each
+such $i$, require $R_i$ measurable in the other data and an
+independent initial seed, and the squared multiple correlation of
+its innovation with the others at most $1/2$. Then
+$\FDR\le.987428\,a$.
+\end{enumerate}
+\end{theorem}
+
+The second condition uses the variance of the linear projection
+of a unit-variance innovation, defined also for singular $\Sigma$.
+For equicorrelation $.5$ this variance is $(K-1)/(2K)$ by
+regression on the sum of the others. Stopping and capping preserve
+the stated domination. For each charge the other reports may use
+arbitrary own-data rules, subject to the measurability of the
+forced count. Summing requires domination for every true null.
+
+\paragraph{Relation to the experiments in \TGD.}
+In Section~G.1 the weak profile gives the first 40 means $.06$.
+The capped profile gives the first 40 means $.09$ and caps each
+capital at 1000. The stopped profile gives the first 60 means
+$.1$ and stops each stream on first reaching 500, retaining its
+overshoot. Table~G.1 reports global rejection frequencies under
+signals for independence and for ten-stream blocks at $.9$ in
+the first two profiles, and for independence in the stopped
+profile. The first assertion covers the weak and capped rows.
+Independent stopped streams use ordinary independent BH.
+We also prove the stopped combination with ten-stream blocks.
+The second assertion covers each of the three G.1 signal profiles
+when combined with equicorrelation $.5$. These latter combinations
+are additional choices of the stated parameters. Our estimand is
+partial-null FDR at the terminal look.
+
+\subsection{Independent small blocks}
+
+Condition on the reports outside a true block of size $b$.
+Reorient its signs. For a positive witness by $i$ compare $R_i$
+to the count forcing $i$ to zero and deleting only the negative
+witnesses of the other block members. The comparison share costs
+at most $dq$ by the positive argument with the outside values
+fixed. It covers the charge where the counts agree. A difference
+requires another member's negative hit of $b_K$, and at least
+two members including the forced one qualify at the actual
+forced rank. Write $s_k$ for the count with $k$ members set to
+zero and the rest to one. With $k$ members qualifying, the rank
+is $s_k$, since this replacement keeps it feasible and cannot
+increase qualification at higher ranks.
+
+The union of the other negative hits costs at most
+$(b-1)d\alpha$. It is decreasing and the maximum below is
+increasing, so opposite association bounds the extra charge by
+\begin{equation}\label{eq:block}
+\begin{aligned}
+ &(b-1)d\alpha\,\E\max_{2\le k\le b}
+ \frac{\ind_{\{C_i^+\ge b_{s_k}\}}}{s_k}\\
+ &\hspace{8mm}\le (b-1)d\alpha\cdot dq
+ \left[1+\sum_{k=3}^b(1-s_{k-1}/s_k)\right].
+\end{aligned}
+\end{equation}
+Indeed, for $A_k=\{C_i^+\ge b_{s_k}\}$ the maximum equals
+$\ind_{A_b}/s_b+\sum_{k=2}^{b-1}(1/s_k-1/s_{k+1})\ind_{A_k}$.
+Use the single-hit bound. For a singleton there is no extra term.
+Otherwise pad the ratios by ones to length eight. Their product
+$s_2/s_b\ge1/100$ bounds the bracket by
+$1+8(1-10^{-1/4})<4.504$ by arithmetic-geometric means.
+The total per true null including both signs is at most
+$2dq(1+9d\cdot.05\cdot4.504)<q$. A cap only deletes inaccessible
+thresholds while the paying martingale runs uncapped.
+
+\paragraph{Retaining overshoots at 500.}
+Here $K=200$, $\alpha=.05$, $c_0=100$, $N=2000$. Overshoots
+can disrupt order below rank eight. On eight or more actual
+signal hits of $500=b_8$ all relevant ranks are at least eight.
+At these ranks a null that reaches 500 agrees with its unstopped
+version in qualification, and every nonhitter is unchanged.
+Use the actual signals and unstopped nulls. Now $s_2\ge10$ so
+the bracket in \eqref{eq:block} is at most
+$1+8(1-20^{-1/8})<3.51$ and the conditional cost is below $.92q$.
+
+Each unstopped signal has terminal standardized sum
+$N(\sqrt{20},1)$. The positive critical value
+$\sqrt{(21/20)\log(21\cdot500^2)}<4.04$ is over $.43$ below its
+mean. Thus a miss costs at most $\Phi(-.43)\le1/2-.43\varphi(.43)
+<.35$. Independently choose a uniform signal index in each of the
+six independent signal blocks. Given hit counts $h_j$ summing to
+at most seven, the probability all chosen indices missed is
+$\prod_j(1-h_j/10)\ge1-\sum_j h_j/10\ge.3$. Unconditionally this
+probability is below $.35^6$. The bad event therefore has probability
+at most $.35^6/.3$. It depends only on outside signal data. On it
+superuniformity conditional on the outside gives cost at most
+$qH_{200}$ by the nested expansion over all ranks. Combining gives
+\[
+ \FDR\le a\{.92+H_{200}(.35^6/.3)\}<.95602\,a .
+\]
+
+\subsection{Shared Gaussian noise}\label{sec:variation}
+
+For a charged null project each innovation on the span of the
+other innovations and embed the arrays in a Brownian vector of
+the same covariance rate. Write $B=c'Y+\sigma W$ for this driver,
+where $(c')^2$ is the projection variance, $0\le c'\le1/\sqrt2$,
+$\sigma=\sqrt{1-(c')^2}$, and $W$ is independent of the normalized
+projection $Y$ and all other paths. If $c'=0$ use a fresh $Y$.
+Grant the observer these other paths and $Y$, keeping $W$ hidden.
+For $x=\log b$ write
+\[
+ \ell=2x+\log(1+t),\qquad H(x,t)=\sqrt{(1+t)\ell},
+ \qquad P_x(Y)=\Prob\{\exists t\le20:B_t\ge H(x,t)\mid Y\}.
+\]
+Conditionally the forced count $r$ is fixed. A rejection requires
+one of two crossings at $b_r$ and $1/r=qe^x$. By symmetry
+the expected share divided by $q$ is therefore at most
+\begin{equation}\label{eq:maxima}
+ 2\E\max_{x\in\mathcal X} e^xP_x(Y),\qquad
+ \mathcal X=\{\log b_r:1\le r\le K\}\cup\{x_1\},
+\end{equation}
+where $x_0=\log(1/\alpha)$ and $x_1=x_0+\log200$.
+
+\paragraph{Variation of the conditional probabilities.}
+Begin on a finite time grid. At time $t>0$ integrate a first
+upper hit over overshoot $v\ge0$. Including $e^x$ the integrand is
+$w_xg_x$, with
+\[
+ w_x=e^x\varphi_{\sigma^2t}(H(x,t)+v-c'Y_t),
+\]
+where $\varphi_s$ denotes the centered density of variance $s$.
+Here $g_x$ is the conditional probability of missing all earlier
+points given $Y$ and this endpoint. It increases with $x$ because
+the $W$-bridge is independent of its endpoint and each earlier
+constraint at $s<t$ has threshold depending on $x$ through
+$H(x,s)-(s/t)H(x,t)$. Indeed for $\dot H=\partial_x H$,
+\[
+ \partial_t\log(\dot H/t)=
+ \frac1{2(1+t)}-\frac1t-\frac1{2(1+t)\ell}<0.
+\]
+Bound the maximum by its value at $x_1$ plus the positive
+increases moving left. On any adjacent interval $[a',b']$,
+\[
+ (w_{a'}g_{a'}-w_{b'}g_{b'})_+
+ \le g_{a'}(w_{a'}-w_{b'})_+
+ \le\int_{a'}^{b'}g_x(-\partial_x w_x)_+\dd x .
+\]
+Sum over the intervals, bringing positive parts inside the time
+sums and overshoot integrals. The negative log derivative is
+$-1+\dot H(H+v-c'Y_t)/(\sigma^2t)$. Integrating with $w_xg_x$
+and averaging over $Y$ restores the original first-grid-hit law
+times $e^x$. Rotate the independent drivers to write
+$Y=c'B+\sigma Z'$ with $Z'$ Brownian independent of the entire
+$B$ path. Conditional on that path the averaged multiplier is,
+using $\dot H H=1+t$ and normal symmetry,
+\[
+ \E_Z\left(\frac1t+\frac{\dot H v}t+
+       \frac{c'}{\sigma}sZ\right)_+,\qquad
+ s=\sqrt{\frac{1+t}{t\ell}},\quad Z\sim N(0,1).
+\]
+
+On increasingly fine nested grids the conditional hit probabilities
+converge by monotone convergence for the finite set $\mathcal X$.
+At each $x$ grid hit times converge to the continuous first
+passage on a hit and overshoots vanish, by immediate strict
+crossing. Fubini gives this almost everywhere under the integral.
+Hit times are bounded below by first passage of $\sqrt{2x_0}$,
+whose inverse has moments of all orders by reflection. Overshoots
+are bounded by $\sup_{t\le20}|B_t|$. Compactness in $x$ for fixed
+$\alpha$, bounded $\dot H$ and $s=O(t^{-1/2})$ give domination
+by Cauchy--Schwarz. On a miss there is no term. Increasing
+$c'/\sigma$ to one increases the positive-part expectation by
+convexity. Since $\E(Z+z)_+\le\varphi(0)+z/2+\varphi(0)z^2/2$
+by the second derivative bound, the limiting multiplier is at most
+\[
+ V(x,t)=\varphi(0)\left(s+\frac1{2t^2s}\right)+\frac1{2t}.
+\]
+
+\paragraph{Passage measure.}
+For fixed $x$ write $H=H(x,\cdot)$. The upper passage measure
+is bounded by $(H(t)/t-H'(t))\varphi_t(H(t))\dd t$.
+Indeed the tangent at $t$ lies above this increasing concave
+boundary and has intercept $A=H(t)-tH'(t)>0$. Survival below $H$
+up to $t$ entails survival below this line. Bridge reflection
+bounds the endpoint density at $H(t)-v$, $v>0$, by
+$\varphi_t(H(t)-v)(1-e^{-2Av/t})$. Crossing in the next
+$\delta$ costs at most $2\Phi(-v/\sqrt\delta)$ by reflection.
+Integrate the product, divide by $\delta$ and substitute
+$v=z\sqrt\delta$. The factor
+$(1-e^{-2Az\sqrt\delta/t})/\sqrt\delta$ tends to $2Az/t$ and
+is bounded by it. Since $\int_0^\infty 2z\Phi(-z)\dd z=1/2$,
+this gives the stated density bound. Convergence of the upper
+estimate is uniform on compact positive time intervals by the
+integrable Gaussian tail bound. Summing on partitions proves
+measure domination there. Exhaust $(0,20]$ and use $H(0)>0$.
+
+In log time $u=\log t$ set $y=\ell/t$ and
+\[
+ f(x,u)=\varphi(0)\sqrt y\,e^{-y/2}
+ \left[2-\frac{t}{1+t}(1+1/\ell)\right].
+\]
+This equals $2e^x(H-tH')\varphi_t(H)$. Thus \eqref{eq:maxima}
+is bounded by
+\begin{equation}\label{eq:variation}
+ \int_{-\infty}^{\log20}f(x_1,u)\dd u+
+ \int_{x_0}^{x_1}\int_{-\infty}^{\log20}
+      f(x,u)V(x,e^u)\dd u\dd x .
+\end{equation}
+Each time integral decreases with $x$. Indeed $z=\sqrt{\ell/t}$
+decreases with $t$ and
+\[
+ \frac{\dd\log z}{\dd u}=-\frac12\left(1-\frac{t}{(1+t)\ell}\right),
+ \qquad
+ f|\dd u|=2\varphi(z)\left(1+\frac1{1+t-1/z^2}\right)|\dd z|.
+\]
+At fixed $z$, $t$ increases with $x$. The density factor and $V$
+decrease since $s=\sqrt{1+t}/(tz)$ and
+$1/(t^2s)=z/(t\sqrt{1+t})$. The lower limit in $z$ rises.
+It therefore suffices to bound \eqref{eq:variation} at $\alpha=.05$.
+
+\paragraph{Numerical bound.}
+The intervals $[\log20,\log4000]$ and $[\log(.1),\log20]$
+both have length $D=\log200$. Below $t=.1$, $y>59$ and
+$|\dd u|\le2|\dd y|/y$. Both integrands are bounded by
+$4y^2 e^{-y/2}$ from their formulas. The omitted cost is below
+$(1+D)16(59+2)e^{-59/2}<10^{-8}$.
+
+On complex disks of radius $1/2$ in one variable at a time
+about this rectangle, $|\arg t|\le1/2$, $|1+t|\ge1$,
+$|t/(1+t)|\le1$, $\Re\ell>A=4.9$ and $|\Im\ell|\le1$.
+Thus $|\arg y|\le1/2+1/A$ and $\Re y>.75|y|$.
+All roots and logarithms extend analytically. With $w=|y|$,
+\[
+ |f|\le1.3\sqrt w e^{-3w/8},\quad
+ |s|\le1/\sqrt A+\sqrt w/A,\quad
+ |1/(t^2s)|\le w^{3/2}/A,\quad |1/t|\le w/A .
+\]
+Using $\sup_{w\ge0}w^p e^{-3w/8}=(8p/(3e))^p$ term by term
+bounds both moduli $|f|,|fV|$ by four. Cauchy bounds each pure
+fourth derivative by $1536$. Tensor Simpson with 128 subintervals
+per axis has error at most $1536(D/128)^4(D+2D^2)/180$, by
+positivity and exact integration of constants in the other
+coordinate. Integer enclosures give upper endpoints
+$.360092759800$ and $.625795334606$ for the two sums.
+Including both allowances, the upper expression is below
+$.987427324250<.987428$. This proves Theorem~\ref{th:partial}.
+
+\section{Failure at growing horizons}\label{sec:pulse}
+
+For single-look Gaussian tail probabilities, \citet{zhang} studies
+global two-sided Simes inequalities. \citet{wei} bounds the two-sided
+Gaussian Simes rejection probability by $e$ times the level for every
+correlation matrix, and the FDR uniformly by order
+$\alpha\log(1/\alpha)$. Partial-null BH failures
+are known with two-sided tests \cite{dobriban,meng}, with
+one-sided tests \cite{lyu} and with unbounded relative inflation
+under general correlation families as the level falls \cite{lei}.
+The running Robbins statistic involves both the height and timing
+of a passage. We give a construction for that statistic with one
+signal and a fixed positive equicorrelation.
+
+\begin{theorem}[A pulse and reset]\label{th:pulse}
+Fix $0<\rho<1$. For some $K$ and level $\alpha$, one alternative
+with deterministic means and uncapped Robbins mixtures in every
+stream give $\FDR>\alpha$ at a finite deterministic horizon.
+For each fixed $K\ge2$ one can exceed $a$. The construction uses
+levels tending to zero and growing scaled horizons.
+\end{theorem}
+
+\begin{proof}
+First use continuous centered paths through infinity. For two of
+them separately stopped at $b,c>1$ raise the product of the stopped
+capitals to $p=1/(1+\rho)$. With relative diffusion coefficients
+$u,v$ equal to the corresponding $B_t/(1+t)$ while active and
+zero after stopping, the relative drift is
+\[
+ p(p-1)(u^2+v^2)/2+p^2\rho uv=-\rho p^2(u-v)^2/2 .
+\]
+Localization and conditional Fatou give a supermartingale. Its
+limit is $(bc)^p$ on the double hit and zero elsewhere. Hence the
+joint hit probability is at most $(bc)^{-p}$ even at distinct
+times. Each single hit has probability the reciprocal of its level.
+
+Let $h=n\log 2$, $B_*$ be the centered signal noise and
+$A=\{B_*(h)\ge-\rho h\}$. Write $P_b$ for probability conditional
+on a specified null ever hitting $b$. We claim
+\begin{equation}\label{eq:pulse}
+ P_{2^n}(A)-P_{2^{2n}}(A)\longrightarrow
+ \Prob(2<\theta<4)>0,\qquad\theta\sim N(0,1).
+\end{equation}
+Generate $\theta$ and a fresh Brownian vector $W$ independently.
+Before the first Robbins crossing $\tau_b$ the specified path is
+$W_i(t)+\theta t$, reverting to centered increments afterwards.
+The signal noise becomes $W_*(t)+\rho\theta(t\wedge\tau_b)$.
+Indeed at fixed $\theta$ the finite-horizon likelihood is the
+scalar exponential stopped at the crossing, by Gaussian drift
+change. The stopping functional of the observed path is common to
+all likelihoods, so averaging gives $M_i(t\wedge\tau_b)$. This
+bounded density tends to $b\ind_{\{\tau_b<\infty\}}$.
+
+For $b=e^{sh}$, $s=1,2$, on the unstopped drifted driver
+$\log M_i(t)/t\to\theta^2/2$ almost surely. Bracket by lines
+of slopes $\theta^2/2\pm\eps$ beyond a compact interval to obtain
+$\tau_b/h\to2s/\theta^2$ for $\theta\ne0$. Hence
+$B_*(h)/(\rho h)$ tends to
+$\operatorname{sign}(\theta)\min(|\theta|,2s/|\theta|)$.
+Failure of $A$ in the limit means $\theta<0$, $1<|\theta|<2s$
+up to null events, proving \eqref{eq:pulse}. By telescoping some
+adjacent $b=2^{n+k},2b$ with $0\le k<n$ satisfy
+$P_b(A)-P_{2b}(A)\ge c_1/n$ for a fixed $c_1>0$ and large $n$.
+
+Take $m=n^2$, $K=m+1$, $q=1/(2b)$ and $\alpha=Kq$.
+Add cumulative mean $H_b(h)+\rho h$ at the signal look $h$ alone.
+For the event $D$ that the resulting signal reaches $b$ we have
+$A\subset D$. A crossing on $D\setminus A$ requires a centered
+crossing, since even a negative crossing at the pulse entails
+a centered negative hit. Thus for the same pulse under both laws,
+\[
+ P_{2b}(D\setminus A)\le2b(2b^2)^{-p}=o(1/n).
+\]
+If all other null values were set to one, the specified null's
+expected contribution would be
+\[
+ \Prob(U_i\le q,D^c)+\tfrac12\Prob(U_i\le2q,D)
+ =q[1+P_b(D)-P_{2b}(D)]\ge q[1+c_1/(2n)].
+\]
+The full contribution differs only if this and some other null
+both qualify at $\alpha$. Summing over ordered pairs costs at
+most $m(m-1)\alpha^{2p}=o(mq/n)$, since $2p>1$ and $b\ge2^n$.
+The gain exceeds $q$ eventually. For fixed $m$ the same estimate
+still gives a strict gain over $mq$.
+
+Fix such an index. On mesh $h/j$ take $c_0=j/h$ and $j^2$ units,
+with signal increment mean $\sqrt{c_0}(H_b(h)+\rho h)$ at unit
+$j$ and its negative at $j+1$, all others zero. Centered sampled
+maxima even with the pulse date omitted converge to the full ones
+by continuity and compact approximation. The signal limit is the
+larger of its centered maximum and its pulse value. Both are
+atomless by the uniform inverse maximum and the normal density.
+All comparisons converge almost surely, giving a finite discrete
+example by bounded convergence.
+\end{proof}
+
+\subsection{Numerical experiments}\label{sec:scan}
+
+The following quadrature and simulation results describe finite
+monitoring. They are separate from the probability certificates.
+
+For the Robbins statistic the folded sum is killed at step $j$
+upon reaching
+\[
+ \sqrt{(c_0+j)(2\log b+\log(1+j/c_0))}.
+\]
+The surviving density propagates by
+$\varphi(y-x)+\varphi(y+x)$ on the positive half-line.
+Gauss--Legendre orders 140 and 180 agree within $10^{-11}$ for
+the marginal hits at $N=256,c_0=5,\alpha=0.05$. Differencing the
+hits into bins and summing independent bin products gives
+$0.02584525,0.02519504,0.02475868$ for $K=2,3,4$ and $0.02706830$
+for signed copies. These are quadrature estimates.
+
+For importance sampling choose a label uniformly and independently
+one of $b_1,b_K$ with equal probabilities. Add drift
+$\Sigma_{\cdot i}\theta$ until the selected hit or $N$, then resume
+null increments. Use $\theta=\lambda_i$ for the constant exponential or draw
+$\theta\sim N(0,1/c_0)$ once for Robbins mixtures. The scalar tilt is valid
+on singular supports by the factor representation in
+Proposition~\ref{th:sign}. For a fixed observed path the stopping
+functional is independent of the parameter being integrated.
+Consequently the proposal density relative to the null is
+\[
+ D=\frac1{2K}\sum_{i=1}^K\sum_{r\in\{1,K\}}
+ E_i(\tau_{ir}\wedge N),
+\]
+where $\tau_{ir}$ is first sampled passage of $b_r$. A rank-one
+rejection contributes both a top and a bottom hit. A larger rank
+contributes at least two bottom hits. Hence the sample mean
+$\widehat P$ of $\ind_{\{R>0\}}/D$ is unbiased under ideal draws
+and averages variables in $[0,K\alpha]$. With 8192 draws per row
+use $U=\widehat P+K\alpha/16$. Hoeffding's inequality and a union
+bound give, for ideal independent draws within each row,
+\[
+ \Prob\{\text{any of the 422 upper limits misses}\}
+ \le422 e^{-64}<6.78\cdot10^{-26}<1.61\cdot10^{-25}.
+\]
+This controls sampling error. The actual calculation uses
+pseudorandom numbers and floating-point arithmetic.
+
+We used equicorrelations spaced by $0.05$ in the feasible range
+with additional boundary cases, asymmetric triples, mixed signs,
+one-factor and rank-two designs and the correlation patterns of
+\TGD, Section~G.1, reduced to $K=2,3,4$. The constant exponential uses $N=160$
+and the first $K$ speeds in $(0.14,0.25,0.40,0.18)$. The Robbins mixture uses
+$N=256$ with $c_0=1,2,5$ on the indicated designs and
+$N=2000,c_0=100$ for the latter patterns. The accompanying program
+specifies all rows in order and uses seed $261226661+j$ for row
+$j$ starting at zero. Across the 422 rows the largest
+$\widehat P/\alpha$ was $0.685011$ and the largest $U/\alpha$ was
+$0.935011$.
+
+\part{Predictable bets and correlations}
+\section{The information available before a bet}\label{sec:adapt}
+
+We return to arbitrary levels and horizons and fixed $\Sigma$.
+In a current-monotone strategy each nonnegative integrable
+multiplier, for fixed history, is nondecreasing in the current
+observation and has mean one under its null. Thus predictable
+nonnegative exponential bets qualify. The own past includes
+measurements on units on which the stream did not bet.
+
+\begin{theorem}[Correlation graph]\label{th:graph}
+For every prescribed family, correlation matrix and level, the
+following conditions characterize $\FDR\le a$ uniformly over
+own-past current-monotone strategies, deterministic means and
+finite deterministic horizons. They are unchanged if all bets
+are restricted to nonnegative exponential bets.
+\begin{enumerate}
+\item Under the global null every edge must be positive and the
+edges must form a matching.
+\item If $L\ge1$, no edge may touch a true null.
+\end{enumerate}
+With the full past and the global null, independence is necessary
+and sufficient for $K\ge3$. For $K=2$ nonnegative correlation
+suffices and is necessary.
+\end{theorem}
+
+Under the global null the statements apply simultaneously over
+looks by persistence. For a factor $f$ of conditional mean at
+most one we can use $f+1-\E(f\mid\F_{n-1})$ computed from the
+original history. This dominates the original capital and preserves
+the order and information restrictions. For isolated nulls with
+signals simple superuniformity suffices, so the classification
+also holds with this allowance. Under independence the full-past
+moves are conditionally independent. For two nonnegatively
+correlated streams the moves are conditionally PQD by normal
+regression. These are \TGD, Propositions~2.5 and~2.6.
+
+\subsection{Sufficiency by conditional shares}
+
+Interpolate each Gaussian unit by correlated Brownian increments.
+Given the old own history and end capital $F$ as an increasing
+function of the increment, at local time $0<s<1$ use
+\[
+ \int F(B_i(s)+\sqrt{1-s}\,z)\varphi(z)\dd z .
+\]
+This is continuous with nonnegative diffusion coefficient by
+Gaussian smoothing and the heat equation. Truncation and the
+localization of Proposition~\ref{prop:brown} give the assertion
+for integrable payoffs, with continuous endpoints by Brownian
+martingale representation. Concatenate and complete independently
+as in that proposition. The completed inverse maxima $U_i$ are
+uniform and no larger than the reports. This enlarges the
+global-null rejection event. Components of a matching remain
+independent, and within each positive pair the two continuous
+martingales have nonnegative covariation, zero during completion.
+
+Condition on all completed values outside a pair. Let $s,t$ be
+the counts when respectively one and two members are set to zero
+and the remaining member, if any, to one. Then $1\le s<t$ since
+at least $s-1$ outsiders qualify at $qs$. Write
+$C_{uv}=\Prob(U_1\le qu,U_2\le qv)$ for the pair.
+Both reject exactly when both pass $qt$, giving rank $t$.
+Otherwise either member rejects exactly when it passes $qs$,
+giving rank $s$, by replacing the rejected entry by zero and the
+unrejected one by one. Thus the conditional expected pair share is
+\begin{equation}\label{eq:pair}
+ \frac{2C_{tt}}t+\frac{2qs-C_{st}-C_{ts}}s\le2q .
+\end{equation}
+Indeed the predictor of the hit at $b_u$ is
+$A^j_u=qu M^j_{\cdot\wedge\tau^j_u}$, with $\tau^j_u$ its first
+passage. The difference $A^1_s-(s/t)A^1_t$ starts at zero and
+moves only on $(\tau^1_t,\tau^1_s]$, with nonnegative covariation
+with $A^2_t$. The product rule and bounded convergence give
+$C_{st}\ge(s/t)C_{tt}$. Interchange the members for $C_{ts}$.
+The same product rule for $A^1_t A^2_t$ gives $C_{tt}\ge q^2t^2$.
+This conditional argument needs no exchangeability. Each singleton
+pays $q$ by independence. Summing the shares proves the first
+sufficiency assertion. With signals an isolated null is independent
+of its forced rank conditional on the seed, so its actual share
+costs at most $q$.
+
+\subsection{Necessity with exponential bets}
+
+Use separate deterministic blocks of time. In the ideal calculation
+a private block runs a unit-speed exponential to its ultimate
+maximum or a specified stop. Infinite blocks here mean independent
+copies on a product space. In a shared unit-length Brownian block
+stop each participant at its own upper cap. The end capitals $X,Y$
+from positive deterministic starts strictly below the caps have
+\[
+ \Cov(X,Y)=\rho\,\E\int_0^{1\wedge\tau_X\wedge\tau_Y}X_tY_t\dd t
+\]
+by the product rule, strictly of the sign of $\rho$. After such
+a block capped at $b_K$, a private continuation from $x\le b_K$
+gives qualification probability $qrx$ at rank $r$. This uses
+the absence of an earlier maximum above $b_K$ and the fact that
+a cap hit leaves capital at the cap. In terms of the least
+qualifying rank, the bin masses are $qx$ in each finite bin
+and $1-\alpha x$ on a miss, denoted by bin $K+1$.
+
+\paragraph{Negative pair under the global null.}
+Run $i$ privately until reaching $b_2$ or exhausting its block.
+Only on a hit does it participate, from $b_2$ and capped at $b_1$,
+in a shared block with $j$, which always runs from one capped at
+$b_K$. Give $j$ and the participating $i$ private continuations
+and all outsiders private blocks. On nonparticipation the law
+agrees with the corresponding independent experiment. On
+participation, conditional on shared endpoints $X,Y$, the chance
+of no rejection is
+\[
+ (1-qX)(u-vY),\qquad v>0.
+\]
+Indeed $i$ qualifies from rank two onward. Failure needs no top
+hit by $i$ and no feasible rank at least two with $i$ forced.
+A top hit by anyone else would already give rank two. The latter
+failure probability is affine decreasing in $Y$ by the private
+bin masses, strictly so because when all outsiders miss, a
+rank-two hit by $j$ changes the decision. Private continuations
+are independent. Relative to independent drivers the conditional
+change in failure is $qv\Cov(X,Y)<0$, with participation probability
+$2q>0$. The independent benchmark has independent uniform results.
+
+\paragraph{Two incident positive edges.}
+Label the center 1 and neighbors 2 and 3. Run 3 privately as a
+pilot with bin $Z$. In a fresh shared block, 2 runs always and 1
+only on an event $F$ from its own observations during the pilot.
+Both start at one and stop at $b_K$. Give them private continuations
+and the rest independent private blocks. Given bin $z$ and the
+two endpoints $x,y$, the private laws make rejection probability
+bilinear in $x,y$. Write $d_z$ for the coefficient of $xy$.
+Each nonpilot member has expected share $q$ times its slope
+($x,y$ or one) by conditioning on its forced count. The pilot
+contributes zero on a miss. In bin $K$ its share is $1/K$
+precisely when all others pass $\alpha$, with probability
+$xy\alpha^{K-1}$. Hence
+\[
+ d_{K+1}=0,\qquad d_K=\alpha^{K-1}/K>0 .
+\]
+Compared with 1 sleeping in the shared block, the change in
+rejection probability is
+$\Cov(X,Y\mid\text{both active})\Prob(F)\E[d_Z\mid F]$,
+since both conditional means are one. The sleeping benchmark
+has independent uniforms. With full information choose $F=\{Z=K\}$.
+This proves failure for a single positive edge with any third
+coordinate, even an independent pilot.
+
+With own information let $r=\Sigma_{13}>0$. Require
+$rB_1(\delta)$ near the midpoint of $\log b_K,\log b_{K-1}$
+and $rB_1(2\delta)$ near $-D$. These open constraints have
+positive probability. Given the endpoints, the conditional mean
+of $B_3$ through $2\delta$ interpolates linearly from zero
+through these two scaled observations. The supremum of the independent residual is
+$O_{\Prob}(\sqrt\delta)$ by Brownian scaling, even at $r=1$.
+Take window widths and residual tolerance below
+$\min\{\log(b_{K-1}/b_K)/8,1/4\}$. For small $\delta$ the log
+drift costs less than the same tolerance. The pilot then reaches
+$b_K$ but stays below $b_{K-1}$ and ends with log capital below
+$1-D$. A later hit of $b_{K-1}$ has probability at most
+$e^{1-D}/b_{K-1}$. Choosing $D$ large and then $\delta$ small
+makes $\Prob(Z=K\mid F)$ arbitrarily close to one. Since the
+other finitely many coefficients are bounded, this gives strict
+excess however weak the two positive edges.
+
+For example, take $K=3,4$ at the levels of Table~\ref{tab:pilot}.
+Expanding the private bin probabilities gives, in bin order,
+\begin{align*}
+ K=3:\quad &(0,-3q^2,3q^2,0),\\
+ K=4:\quad &(0,-3q^2+4q^3,3q^2-20q^3,16q^3,0)
+\end{align*}
+for $(d_z)$. Use $\delta=10^{-5}$ and windows of radius $.01$
+about $\log c+.1$ and $-6$. The projection residual in absolute
+supremum is bounded by $\sup|B_3|+\sup|B_1|$ on $[0,2\delta]$.
+Independence of that residual and the endpoints allows the
+unconditional reflection estimate even after selecting the windows.
+If the residual stays within $.06$, the pilot hits $c$, misses
+$b_{K-1}$ so far and finishes below log capital $-5.93$.
+Consequently
+\[
+ \Prob(Z\ne K\mid F)\le8e^{-.03^2/(4\delta)}
+       +\alpha e^{-5.93}<1/500,\qquad 499d_K+\min_z d_z>0 .
+\]
+
+\paragraph{Any null edge in the presence of signals.}
+Start with private uniform nulls and all signals entering only
+at rank $K$, with values strictly between $(K-1)q$ and $\alpha$.
+The baseline FDR is $a$. Run null $i$ first. Its neighbor $j$,
+true or false, skips its later experiment on observing its own
+centered pilot increment over the first unit sufficiently far
+in the direction predicting a large $B_i(1)$. On this event $F$
+of positive probability, regression makes
+$p=\Prob(U_i\le q\mid F)$ arbitrarily close to one. With this
+top hit, skipping prevents rank $K$ and gives FDP one. The baseline
+gives $m/K$ if all remaining nulls pass $\alpha$ and one otherwise.
+Those private experiments are independent of the pilot. Hence the
+conditional gain is at least
+$p(L/K)\alpha^{m-1}-(1-p)>0$ for an extreme enough cutoff.
+
+\paragraph{Passage to finite experiments.}
+Couple each block to a Brownian vector. Increase the private
+lengths and refine deterministic subdivisions including all
+specified observation times, using coefficients $\sqrt{\Delta t}$
+or zero and first sampled passages. The gate conditions have
+null boundaries. Immediate strict upcrossing and continuity give
+convergence at stops, with vanishing overshoot. Deterministic
+endpoints have no passage atoms. Compact witnesses suffice for
+ultimate maxima. After an exact cap the private continuation
+rises strictly above its start almost surely, as does the next
+active segment after the negative-pair pilot hit. Nonparticipation
+misses $b_2$ strictly. The other private maxima are conditionally
+atomless above their starts. In the signal construction use one
+bet of size $\eps\downarrow0$ with deterministic mean
+$(d+\eps^2/2)/\eps$ for $\log b_K<d<\log b_{K-1}$, so the log
+gain on participation is $d+\eps Z'$ with standard normal $Z'$.
+The nonzero mean is present also when sleeping. Bounded convergence
+transfers every strict gain. This completes Theorem~\ref{th:graph}.
+With signed exponential bets, reversing a sign makes any edge
+negative, so any edge permits global failure in that larger class
+and hence also with unrestricted own-coordinate factors.
+
+\subsection{A finite implementation near perfect correlation}
+Run coordinate 3 alone as a unit-speed exponential. Its bin $Z$ is
+the least $r$ for which it reaches $b_r$, or $K+1$ on a miss.
+The masses are $q$ in each finite bin and $1-\alpha$ in the last.
+Let $f_z$ be the conditional probability of rejection given $Z=z$
+when all other coordinates have private continuations from one.
+The unconditional probability is $\alpha$ by independence.
+At equicorrelation one all coordinates know $Z$ from their own data.
+If $Z=K$, replace all remaining private blocks by a single common
+block. A hit of $c$ in that block is necessary and sufficient, so
+the result is $\alpha+q(\alpha-f_K)$. For instance $f_3=19/64$
+at $K=3$, $\alpha=3/8$, giving $197/512>49\alpha/48$.
+Enumerating the independent bins gives Table~\ref{tab:pilot}.
+
+\begin{table}[ht]
+\centering
+\caption{Pilot strategy. The finite lower bound applies at both
+$\rho=1$ and $\rho=1-10^{-18}$.}\label{tab:pilot}
+\begin{tabular}{@{}ccrr@{}}
+\toprule
+$K$ & $\alpha$ & Limit at $\rho=1$ & Finite lower bound\\
+\midrule
+3 & 0.05 & $3619/72000$ & 0.0502631886\\
+4 & 0.05 & $128399/2560000$ & 0.0501546089\\
+3 & 0.375 & $197/512$ & 0.3847603747\\
+4 & 0.375 & $25071/65536$ & 0.3825437251\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Reserve a pilot block, a common block and $K-1$ private blocks
+with the mesh and horizon of Section~\ref{sec:opposite}. Every observer computes its
+own pilot bin and selects its block locally. Coupling to identical
+drivers and applying the two-sided bound to $K$ pilot copies and
+$K-1$ copies of each type of continuation, used or unused, costs
+at most
+$(3K-2)[\eta\alpha(K+1)/2+K10^{-11}]$.
+Only the bets $0,10^{-8}$ are used.
+
+For clarity let $I$ denote the indicator that the ordered bins
+meet some Simes rank. In Table~\ref{tab:pilot} we used
+$f_z=\sum I(z,a_1,\ldots,a_{K-1})\prod_j w_{a_j}$ with
+$w_1=\cdots=w_K=q$, $w_{K+1}=1-\alpha$, summed over all bins.
+
+\section{Threshold bets and a seven-slot experiment}\label{sec:slots}
+
+Write $\rho$ for equicorrelation. A success of size $p$ in a slot
+means $X_{ni}\ge-\Phi^{-1}(p)$. A binary bet pays the current
+capital divided by $p$ on success and zero on failure. Sleeping
+coordinates record their own bits. The following schedule specifies
+the behavior on disagreeing histories, which is immaterial at
+$\rho=1$ but determines the cutoff away from it.
+
+At $K=3$ and $0<\alpha\le3/8$, use seven independent units
+$A,\ldots,G$ with respective success probabilities
+\[
+ \alpha,\quad 2/3,\quad 1/2,\quad 1/4,\quad 1/4,\quad 3/8,\quad
+ g=\frac{5\alpha}{12(1-\alpha)} .
+\]
+Coordinate 3 takes binary bets $A,B,C$ in succession. Coordinates
+1 and 2 at $A$ move to $3c/8$ on success and
+$y=5/[8(1-\alpha)]$ otherwise. After a local $A$ failure take
+$G$. After $A$ success and $B$ failure take $F$. After $A,B$
+successes and $C$ failure, coordinate 1 takes $D$ and coordinate 2
+takes $E$ only if its own $D$ failed. Hold on all other slots.
+Each active move is fair and nondecreasing in the current measurement
+since $y\le3c/8$.
+
+\begin{proposition}[Threshold experiments]\label{th:threshold}
+The seven-slot schedule reproduces \TGD, Appendix~B.4, at $\rho=1$,
+with rejection probability $49\alpha/48$. On
+$-1/2\le\rho\le 0.9$ its probability is at most $95\alpha/96$.
+At each level in Table~\ref{tab:slots} there is a unique cutoff,
+with strict excess exactly for $\rho>\rho_*$. There is
+also a four-coordinate nondecreasing binary strategy at
+$\rho=1-10^{-12}$ and $\alpha=0.05$ with probability at least
+$0.050141859375$. Without the monotonicity condition, two coordinates
+at $\rho=\pm1$ attain $4\alpha/3$ for $0<\alpha\le3/4$.
+\end{proposition}
+
+\begin{table}[ht]
+\centering\small
+\caption{Seven-slot replay of Appendix~B.4. The absolute error in
+each cutoff is at most $10^{-11}$. The other columns are enclosures
+of the rejection probability.}\label{tab:slots}
+\begin{tabular}{@{}crcc@{}}
+\toprule
+$\alpha$ & $\rho_*$ & $\rho=0.9$ & $\rho=0.9999$\\
+\midrule
+$0.05$ & 0.99971814914 & $[0.03434879,0.03434880]$ & $[0.0504190398,0.0504190399]$\\
+$0.375$ & 0.99941787713 & $[0.29492799,0.29492800]$ & $[0.3795502776,0.3795502777]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+For two coordinates take the normal cdf, reversing the sign of the
+second observation if $\rho=-1$, to obtain equal uniforms.
+In the three units of \TGD, Example~2.4, first both reach
+$3/(4\alpha)$ with probability $4\alpha/3$ or both die. A fresh
+fair coin assigns multipliers $4/3,2/3$ in opposite orders. A last
+fair coin doubles one capital and kills the other. Doubling the
+larger gives a top hit, doubling the smaller completes two hits of
+$c$. The opposite orderings use the unrestricted class.
+
+For the seven slots let $Q_m(p)$ be the probability of $m$
+successes in a slot on $m$ designated streams. Record the three
+lengths $i,j,k\in\{0,1,2,3\}$ of the initial runs of successes
+at $A,B,C$. The probability $\pathprob(i,j,k)$ is a product over
+the three slots. At slot number $s=1,2,3$, let $m$ count lengths
+at least $s-1$ and $n$ count lengths at least $s$. For its success
+probability $p$ the factor for this specified pattern is
+\[
+ \sum_{\ell=0}^{m-n}(-1)^\ell \binom{m-n}{\ell}Q_{n+\ell}(p),
+ \qquad Q_0=1,\quad Q_1(p)=p .
+\]
+In particular no choice of the $n$ winners remains to be counted.
+Coordinate 3 has running bin $4-k$. Conditional on the lengths the
+win probabilities of 1 and 2 are respectively
+\[
+ p_i=(g,3/8,1/4,0)_i,\qquad p'_j=(g,3/8,3/16,0)_j,
+\]
+with indexing from zero. The joint win probability $a_{ij}$ equals
+$p_i p'_j$ for $i\ne j$ and on the diagonal is
+\[
+ \left(Q_2(g),\,Q_2(3/8),\,\{1/4-Q_2(1/4)\}/4,\,0\right)_i .
+\]
+The third entry accounts for the $D$ gate on $E$. The win bin for
+either coordinate of length $i$ is $r_i=(2,3,2,4)_i$, and a loss
+gives bin 4. Thus the exact rejection probability is the sum over
+$i,j,k$ of $\pathprob(i,j,k)$ times
+\begin{align*}
+ &a_{ij}I(r_i,r_j,4-k)+(p_i-a_{ij})I(r_i,4,4-k)\\
+ &\quad +(p'_j-a_{ij})I(4,r_j,4-k)
+ +(1-p_i-p'_j+a_{ij})I(4,4,4-k).
+\end{align*}
+In particular a middle hit of 3 can be completed at rank three by
+two low hits. Counting only the union of other middle hits would
+omit $Q_2(3/8)\pathprob(1,1,2)$. At independence this term is
+$1/1536000$ at $\alpha=.05$ and $9/32768$ at $\alpha=3/8$.
+At $\rho=1$ all bits agree and
+the expression reduces to
+$\alpha[(2/3)(23/32)+(1/3)(3/8)]+(1-\alpha)g=49\alpha/48$.
+
+\paragraph{Moderate and negative correlations.}
+For $\rho\le 0.9$ and $g\le1/4$ we have $Q_2(g)\le 0.8g$.
+Indeed $Q_2$ increases with $\rho$ and is convex in $p$ since its
+$p$-derivative is $2\Phi(zu)$ for
+$z=\Phi^{-1}(p)$ and $u=\sqrt{(1-\rho)/(1+\rho)}$.
+Integrating the correlation derivative below from $0.9$ to one,
+or using the angle $\arccos\rho$, gives at $0.9$
+\[
+ Q_2(1/4)\le 1/4-\frac{0.45}{2\pi}\exp(-0.675^2/1.9)<0.2.
+\]
+Here $|\Phi^{-1}(1/4)|<0.675$ and $\cos(0.45)>0.9$.
+The three positive lengths of coordinate 3 each have probability
+$\alpha/3$. For its middle hit the union of middle attempts costs
+at most $1/2$, or two $F$ bets cost at most $3/8$ if both attempt
+low. For its low hit the intersection costs at most $3/8$.
+Together with the top hit this gives at most $5\alpha/8$.
+If 3 misses and at least one other uses $G$, the conditional chance
+given the first three slots is at most $0.8g$, since a lone $G$
+with a different middle attempt costs at most $g/4$. With neither
+using $G$, the specified pattern of two $A$ successes and one
+failure has probability at most $\alpha/2$ by exchangeability
+(the two patterns containing a specified winner are disjoint).
+The conditional overlap then costs at most $1/16$. The total is
+at most $(5/8+1/3+1/32)\alpha=95\alpha/96$.
+
+\paragraph{The cutoff certificate.}
+Reflect all coordinates to lower tails. For a Gaussian density the
+derivative in a single off-diagonal correlation equals the mixed
+spatial derivative in the two coordinates, by differentiating the
+characteristic function. Integrating twice sets both arguments at
+$z$. In three dimensions multiply by the conditional cdf of the
+third coordinate there and sum over the three pairs. In fact its
+conditional mean and variance are $2\rho z/(1+\rho)$ and
+$(1-\rho)(1+2\rho)/(1+\rho)$. Substitution yields
+\begin{equation}\label{eq:qder}
+ Q'_2=-\frac{e^{-z^2(1+u^2)/2}}{\pi(1+u^2)},\qquad
+ Q'_3=3Q'_2\Phi\left(zu\sqrt{\frac{1+u^2}{3-u^2}}\right),
+\end{equation}
+where primes denote $u$-derivatives and both initial values at
+$u=0$ are $p$. These formulas also give the angle integral used
+above since $\rho=\cos(2\arctan u)$.
+
+The rejection probability is a polynomial, affine separately in the nine
+quantities $Q_2,Q_3$ for $A,B,C$ and $Q_2$ for $D,F,G$.
+On $0\le u\le1$ divide into 256 equal cells. Integrate
+\eqref{eq:qder} on each by Simpson's rule with two subintervals.
+Both functions decrease, so the outer endpoints of consecutive
+enclosures bound each cell. On the first ten cells the interval
+upper bound for the derivative of rejection is strictly negative.
+For each variable its partial derivative is the polynomial at one
+minus that at zero, leaving the other intervals unchanged. On
+each remaining cell the probability upper bound is strictly below
+$\alpha$. For the two endpoints of each stated root bracket integrate
+directly from zero with 128 subintervals. The lower correlation
+gives probability below $\alpha$, the upper above. At $0.9$ and
+$0.9999$ use 512 and 96 subintervals, respectively. These strict
+comparisons, checked by the integer arithmetic of
+Appendix~\ref{app:cert}, prove uniqueness and the enclosures.
+
+For completeness the Simpson remainder for interval length $l$
+and spacing $h$ is bounded by $lh^4(24\cdot64\cdot4^4)/180$.
+On complex disks of radius $1/4$ about $[0,1]$,
+$\Re(1+u^2)\ge15/16$ and $|3-u^2|\ge23/16$.
+For the triple probabilities $|z|<1.65$, so the cdf argument has
+modulus at most $1.65(5/4)\sqrt{41/23}<2.76$.
+The square roots have analytic branches there. The bound
+$|\Phi(w)|\le1/2+|w|e^{|w|^2/2}/\sqrt{2\pi}$ gives 64 for the
+moduli of both integrands. Apply Cauchy's estimate of order four.
+
+\paragraph{Four coordinates.}
+Implement the pilot strategy with a ladder of binary bets reaching
+$b_K,\ldots,b_1$ with successive probabilities
+$\alpha,(K-1)/K,\ldots,1/2$, stopping on failure. This gives the
+exact private bin law. In the common branch use one bet to $c$.
+At equal thresholds a pair of bits disagrees with probability
+$2(p-Q_2(p))\le\arccos(\rho)/\pi$ by the angle integral. At
+$\rho=1-10^{-12}$ this is below $10^{-6}$. Compare each pilot
+copy to the actual pilot and all shared bets to one of them.
+Private bets use independent slots. The loss is at most
+$[K(K-1)+K-2]10^{-6}$. At $K=4,\alpha=0.05$, subtracting this from
+$128399/2560000$ gives $0.050141859375$.
+\end{proof}
+
+The replay uses only own histories even when the bits disagree.
+Its current monotonicity coexists with failure of path monotonicity.
+After an $A$ success, a $B$ failure can let coordinate 1 reach $c$
+at $F$. Increasing that earlier observation to a success followed
+by a $C$ success can leave it at $3c/8$ instead. This separates
+the seven-slot example from Theorem~\ref{th:fixed}.
+
+\part{Joint validity of copulas}
+\section{A law criterion and exact representation}\label{sec:word}
+
+A Gaussian strategy specifies much more than the law of its
+running maxima. We now discard the strategy and ask which laws
+can be generated by evidence satisfying the common stopping
+constraints. Fix a probability law. Under \TGD, Definition~2.1,
+nonnegative adapted processes $E^1,\ldots,E^K$ in a common
+discrete filtration $\F$ are jointly valid if for every $i$ and
+every $\F$-stopping time $\tau$,
+\begin{equation}\label{eq:e}
+ \E[E^i_\tau\ind_{\{\tau<\infty\}}]\le1 .
+\end{equation}
+Every true subfamily in the Gaussian experiments satisfies this
+condition. Here we allow all jointly valid processes. For a law
+on $[0,1]^K$ the experiment may be chosen anew for each accuracy.
+Following \TGD, Definition~3.1, let $\J_K$ contain the laws such that for
+each $\eps>0$ there exist a copy $P$ of the proposed vector and
+processes satisfying \eqref{eq:e} in one discrete filtration with
+\begin{equation}\label{eq:j}
+ 1\wedge(\sup_n E^i_n)^{-1}\le P_i+\eps
+ \quad\text{simultaneously almost surely}.
+\end{equation}
+We take $1/0=\infty$ and $1/\infty=0$. The copy need not
+be observable. The marginal $p$-variable
+inequalities follow by Ville's bound and a limit. We call a law
+with continuous uniform margins a copula and also denote its cdf
+by $C$. A Gaussian copula below is the law of coordinatewise normal
+cdfs of a single Gaussian vector. Proposition~\ref{th:sign} concerns maxima of entire paths.
+A Gaussian driving process need not induce a Gaussian copula on
+the reciprocal maxima.
+
+\begin{theorem}[Representation and rigidity]\label{th:representation}
+A copula belongs to $\J_K$ if and only if it is exactly the law of
+\[
+ \left(\frac1{\sup_{0\le t\le1}M^i_t}\right)_{i=1}^K
+\]
+for nonnegative c\`adl\`ag supermartingales starting at one in one
+usual filtration. Among absolutely continuous copulas in any
+finite dimension, arbitrarily fine deterministic threshold schedules satisfying
+\TGD's condition (S) or (N) exist exactly for independence, even
+allowing unequal speeds.
+\end{theorem}
+
+We first derive the finite facts used in both directions. They
+include the criterion of \citet[Theorem~1]{he}, which tests a law without
+any given filtration and complements the fixed-filtration
+characterization of \TGD, Theorem~3.5.
+
+\subsection{Finite words and stopping costs}
+
+For each coordinate $k$ take cuts
+$1=u_{k0}>u_{k1}>\cdots>u_{kM_k}>0$.
+Round a $p$-value upwards to the smallest label at least as large,
+using the last label for zero. Write $R_D$ for this map on the
+product grid $D$. Token $(k,i)$ records crossing $g_{ki}=1/u_{ki}$
+for $i>0$, and $g_{k0}=0$. Use all words with letters in $[K]$,
+each repeated at most $M_k$ times in its own order. A prefix $s$
+has count vector $I_s$, and displays $d_{sk}=g_{k,I_{sk}}$ in the
+coordinate just advanced, zero elsewhere. The empty word displays
+zero. Termination is followed by blanks, with no advance announcement.
+
+\begin{proposition}[Finite label test, after \citet{he}]\label{prop:lp}
+For a grid law $\mu$ indexed by count vectors $j$, membership is
+equivalent to feasibility of the following nonnegative variables.
+Writing $t\succ s$ for an immediate child, require
+\begin{align}
+ p_\varnothing&=1,\qquad q_s=p_s-\sum_{t\succ s}p_t,\qquad
+ X_{\varnothing k}\le1,\notag\\
+ X_{sk}&\ge p_s d_{sk},\qquad X_{sk}\ge\sum_{t\succ s}X_{tk},
+ \label{eq:lp}\\
+ q_s&=\sum_{j\le I_s}\pi_{sj},\qquad
+ \mu_j=\sum_{s:I_s\ge j}\pi_{sj}. \notag
+\end{align}
+Equivalently a copy is dominated in the sense of \eqref{eq:j} with
+zero error by finite-horizon martingales. For general laws membership
+is equivalent to feasibility for $(R_D)_\#\mu$ on every grid, or
+on one sequence of vanishing mesh including the gap to zero.
+\end{proposition}
+
+\begin{proof}
+The equivalence on all dyadic grids is \citet[Theorem~1]{he}. We
+give a proof in successive-crossing coordinates, since later sections
+use the martingale form, cuts that differ between coordinates and
+arbitrary sequences of vanishing mesh. Here $p_s$ is mass reaching $s$, $q_s$ is terminating
+mass and $X_{sk}$ is capital times mass. For a fixed word law the
+least costs obey the backward recursion
+\begin{equation}\label{eq:snell}
+ X_{sk}=\max\left(p_s d_{sk},\sum_{t\succ s}X_{tk}\right).
+\end{equation}
+One may stop at the display or optimize separately in each child,
+earning zero on termination when continuing. Thus the root costs
+are exactly the optimal stopping expectations. Dividing by $p_s$
+on positive-mass prefixes gives dominating supermartingales.
+Start with ones and carry any surplus to the next branches, including
+termination, in proportion to their masses. Iterating gives
+martingales dominating the displays, constant after termination.
+Sample the label from $\pi$ at termination, outside the filtration
+if necessary. Its indices are at most the realized counts.
+
+Conversely for small $\eps$ multiply all positive thresholds by
+\[
+ \gamma=(1-\eps)\min_{k,i>0}u_{ki}/(u_{ki}+\eps).
+\]
+The case of no tokens is trivial. On each outcome \eqref{eq:j}
+forces actual crossings of the reduced levels through the required
+indices even when a supremum is missed. Record all such first
+crossings, expanding jumps and breaking ties deterministically at
+the same observation. A stop at a token determined by its prefix
+pulls back to a stop in the original filtration, with payment at
+least the reduced display. A missing token pays zero. Thus
+\eqref{eq:snell} for the reduced displays has root costs at most
+one. Attach the given label to the final word in distribution.
+The completed word is measurable even if its completion time is
+unknown. All masses and minimal costs lie in $[0,1]$.
+A converging subsequence as $\eps\downarrow0$ proves \eqref{eq:lp}.
+
+Increasing $p$-values in an ordered coupling preserves membership
+by drawing the larger copy conditionally on the smaller one.
+This proves necessity on every grid. Conversely sample the original
+vector conditionally in its rounding cell to give error at most
+the mesh. This proves the general criterion.
+\end{proof}
+
+The class is convex by mixing. It is weakly compact since for a
+weak limit one can choose grids of vanishing mesh avoiding all
+interior marginal atoms of the limit. The rounded laws converge on
+these grids and the finite projections in \eqref{eq:lp} are compact.
+On any grid an equivalent test is
+\begin{equation}\label{eq:linear}
+ \int h(R_D p)\dd\mu(p)\le
+ \sup_{\text{feasible words}}\E h((u_{k,I_k})_k)
+\end{equation}
+for all nonnegative decreasing $h$ in the $p$-coordinates. The
+right side uses the actual endpoint, optimal for such $h$, and
+is the stopping price in Appendix~\ref{app:duality}. To see
+sufficiency replace any separating functional $g$ by
+$h(p)=\max_{z\in D,\,z\ge p}g(z)$ and add a constant. Before
+the shift the support value is unchanged by upward closure and
+the separated expectation can only increase. Continuous decreasing
+functions similarly suffice on the cube by weak separation.
+The upper-box maximum of a continuous function is continuous by
+uniform continuity, and the maximizer can be approximated uniformly
+in value by $z\vee p$ with $z$ in a finite net and Borel tie breaking.
+The support value for continuous $h$ is the limit of the grid prices,
+with error bounded by the modulus of continuity at the mesh, by
+\eqref{eq:j} and Proposition~\ref{prop:lp}.
+
+The one-sided convention is important. On labels $(1,2/3,1/3)$
+put masses $(1,3,3,2)/9$ at indices
+$(0,0),(2,0),(0,2),(1,1)$. Use two transposed groups of mass
+$4/9$ and an empty word of mass $1/9$. In the first group Y hits
+index one. With probability $1/2$ Y next hits two and the word
+ends. Otherwise X hits one and then hits two with probability
+$1/2$. Conditional costs are $3/4,3/2$ by \eqref{eq:snell}.
+Relabel $(2,1)$ as $(2,0)$ and transpose in the other group.
+The costs average to one each. Exact equality of the $p$-vector
+law would be impossible. Stop each coordinate near 3 or when
+first at least $3/2-\eta$ while the other running maximum is
+already at least $3/2-\eta$, including ties. On the top-only
+outcomes the other maximum is at most one. The two top payments
+alone exhaust both budgets as $\eta\downarrow0$, and the middle
+outcome supplies at least one additional near-$3/2$ payment.
+
+\subsection{Saturation and conditional ratios}
+
+\begin{lemma}\label{lem:ratio}
+Every feasible grid law is dominated in count order by a word
+endpoint law with all tails $\Prob(I_k\ge i)=u_{ki}$ for $i>0$.
+At each positive-mass prefix ending with token $(k,i)$ this law
+satisfies
+\begin{equation}\label{eq:ratio}
+ \Prob(I_k\ge l\mid s)=u_{kl}/u_{ki}\qquad(l\ge i).
+\end{equation}
+Conversely these marginal tails and just the next-cut equations
+suffice. For rounded copulas the endpoint must equal the target
+in any such domination.
+\end{lemma}
+
+\begin{proof}
+Refine the martingale in Proposition~\ref{prop:lp} into binary
+splits via barycentres of the remaining children. For a binary
+split mark the two ends, starting point and every intersection
+with a nonconstant coordinate threshold plane on the line segment.
+Walk on the ordered distinct knots, choosing the two neighbors
+with probabilities giving the present barycentre. Absorption is
+almost surely finite since there are finitely many interior knots
+and a positive-probability path to an end from each. Bounded
+optional sampling along the segment gives the original split
+probabilities. Identical ends use an independent coin. At the old
+leaves finish each coordinate below its top level by the same
+interpolation between zero and its top. Keep the rest fixed.
+This bounded martingale includes all old values, hits each level
+exactly at first passage and ends at zero on a miss of that level.
+Hence each marginal tail is exact. Compression now gives a bounded
+number of letters even though interpolation can take arbitrarily
+many steps.
+
+Stopping at the $i$th letter of $k$ already costs one. Replacing
+that stop on just one prefix by a wait for $l$ gives the upper
+bound in \eqref{eq:ratio}. The unconditional $l$th cost is also
+one, forcing equality on every positive prefix. Conversely
+backward induction over the letters of $k$ shows that waiting for
+its next letter has the current payment as value whenever another
+level is available. Intervening displays for $k$ are zero.
+The first-hit tail gives root cost one. The same interpolation
+with root costs below the first thresholds gives tails equal to
+those costs times the reciprocal levels. Finally marginal equality
+and ordered domination force equality almost surely.
+\end{proof}
+
+For two variables the test uses north and east words on the
+rectangle of indices. If $s$ ends at its $i$th east step then the
+total mass of extensions with a further east step equals
+$(u_{1,i+1}/u_{1i})p_s$, and similarly north. Compare the resulting
+endpoint to the rounded target by \eqref{eq:lp}, equivalently by
+all upper staircases in index order (the cut conditions of finite
+bipartite transport). For uniform margins only the exact endpoint
+equations remain. Moreover every feasible saturated grid table
+is the rounded table of some member copula. Apply the saturation
+construction on progressively finer grids containing the original
+cuts to the same finite martingale. The original tails are already
+full, so all original cells are preserved. A weak subsequential
+limit has uniform margins by vanishing mesh, belongs to $\J_K$
+by closure and preserves those cells by continuity.
+
+\subsection{Proof of the representation in Theorem~\ref{th:representation}}
+
+Deleting letters projects a finer grid law to a coarser one and
+preserves \eqref{eq:ratio} by conditioning on the finer prefixes
+ending at retained tokens. A diagonal subsequence of the laws on
+successively finer dyadic grids gives consistent laws on all of
+them. Realize these on one space by countable extension. This gives
+a random total order $\prec$ on successful tokens $s=(i,u)$
+for interior dyadic $u$. By nesting and uniform margins the
+infimum of the successful cuts (including 1) defines $P_i$ with
+success indicators $\ind_{\{P_i\le u\}}$ almost surely. The
+joint cdf at dyadic arguments identifies the target law.
+
+At a successful $s=(i,u)$ the conditional probability of success
+at $(i,x)$ for dyadic $x<u$ equals $x/u$ given the entire prefix
+through $s$. This prefix specifies which tokens precede $s$ and
+their order. It makes no distinction between later and absent
+tokens. Each cylinder is a finite restriction, so the assertion
+follows by a monotone class argument.
+
+Give all possible tokens deterministic lengths $w_s>0$ summing to
+less than one. Set
+\[
+ T_s=\sum_{r\prec s}w_r+w_s/2
+\]
+on success, and $T_s=\infty$ otherwise. Observe the successful
+tokens and their times as they occur, using the usual augmentation.
+On $\{t<T_s<\infty\}$ the trace of the information at deterministic
+$t$ is determined by the prefix through $s$. The same holds on
+$\{T_s\le t<T_s+w_s/2\}$. In the raw filtration all earlier times
+can be computed from that prefix, and the latter half-gap contains
+no further token. For right continuity restrict first to
+$t+1/n<T_s$ or $t+1/n<T_s+w_s/2$, respectively, and take increasing
+unions, ignoring completed null sets.
+
+Fix coordinate $i$, put $u_j=2^{-j}$ for $j\ge1$, and let $Z^j$
+be the bounded c\`adl\`ag Doob martingale with terminal value
+$\ind_{\{P_i\le u_j\}}/u_j$. The terminal event is observed by
+time one. For deterministic $t$ and $k>j$,
+\[
+ Z^k_t=Z^j_t\quad\text{on }\{t<T_{(i,u_j)}\}.
+\]
+Indeed test against any event known at $t$. On failure both
+terminal variables vanish, and on success use the first trace
+assertion with the prefix ratio. Similarly
+$Z^k_t=1/u$ on $\{T_s\le t<T_s+w_s/2\}$ for $u_k<u$, by the
+second assertion. These identities hold simultaneously at all
+rational times including zero and one. Almost surely $P_i>0$,
+so some $u_j$ is never hit. Then all $Z^k$, $k\ge j$, agree along
+that whole path by right continuity. The limit $M^i$ is c\`adl\`ag
+and a supermartingale by conditional Fatou. Modify on a common null
+set if necessary. At zero apply the first assertion with any dyadic
+$u>u_1$ in place of $u_j$. Since no token occurs at zero,
+$M^i_0=Z^1_0=\Prob(P_i\le u\mid\F_0)/u\le1/u$.
+Let $u\uparrow1$ and use $\E Z^1_0=1$. This proves the starting
+condition even with a nontrivial initial germ. Every successful
+dyadic hit has a rational time in its following gap, giving
+$\sup M^i\ge1/P_i$. Ville's inequality and uniformity force equality
+by comparison at countably many levels.
+
+Conversely, for each cut $u<1$ take first entrance above
+$(1-\delta)/u$ by the corresponding supermartingale, capped at 1.
+These are stopping times by right continuity. If the open set was
+visited, the value at entrance is at least the threshold by right
+continuity, including a visit only at time one. Order the finite
+list of stopping times, add zero and sample all coordinates there.
+Bounded optional sampling gives common discrete supermartingales.
+If $P_i\le u$, the sampled $p$-value is at most $u/(1-\delta)$.
+Taking both mesh and $\delta$ arbitrarily small gives
+\eqref{eq:j}.
+
+\subsection{Rigidity of deterministic threshold schedules}\label{sec:rigid}
+
+In \TGD, Appendix~C.1, deterministic cuts $u_k(n)$ descend from
+one to zero. At step $n$ one observes
+$P_k\ind_{\{P_k>u_k(n)\}}$ for all $k$. Under (S) the conditional
+probability of meeting the next cut is at most the cut ratio times
+the current survival indicator. Under (N) it equals the ratio of
+marginal survival probabilities times that indicator. For uniform
+margins expectation forces equality in (S) at all positive cuts,
+and the transition to zero is trivial. Thus the processes
+$\ind_{\{P_k\le u_k(n)\}}/u_k(n)$ are martingales through positive
+cuts. In two dimensions at a step from $u$ to $x<u$ with other
+current cut $w$ the two requirements are exactly
+\begin{equation}\label{eq:threshold}
+ C(x,w)=(x/u)C(u,w),\qquad
+ C_v(x,v)=(x/u)C_v(u,v)\quad\text{for a.e. }v>w ,
+\end{equation}
+and the transposes. The first equation concerns the stratum with
+both hidden, the second the disclosed coordinate, by disintegration.
+
+Let $M,N$ be these two martingales. For positive target cuts
+reached at dates $i\le j$, $\E M_iN_j=\E M_iN_i$.
+Through $i$ both cuts are bounded below by $d>0$ when approximating
+fixed interior targets. For step widths $a,b$ and corresponding
+strip events $A,B$,
+\[
+ |\Delta M|\le a/d^2+\ind_A/d,\qquad
+ |\Delta N|\le b/d^2+\ind_B/d .
+\]
+Thus the expected change in the product is
+$\E[\Delta M\Delta N]$, bounded absolutely by
+$ab/d^4+2ab/d^3+\Prob(A\cap B)/d^2$. The simultaneous strip
+rectangles have disjoint interiors and total area
+$\sum ab\le\text{mesh}$. Absolute continuity makes the sum of
+their probabilities tend to zero. The limiting product expectation
+is one. Approximating any two positive cuts gives $C(u,v)=uv$
+by continuity.
+
+For any finite $K$ stop each threshold martingale at its own
+deterministic target date. Expand the one-step change of their
+product. Each term with one increment has zero expectation.
+Each remaining term contains at least two increments. Bound all
+factors except two such increments by constants depending on
+$d,K$. For the retained pair the sum over dates of the expected
+absolute products tends to zero by the strip argument, since every
+pair has an absolutely continuous marginal and stopped increments
+vanish. The limiting product expectation is again one, so
+$C(u)=\prod_k u_k$ for all positive target vectors. Independence
+satisfies the conditional ratios directly. This completes
+Theorem~\ref{th:representation}.
+
+\section{Last crossings and facets}\label{sec:obstructions}
+
+In this section $R(u,v)=C(u,v)/(uv)$ denotes a cdf ratio.
+For copulas the necessary condition in \TGD, Proposition~3.6, is
+the radial inequality $C(tu,tv)\le t C(u,v)$. In particular it
+bounds the intersection of the tighter events. The same stopping
+principle gives a lower bound for a union.
+
+\begin{theorem}[Last crossings, facets and families]\label{th:rank}
+\emph{(i) Necessary tests.}
+If a bivariate copula belongs to $\J_2$, then for $0<u,v,t<1$,
+\begin{equation}\label{eq:two}
+ t C(u,v)\le C(tu,v)+C(u,tv)-C(tu,tv).
+\end{equation}
+For $v_0<\cdots<v_m=1$ and $u_1\ge\cdots\ge u_m$ in the unit
+interval, using interior cuts and existing one-sided limits,
+\begin{equation}\label{eq:stair}
+ \sum_{j=1}^m [R(u_j,v_j)-R(u_j,v_{j-1})]\le1 .
+\end{equation}
+For each $n\ge2$ take the same labels
+$u_0=1$, $u_i=(n-i+1)/(3n)$ for $1\le i\le n$ on each axis.
+On the face of $\J_2$ on this grid with all marginal bounds
+saturated, let $P_{ij}$ be the cell masses with $i,j>0$. Then
+\begin{equation}\label{eq:rank}
+ \sum_{\substack{i+j=n\\i,j>0}}P_{ij}
+ \le \sum_{\substack{\max(i,j)=n\\i,j>0}}P_{ij}
+\end{equation}
+is a facet of the $n^2$-dimensional table polytope. Its normal
+has rank $n$. No bound on the interaction rank of linear tests,
+in particular no fixed bound on the number of joint cdf evaluations
+per test, suffices for all grids.
+
+\smallskip
+\noindent\emph{(ii) Classification.}
+For the bivariate families in Table~\ref{tab:families}, the last
+column characterizes membership in $\J_2$. The first eight families
+pass the radial test throughout their stated domains. In the
+Frank row there is a single constant $b_*$ with
+\[
+ 5/2\le b_*<327/100 ,
+\]
+defined by the limit in \eqref{eq:algebraic}. Every multivariate
+FGM copula and every exponential common-shock copula in the
+orientation of \TGD, Example~C.3, belongs to $\J_K$.
+
+For an Archimedean generator $\psi(s)=\E e^{-sW}$ with
+$0<W<\infty$ almost surely, set $h=-\psi/\psi'$. Then
+\begin{equation}\label{eq:frailty}
+ C_\psi\in\J_2
+ \quad\Longleftrightarrow\quad h(s+t)\le h(s)+h(t)\ (s,t>0)
+ \quad\Longleftrightarrow\quad\text{the radial test holds}.
+\end{equation}
+\end{theorem}
+
+\begin{table}[ht]
+\centering\small
+\caption{Joint validity with continuous uniform margins. Removable
+parameter singularities are interpreted by continuity.}\label{tab:families}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Family & Domain & Jointly valid parameters\\
+\midrule
+Gaussian & $-1\le\rho\le1$ & $\rho\ge0$\\
+Clayton & $-1\le\theta<\infty$ & $\theta\ge0$\\
+Survival Clayton & $\theta>0$ & All\\
+Gumbel--Hougaard & $1\le d<\infty$ & All\\
+Frank & $\theta\in\R$ & $\theta\ge-b_*$\\
+Farlie--Gumbel--Morgenstern (FGM) & $|\theta|\le1$ & All\\
+Ali--Mikhail--Haq (AMH) & $-1\le\theta\le1$ & All\\
+Marshall--Olkin & Positive total rates & All\\
+\midrule
+Positive-frailty Archimedean & $0<W<\infty$ a.s. & Radial test \eqref{eq:frailty}\\
+Archimedean or Archimax & General generators & All dyadic tests \eqref{eq:lp}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of part (i)]
+Take one finite word law containing the required cuts.
+On first completing both $u,v$, the last coordinate meets its
+tighter cut with conditional probability $t$ by
+\eqref{eq:ratio}. Sum over disjoint completing prefixes. These
+successes are contained in the union priced in \eqref{eq:two},
+and contain the intersection, also proving the radial inequality.
+
+Split $R=A+B$ according as X or Y was last, dividing the two masses
+by $uv$. Conditional on hitting X at $u$, the probability Y has
+already hit $v$ is $vA(u,v)$. Advancing to $x<u$ preserves those
+histories in proportion $x/u$ and can add earlier Y hits.
+Thus $A(x,v)\ge A(u,v)$, and similarly $B(u,y)\ge B(u,v)$ for
+$y<v$. Each vertical increment of $R$ is at most the corresponding
+increment of $A$. The intervening decreases in $u$ add nonnegative
+increments of $A$. The sum is bounded by $R(u_m,v_m)$, tending to
+one as $v_m\uparrow1$ at positive abscissas. Then take any axis
+limits. This proves \eqref{eq:stair}.
+
+\paragraph{Validity of the facet.}
+By Lemma~\ref{lem:ratio} the rounded table is itself the endpoint.
+At first entrance into $\{i,j>0,\ i+j\ge n\}$ discard overshoots,
+which cannot end on the line. On a retained prefix suppose X has
+just hit $i$. Its terminal index is uniform on $i,\ldots,n$ by
+\eqref{eq:ratio}. To end on the line X must stay at $i$, which
+has the same probability as finishing at $n$. The latter ensures
+the right event. Exchange X and Y and sum over the disjoint prefixes.
+
+\paragraph{Tight directions.}
+The margins determine the cells with a zero index. Work up to
+positive scale in the remaining block. For each $1\le k<n$ put
+one unit in every cell of column $k$. Emit $k$ Y letters, then
+let the X length be uniform on $1,\ldots,n$. This block is tight.
+The following replacements and all transposes are also tight.
+
+\begin{enumerate}
+\item If $i+k<n$ or $i=n$, replace $(i,k)$ by a uniform distribution
+on $(i,k+1),\ldots,(i,n)$ after X has finished at $i$. In the
+first case exactly one new cell lies on the line and one on the
+boundary. In the second all remain on the boundary.
+\item If $k<i<n$ and $i+k>n$, upon reaching X index $i$ take the
+next Y step. Couple the remaining terminal indices $I,J$ uniform
+on $i,\ldots,n$ and $k+1,\ldots,n$ by a common uniform quantile.
+The second interval has at least as many points, so $J=n$ implies
+$I=n$. All affected cells are above the line and the boundary
+mass is unchanged. Emit the nested remaining survival events in
+decreasing order of probability with deterministic ties. Conditional
+on each attained token the earlier tests are implied within this
+branch. This gives the required uniform suffix for its coordinate.
+\end{enumerate}
+
+To embed each block, give the joint branch total mass $1/(6n)$.
+On each axis fill every positive marginal cell to $1/(3n)$
+with single-coordinate words. All deficits are nonnegative and
+the empty word gets $1-2/3+1/(6n)$. The X length on the joint
+branch is uniform, so the residual X-only length is uniform.
+Above $k$ the joint Y mass is uniform over the suffix and so is
+the residual Y-only mass there. Through $k$ the Y prefixes have
+the prescribed marginal totals. This verifies every prefix ratio,
+including the branching points. The zero interior block is also
+feasible by the same padding.
+
+\paragraph{Dimension.}
+Let $H$ annihilate the tight blocks and their transposes. Every
+row and column short of $n$ sums to zero. The first replacement
+at $i=n$ makes the last row constant by backward induction and
+likewise the last column with the same constant $c=H_{nn}$.
+For $i+k<n$ the entry $H_{ik}$ is the average of its row to the
+right. Starting from the zero row sum, induction from left to
+right gives $H_{ik}=0$ below the line.
+
+Descend on $i=n-1,\ldots,1$. Suppose rows and columns strictly
+between $i$ and $n$ already vanish above the line inside the
+$(n-1)$-square. Column $n-i$ gives $H_{i,n-i}=-c$ and the
+transpose gives $H_{n-i,i}=-c$. Hence row $i$ sums to zero
+strictly above the line short of $n$. Columns $>i$ there are
+already zero. For $n-i<k<i$ the second replacement implies
+\[
+ H_{ik}=\E[H_{iJ}\mid I=i],\qquad k<J<n\ \text{given }I=i .
+\]
+Indeed later interior rows contribute zero on both sides,
+$J=n$ implies $I=n$, and the last row cancels. Descending on $k$
+expresses every unknown entry as a nonnegative multiple of
+$H_{ii}$ if the diagonal is above the line. The zero sum includes
+$H_{ii}$ itself, so all vanish. Otherwise there was no unknown.
+Repeat for the column. This proves the induction.
+
+Thus the annihilator has dimension one. Independent saturated
+margins give strict inequality since $n-1<2n-1$. Together with
+the zero block this proves full dimension and the facet claim.
+The normal has the reversing permutation matrix in its leading
+$(n-1)$-square, last row and column all $-1$, and Schur complement
+$-n$. Its rank is $n$.
+
+\paragraph{Scope of the obstruction.}
+Fixing margins replaces a test matrix $B$ by its interaction
+$B_{ij}-B_{i0}-B_{0j}+B_{00}$, $i,j>0$, a left and right linear
+transformation. Marginal terms disappear and each joint cdf value
+contributes at most rank one. Even for an infinite proposed family
+of valid linear halfspaces, approach a relative interior point
+of this facet from outside and select a violated test at each
+point. Normalize the restricted normals to unit norm. The constants
+are squeezed between the values at the facet and exterior points.
+A subsequential limiting normal supports the facet, so it is
+proportional to its normal. Matrices of bounded rank form a closed
+set, giving the contradiction. Thus fixed-size linear cut tests
+cannot characterize the grid laws, even the saturated ones that
+are projections of admissible copulas.
+\end{proof}
+
+\subsection{A small separating table}
+
+At labels $(1,2/3,1/3)$ a non-coordinate facet and a violating
+law are
+\begin{equation}\label{eq:thirds}
+ \left\langle\begin{pmatrix}0&3&9\\3&9&9\\9&9&15\end{pmatrix},
+ \mu\right\rangle\le8,\qquad
+ \mu=\frac16\begin{pmatrix}1&0&1\\0&2&0\\1&0&1\end{pmatrix}.
+\end{equation}
+Give each coordinate budget four. At the first token of price
+$3/2$ spend two. If the next token belongs to the same coordinate
+at price 3, spend its remaining two and reserve two of the other
+coordinate for its price 3. If the next token is the other
+coordinate at $3/2$, spend all four there and reserve the first
+coordinate's remaining two for its price 3. The collections 3,
+9 and, if both reach the top, 15 cover the matrix. The example
+pays $17/2$, while its uncorrected Simes probabilities at $1/3,2/3$
+are $1/6,5/6$, within $4\alpha/3$ at both jumps.
+
+It also passes \TGD, Proposition~3.6, which for general bivariate
+laws with cdf $C$ and margins $C_i$ reads
+\[
+ C(tu)\le t\left[C(u)+\sum_{i=1}^2(u_i-C_i(u_i))\right].
+\]
+Indeed on positive grid corners $w\le U$ below one the four cdf
+values are $1/6,1/6,1/6,1/2$, so
+$C(w)\le\max_i(w_i/U_i) C(U)$. Round $u,tu$ down to $U,w$.
+A zero in $w$ is trivial. Otherwise
+$\max_i(w_i/U_i)\le t\max_i(u_i/U_i)$ and $C(U)\le U_i$ for
+each $i$, giving the stated slack. The rounded countermonotone
+copula pays 9 in \eqref{eq:thirds}. On saturated margins this
+facet is precisely \eqref{eq:two} at $u=v=2/3,t=1/2$.
+Appendix~\ref{app:facets} verifies irredundancy and the enumeration
+on halves, thirds and quarters. The quarters grid has 637
+non-coordinate facets in addition to 16 nonnegativity facets.
+
+\subsection{Gaussian separation}
+
+When $C(u,v)>0$ but $C(x,v)=o(x)$ and $C(u,y)=o(y)$ at zero,
+division of \eqref{eq:two} by $t$ excludes membership. For a
+Gaussian copula put $a=\Phi^{-1}(u)$, $b=\Phi^{-1}(v)$,
+$s=\sqrt{1-\rho^2}$. If $-1<\rho<0$,
+\[
+ C_u(u,v)=\Phi((b-\rho a)/s)\longrightarrow0\quad(u\downarrow0).
+\]
+Average and use symmetry. Every interior square works. Yet both
+sections are convex through zero, implying the radial inequality.
+The endpoint $\rho=-1$ is countermonotonicity.
+
+For any bivariate copula the probability of Simes rejection at level $z$ is
+\[
+ z+C(z,z)-C(z/2,z)-C(z,z/2).
+\]
+Thus every nonsingular negative Gaussian correlation gives strict
+excess over $z$ at every interior level, whereas $0<\rho<1$
+gives strict conservatism by concavity. At $\rho=1$ there is equality.
+For membership the two-coordinate budget only requires the upper
+bound $4z/3$. Table~\ref{tab:thirds} illustrates the differences.
+With $a_0=\Phi^{-1}(2/3)$ the derivative of the first excess in
+$\rho$ is $3\varphi_\rho(a_0,a_0)-4\varphi_\rho(-a_0,a_0)<0$ for
+$\rho<0$, where $\varphi_\rho$ is the bivariate normal density.
+This follows from the density identity used in \eqref{eq:qder}.
+The endpoint values at $-1,0$ are $1/3,-2/9$. Hence this single
+facet has just one negative crossing, whereas variable $t$ detects
+every negative correlation.
+
+\begin{table}[ht]
+\centering
+\caption{Signed excesses for Gaussian copulas at thirds. With
+$C_{ij}=C(i/3,j/3)$ the first is $C_{22}-4C_{12}+2C_{11}$ and
+the second is $C_{22}-2C_{12}-2/9$, the excess over $4z/3$ at
+$z=2/3$. Both endpoints of each enclosure round as shown.}\label{tab:thirds}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+$\rho$ & Thirds facet & Corrected Simes\\
+\midrule
+$-0.75$ & $-0.036426$ & $-0.081736$\\
+$-0.80$ & $-0.007518$ & $-0.064528$\\
+$-0.90$ & $+0.077693$ & $-0.017648$\\
+$-0.99$ & $+0.251222$ & $+0.070055$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Classification of copula families}\label{sec:families}
+
+We prove part (ii) of Theorem~\ref{th:rank} here and in
+Section~\ref{sec:frank}. The key is to arrange the letters so
+that a disclosure in one coordinate does not change the required
+odds at the next payment of the other. The first construction
+allows repeated alternation. The second places an entire experiment
+between two parts of a single coordinate's climb.
+
+\subsection{Advancing one coordinate between hits of the other}
+
+\begin{lemma}\label{lem:advance}
+Suppose $C$ has continuous first derivatives and a continuous
+strictly positive density $c$ in the interior, is separately concave,
+and $c$ is totally positive of order two, that is,
+$c(x,y)c(x',y')\ge c(x,y')c(x',y)$ for $x<x',y<y'$.
+Suppose also that in the interior
+\begin{equation}\label{eq:rad}
+ D(x,v)=x C_u(x,v)+v C_v(x,v)-C(x,v)>0
+\end{equation}
+and, uniformly for $v$ on compact interior intervals, for $x$
+sufficiently close to one,
+\begin{equation}\label{eq:end}
+ \frac{1-C(x,v)/v}{1-x}>1-C_v(x,v).
+\end{equation}
+Then $C\in\J_2$.
+\end{lemma}
+
+\begin{proof}
+For X take a grid $0=x_0<x_1<\cdots<x_m=1$ of widths
+$d_i=x_i-x_{i-1}$. At a Y hit of $v$ set
+\[
+ F_i=C(x_i,v)/v,\qquad l_i=(F_i-F_{i-1})/d_i,\qquad l_{m+1}=0.
+\]
+The X endpoint distribution at these cuts is a mixture of uniforms
+on $[0,x_j]$ with weights and cumulative weights
+\[
+ h_j=x_j(l_j-l_{j+1}),\qquad H_i=\sum_{j\le i}h_j=F_i-x_i l_{i+1}.
+\]
+Indeed concavity gives nonnegative weights, $H_m=1$, and
+$\sum_{j\ge i}h_j/x_j=l_i$. This representation is unique by
+successive differences. Our state $j$ at that Y hit will mean that
+X has reached cut $x_j$, with $x_m=1$ the initial state. The
+state probabilities will be $h_j$, and the eventual X endpoint
+from each state will be uniform up to its cut in the grid sense.
+
+For the next Y cut $w<v$ define the required distribution on Y
+failure and its bin densities by
+\[
+ N_i=\frac{C(x_i,v)-C(x_i,w)}{v-w},\qquad
+ f_i=\frac{N_i-N_{i-1}}{d_i},\qquad B_i=N_i-H_i .
+\]
+All $f_i>0$. Choose grids so $B_i>0$ for $0<i<m$. First restrict
+$v,w$ to $[\eta,1-\eta]$. As $w\uparrow v$, $B_i$ tends to
+$C_v(x_i,v)-F_i+x_i l_{i+1}$. At the last interior cut positivity
+is precisely \eqref{eq:end}. Fix this cut arbitrarily near one
+and a first cut arbitrarily near zero. On the intervening compact
+interval take right intervals short enough that the other limiting
+expressions are uniformly close to $D(x_i,v)/v$, which has a
+positive minimum there. Now refine Y by uniform continuity at the
+finitely many X cuts. This order avoids requiring derivative
+control at zero.
+
+To allocate failures to states set $g_1=1$,
+$G_i=\sum_{k\le i}d_k g_k$ and
+$g_{i+1}=f_{i+1}G_i/B_i$ for $i<m$. Then
+\begin{equation}\label{eq:transport}
+ \frac{g_{i+1}}{g_i}=\frac{f_{i+1}(B_i+h_i)}{f_i B_i},
+ \qquad f_i=g_i\sum_{j\ge i}\frac{h_j}{G_j}.
+\end{equation}
+Indeed $f_iG_i/g_i=B_{i-1}+d_i f_i=B_i+h_i$ with $B_0=0$.
+Subtract $f_{i+1}/g_{i+1}$ from $f_i/g_i$ and telescope, using
+$B_m=0$. The ratio in \eqref{eq:transport} is at least one
+if $f_{i+1}\ge f_i$. Otherwise $q_i=F_i-N_i\ge0$ by concavity
+in Y, and
+\begin{align*}
+ \frac{B_i+h_i}{f_i}-\frac{B_i}{f_{i+1}}
+ &=x_i\left(\frac{l_i}{f_i}-\frac{l_{i+1}}{f_{i+1}}\right)
+ +q_i\left(\frac1{f_{i+1}}-\frac1{f_i}\right)\ge0 .
+\end{align*}
+For the first term let $U_i,V_i$ denote the X bin masses in
+the strips $[0,w]$ and $(w,v]$ of Y. Integration of total
+positivity gives $U_i V_{i+1}\ge V_i U_{i+1}$ and
+$l_i/f_i=((v-w)/v)(1+U_i/V_i)$. Thus $g$ is nondecreasing.
+
+\paragraph{Transition.}
+Put $\delta=(v-w)/v$ and $g_0=0$. In state $j$ choose a trial
+to $x_{i-1}$ with probability
+\begin{equation}\label{eq:trial}
+ \delta x_j(g_i-g_{i-1})/G_j,\qquad 1\le i\le j .
+\end{equation}
+The sum is at most $\delta x_j/d_j\le1$ by further Y refinement.
+With the remaining probability emit Y at $w$ directly and retain
+the state. In a trial run an ordinary uniform X climb down from
+$x_j$ to the proposed cut, emitting each success with successive
+cut ratios. On failure terminate both climbs. A target zero always
+fails. On success emit Y at $w$ and retain the new X state.
+The trial is chosen privately after the present Y payment.
+
+Trial $i$ fails in bin $k$ with probability $d_k/x_j$ precisely
+for $i\le k\le j$. Thus the failure mass in bin $k\le j$ given
+state $j$ is $\delta d_k g_k/G_j$. Summing gives failure
+probability $\delta$ in every state. Mixing over states gives
+$\delta d_k f_k$ by \eqref{eq:transport}. Each trial preserves a
+uniform X endpoint if a successful climb continues uniformly from
+its new cut. Subtracting the failure law leaves
+$F_i-\delta N_i=C(x_i,w)/v$. By uniqueness of the mixture, after
+division by $w/v$ the new state law is the one prescribed at $w$.
+Finish X by a uniform climb at the last Y hit. Backward induction
+justifies the uniform continuation used above. On a trial, failure
+bins have masses $d_k/x_j$ and success leaves the uniform law
+below $x_{i-1}$ with weight $x_{i-1}/x_j$. The same reasoning
+from any intermediate X hit replaces $x_j$ by its new cut, even
+conditional on the trial target. Mixing over hidden trials therefore
+preserves the prefix equations.
+
+\paragraph{Initialization.}
+For the first Y cut $v=1-\eta$ choose a trial from 1 to $x_j$
+with probability $v h_j/x_j$. Their sum is
+$v l_1=C(x_1,v)/x_1\le1$. Only successes emit Y at $v$.
+Run X alone on the unused probability. This gives the required
+first state law and keeps X uniform. End Y at $\eta$.
+The transition proves all the required joint masses and prefix
+ratios. Let $\eta$ and both meshes tend to zero and invoke
+Proposition~\ref{prop:lp}.
+\end{proof}
+
+\subsection{Gaussian inclusion}
+
+For $0<\rho<1$ the conditional normal formula gives strict separate
+concavity. The mixed derivative of the log density is
+$\rho/[(1-\rho^2)\varphi(a)\varphi(b)]>0$, which gives total
+positivity by integration. Put
+$m(a)=\Phi(a)/\varphi(a)=\int_0^\infty e^{at-t^2/2}\dd t$.
+Differentiation gives
+\[
+ D_u=c(u,v)\{v-\rho\varphi(b)m(a)\}.
+\]
+The function $m$ increases strictly from zero to infinity.
+For fixed $v$, $D$ tends to zero at both ends in $u$ by the
+conditional formula. It first increases and then decreases, proving
+\eqref{eq:rad}. Put $a'=\Phi^{-1}((1+u)/2)$. Integrating over
+the first half of the upper interval bounds the left side of
+\eqref{eq:end} below by $\Phibar((\rho a'-b)/s)/(2v)$.
+The right side is $\Phibar((a-\rho b)/s)$. The ratio tends to
+infinity uniformly for bounded $b$, since $a'/a\to1$ and
+$\Phibar(z)\sim\varphi(z)/z$ by integration by parts.
+Lemma~\ref{lem:advance} applies. Independence and comonotonicity
+are obtained by independent or identical uniform climbs. Together
+with Section~\ref{sec:obstructions} this gives exactly the
+nonnegative range, the same sign boundary as in the two-stream
+fixed-speed problem.
+
+\subsection{Generators, frailty and Archimax copulas}
+
+Let $\psi$ be strictly decreasing, convex and smooth in the
+interior, with $\psi(0)=1$, $\psi(\infty)=0$. Write
+$s=\psi^{-1}(u)$, $t=\psi^{-1}(v)$, $h=-\psi/\psi'$ and
+$C(u,v)=\psi(\ell(s,t))$. For Archimedean copulas
+$\ell(s,t)=s+t$. For Archimax copulas $\ell$ is a stable tail
+dependence function, convex, homogeneous of degree one, between
+maximum and sum with unit axes. Differentiating $C(ru,rv)/r$
+shows that the radial test is precisely $D\ge0$, or
+\begin{equation}\label{eq:arch}
+ h(s)\ell_s+h(t)\ell_t\ge h(\ell).
+\end{equation}
+At nonsmooth points take the negative of the one-sided directional
+derivative of $\ell$ along $(-h(s),-h(t))$ on the left, or
+integrate the almost-everywhere inequality along each ray.
+A nonincreasing $h(s)/s$ suffices by Euler's identity,
+$\ell\ge\max(s,t)$ and nonnegative partial derivatives.
+In particular all extreme-value copulas pass the radial test
+with $\psi(s)=e^{-s}$. For the Archimedean case \eqref{eq:arch}
+is subadditivity of $h$.
+
+For smooth Archimax copulas the inputs to
+Lemma~\ref{lem:advance} and \eqref{eq:threshold} are
+\[
+ C_v=\frac{\psi'(\ell)\ell_t}{\psi'(t)},\qquad
+ c=\frac{\psi''(\ell)\ell_s\ell_t+\psi'(\ell)\ell_{st}}
+         {\psi'(s)\psi'(t)} .
+\]
+For general generators, including singular cases, the word
+equations applied to the cdf on dyadic grids are necessary and
+sufficient. Any violation of \eqref{eq:arch} in the smooth case,
+\eqref{eq:two} or \eqref{eq:stair} excludes membership.
+
+For a strict smooth Archimedean generator, sufficient conditions
+are strict subadditivity and positivity and log convexity of
+$-\psi'$ and $\psi''$. Indeed $C_u=\psi'(s+t)/\psi'(s)$ decreases
+in $u$ by the first log convexity, and the second gives total
+positivity of the density by comparing translates. Strict
+subadditivity gives \eqref{eq:rad}. Uniformly on compact interior
+$t$-intervals as $s=\psi^{-1}(x)\downarrow0$,
+\[
+ v-C(x,v)\sim-s\psi'(t),\qquad
+ 1-C_v(x,v)\sim-s\psi''(t)/\psi'(t).
+\]
+The division by $1-x$ gives \eqref{eq:end}.
+
+For positive frailty both log convexities follow from
+Cauchy--Schwarz for the Laplace transforms weighted by $W^j$,
+$j=1,2$. For weak subadditivity use $W+\eps$, which replaces $h$
+by $h/(1+\eps h)$. The scalar map $z\mapsto z/(1+\eps z)$ is
+increasing, strictly concave and zero at zero, hence strictly
+subadditive at positive arguments. Apply the sufficient criterion
+and let $\eps\downarrow0$. Pointwise generator convergence gives
+inverse convergence at interior arguments by strict monotonicity
+and continuity. Closedness proves \eqref{eq:frailty} without any
+moment condition at zero.
+
+Frailty alone does not suffice. For $W$ uniform on $\{1,101\}$
+and $s=(\log10)/100$, one has
+$2h(s)=22/111<101/201=h(2s)$. This smooth copula has a totally
+positive density yet fails the radial test. It provides a
+counterexample in both the Archimedean and Archimax classes.
+An initial disclosure of frailty would in any event have to
+preserve each marginal hit probability under conditioning, by
+saturation.
+
+\subsection{Positive families and reflection}
+
+\paragraph{Clayton.}
+For $\theta>0$, $\psi(s)=(1+s)^{-1/\theta}$,
+$h(s)=\theta(1+s)$ and $D=C^{1+\theta}$.
+The derivative log convexities follow from the powers. For
+$\theta=-a$, $0<a\le1$, use $C=(u^a+v^a-1)_+^{1/a}$.
+The sections on the positive support are convex, as follows by
+differentiating, and extension by zero preserves convexity.
+Thus the radial test holds. Choose $u=v<1$ with $2u^a>1$.
+Both cross terms in \eqref{eq:two} eventually vanish as
+$t\downarrow0$, proving exclusion, including countermonotonicity.
+
+\paragraph{Survival Clayton.}
+For positive Clayton write $a=1-u$, $b=1-v$ and
+$C^{\rm s}=u+v-1+C(a,b)$. Reflection of both coordinates preserves
+total positivity and separate concavity here. Its radial slack is
+\[
+ 1-C(a,b)^{1+\theta}(a^{-1-\theta}+b^{-1-\theta}-1)>0 .
+\]
+Indeed $(1+x+y)^p>(1+x)^p+(1+y)^p-1$ for $x,y>0,p>1$ by
+integration of the increasing derivative. Take $x=a^{-\theta}-1$,
+$y=b^{-\theta}-1$, $p=1+1/\theta$. For \eqref{eq:end} use
+\[
+ 1-C^{\rm s}/v=\{a-C(a,b)\}/v
+ \sim\frac{(b^{-\theta}-1)a^{1+\theta}}{\theta v},
+ \qquad 1-C^{\rm s}_v=(C(a,b)/b)^{1+\theta}.
+\]
+Dividing the first by $a$ suffices uniformly on compact interior
+$v$-intervals.
+
+\paragraph{Gumbel--Hougaard.}
+Here $C=e^{-L}$ with $x=-\log u$, $y=-\log v$ and
+$L=(x^d+y^d)^{1/d}$. For $d>1$ take $p=1/d$,
+$\psi(s)=e^{-s^p}$ and $h(s)=s^{1-p}/p$. Strict subadditivity
+holds. Both $-\psi'$ and $\psi''$ are positive sums of log convex
+terms $k e^{-s^p}s^{-r}$, $k>0,r\ge0$. Sums preserve log convexity
+by H\"older's inequality. Directly,
+$L-y\sim x^d/(d y^{d-1})$ as $x\downarrow0$, so $1-C/v$ is of
+order $x^d$ and $1-C_v=1-e^{y-L}(y/L)^{d-1}=O(x^d)$ uniformly
+on compact interior $y$-intervals. The endpoint $d=1$ is
+independence.
+
+\paragraph{Positive Frank and AMH.}
+For Frank with $\theta>0$ use $\psi=-\log(1-z)/\theta$,
+$z=(1-e^{-\theta})e^{-s}$. The positive power series gives a
+Laplace transform. Its
+$h=1-\sum_{j\ge1}z^j/[j(j+1)]$ is positive, increasing and
+concave, thus strictly subadditive since $h(0)>0$.
+For AMH the cdf is $uv/[1-\theta(1-u)(1-v)]$. At
+$0\le\theta<1$ the generator
+$(1-\theta)e^{-s}/(1-\theta e^{-s})$ is a geometric mixture with
+$h=1-\theta e^{-s}$. At 1 use Clayton with parameter one.
+Both families have convex sections through zero at negative
+parameters by direct differentiation, so the radial test holds
+there as well.
+
+\subsection{Higher dimensions and asymmetric examples}
+
+Projections and copies preserve joint validity. Independent
+products of valid blocks do too, by taking product filtrations
+and conditioning on all other paths. Thus Gaussian blocks of
+independent admissible pairs and their copies qualify, and a
+single excluded pair rules out any extension. For $a=(a_1,\ldots,a_K)$ a further operation
+in any dimension is
+\begin{equation}\label{eq:power}
+ C_{a}(u)=
+ \left(\prod_i u_i^{1-a_i}\right)C(u_1^{a_1},\ldots,u_K^{a_K}),
+ \qquad 0<a_i\le1 .
+\end{equation}
+Use the old hits at transformed cuts $u_i^{a_i}$. Retain a hit
+only if an independent uniform for coordinate $i$ is at most
+$u_i^{1-a_i}$, disclosing the comparisons progressively.
+Conditional on a retained hit, even given the old prefix and
+earlier comparisons, the next probability is
+$(x/u)^{a_i}(x/u)^{1-a_i}=x/u$. Deleting failed letters therefore
+preserves the prefix ratios, and independent uniforms give
+\eqref{eq:power}. Zero exponents follow by closure. Applied to
+Gumbel this gives the asymmetric Archimax examples with exponential
+generator and
+\[
+ \ell(x,y)=(1-a)x+(1-b)y+\{(ax)^d+(by)^d\}^{1/d}.
+\]
+The limit as $d\to\infty$ gives Marshall--Olkin.
+
+For the full exponential model of \citet{mo} we recall the argument
+of \TGD, Example~C.3. For nonempty $A\subseteq[K]$ let independent
+shocks $\xi_A$ have exponential rates $\beta_A\ge0$ (infinity at
+zero rate), $\beta_k=\sum_{A\ni k}\beta_A>0$,
+$X_k=\min_{A\ni k}\xi_A$, and $P_k=e^{-\beta_k X_k}$.
+Use cuts $e^{-\beta_k x_n}$ on a common time grid $x_n$ increasing
+from zero to infinity. Conditional on survival of coordinate $k$,
+other failures before $x_n$ depend only on shocks outside its
+shock set. Memorylessness gives (N). The threshold processes
+therefore work on arbitrarily fine grids. Singular dependence
+permits an exception to the absolute continuity hypothesis of
+Theorem~\ref{th:representation}.
+
+\subsection{Interposing a whole experiment}\label{sec:switch}
+
+\begin{lemma}[A random switch]\label{lem:switch}
+Let $Y$ have a jointly valid law. For a proposed uniform coordinate
+$X$ write $F(x,y)$ for its conditional cdf given $Y=y$, with
+$\E F(x,Y)=x$, $F(1,y)=1$. Suppose $F$ is absolutely continuous
+in $x$ on every $[u,1]$, $u>0$, and differentiation under the
+marginal integral is valid. Put $L(x,y)=\partial_x(F(x,y)/x)$.
+It suffices for joint validity to find an absolutely continuous
+$q\ge0$ on $[0,1]$ with $q(1)=1$ such that almost everywhere
+\begin{equation}\label{eq:switch}
+ q(x)+xL(x,y)\ge0,\qquad q'(x)\ge L(x,y).
+\end{equation}
+These conditions also establish positivity if $F$ was initially
+a signed candidate with the stated boundary and marginal data.
+\end{lemma}
+
+\begin{proof}
+Draw $S$ independently of $Y$ with density $p(x)=(xq(x))'$.
+The two nonnegative subdensities $q+xL$ and $x(q'-L)$ sum to $p$,
+which integrates to one. Given $S=x,Y=y$, end $X$ at $x$ with
+probability $(q+xL)/p$ and otherwise finish uniformly on $[0,x]$.
+Ignore zero-density points. The resulting conditional cdf at $u$
+is
+\[
+ u q(u)+u\int_u^1(q'(x)-L(x,y))\dd x=F(u,y).
+\]
+On a grid emit X hits down to $S$, run the Y experiment in full,
+then emit any remaining X hits. The exact Y copy may be sampled
+conditionally on the grid data after its last possible payment.
+At a pre-switch X hit at $u$ the prefix reveals only $S\le u$.
+Averaging over Y gives subdensities $q(x)$ and $xq'(x)$, so for
+$a\le u$,
+\[
+ \Prob(X\le a,S\le u)=a q(a)+a\int_a^u q'(x)\dd x=a q(u).
+\]
+Dividing by $u q(u)$ gives the prefix ratio. After the switch,
+a hit below $S$ leaves a uniform remaining endpoint even given
+$S,Y$. A mixture of the two kinds of prefix preserves the ratio.
+During Y the earlier X information depends only on the independent
+switch. This proves the result for copula margins by
+Lemma~\ref{lem:ratio}. For general $Y$ insert its independent
+finite word with coupled label from Proposition~\ref{prop:lp},
+paying zero in inactive coordinates. Reveal the copy only after
+all possible Y payments. Conditioning on $S$ preserves Y stopping
+costs, and the X argument is unchanged.
+\end{proof}
+
+A multivariate FGM density is affine separately in every variable.
+After conditioning on all but the first, its first-coordinate
+density is $1+\gamma(y)(1-2x)$ with $|\gamma|\le1$ by nonnegativity
+at the endpoints, ignoring null fibers. Thus $L=-\gamma$ and
+$q(x)=x$ works. Integration leaves a separately affine marginal,
+so induction proves the result in every dimension. For
+$C=uv[1+\theta(1-u)(1-v)]$ the radial slack is
+$uv[1+\theta(1-2u-2v+3uv)]\ge0$ by the four corners. When
+$\theta<0$ its strictly convex interior sections give strict
+uncorrected Simes excess at every interior level, despite membership.
+
+For negative AMH put $a=-\theta\in(0,1]$, $z=1-u$, $r=1-v$.
+Use $q(u)=1/(1+az)$. Differentiating $C_v/u$ gives
+\[
+ L=\frac{a(2r-1+azr)}{(1+azr)^3},\qquad
+ L_r=\frac{a[2+4az-2az(2+az)r]}{(1+azr)^4}\ge0 .
+\]
+The bracket is at least $2-2(az)^2$. Hence
+$-a\le L\le a/(1+az)^2=q'$ and $q\ge au$ since
+$au(1+a(1-u))\le u(2-u)\le1$. This proves \eqref{eq:switch}.
+
+\section{The negative Frank boundary}\label{sec:frank}
+
+Write Frank with parameter $-b$ as
+\[
+ F_b(u,v)=\frac1b\log\left(1+
+ \frac{(e^{bu}-1)(e^{bv}-1)}{e^b-1}\right),\qquad b>0,\qquad F_0=uv .
+\]
+Here $F_b$ denotes the joint cdf, so the input to
+Lemma~\ref{lem:switch} is $\partial_v F_b$.
+
+\subsection{The interval property and its exact endpoint}
+
+Set $k=13/20$ and $T_b=F_b-kb\,\partial_b F_b$. We verify below
+that
+\begin{equation}\label{eq:frankcert}
+ F_{5/2}\in\J_2,\qquad T_b\in\J_2\quad(0\le b\le17/5).
+\end{equation}
+For $0<a<B\le17/5$, integration of the derivative of
+$b^{-1/k}F_b$ gives
+\begin{equation}\label{eq:mix}
+ F_a=(a/B)^{1/k}F_B+
+ \int_a^B\frac{a^{1/k}}k b^{-1-1/k}T_b\dd b .
+\end{equation}
+The positive weights sum to one. Convexity and closure imply that
+validity at $B$ implies validity at all smaller parameters, also
+on any fixed grid.
+
+For $b=327/100$ use \eqref{eq:stair} with $v_j=j/16$ and
+successive values of $16u_j$ equal to
+\[
+ 11,11,10,9,9,8,7,6,5,3,2,0,0,0,0,0 .
+\]
+On the axes use $R(0,v)=(e^{bv}-1)/(v(e^b-1))$ and its transpose.
+The interval calculation in Appendix~\ref{app:cert} puts the sum
+strictly between $1.001247899$ and $1.001247901$. This excludes the parameter and,
+by \eqref{eq:mix}, all larger ones through $17/5$.
+For $b\ge17/5$ set $u=v=1/2$ in \eqref{eq:two}, divide by $t$
+and take $t\downarrow0$. With $e=e^{b/2}$ the two cross terms
+give $1/(1+e)$ together, while the double-small term before
+division is $O(t^2)$. Thus membership would require
+\[
+ (1+e)\log(2e/(1+e))-b\le0 .
+\]
+The left side is positive at $17/5$ and has derivative
+$(e\log(2e/(1+e))-1)/2>0$ there and thereafter. These two endpoint
+comparisons are checked by the same arithmetic. This proves the
+interval assertion with strict upper bound by closedness.
+
+For an exact specification take $m=2^n$ and project the rational
+prefix equations for equally spaced cuts onto the joint cdf entries.
+In any finite rational halfspace description substitute
+\[
+ C_{ij}=\frac{\log(1+(X^i-1)(X^j-1)/(X^m-1))}{m\log X},
+ \qquad X=e^{b/m}>1.
+\]
+Clear rational coefficients, exponentiate and clear positive
+denominators to obtain polynomial sign tests. At one take the
+continuous limit. Let $X_m$ be the right endpoint of the connected
+feasible component starting at one, allowing infinity. Each finite
+endpoint is real algebraic and
+\begin{equation}\label{eq:algebraic}
+ b_*=\inf_{n\ge1}2^n\log X_{2^n},\qquad
+ 5/2\le b_*<327/100 .
+\end{equation}
+Indeed the feasible sets are nested in the $b$ coordinate by
+restriction, so their initial components have nonincreasing right
+endpoints. Their intersection is the full valid interval by
+Proposition~\ref{prop:lp} and the interval property. Finite
+positive tests alone do not decide membership of Frank$(-3)$,
+which remains open here.
+
+\subsection{Two uniform Bernstein certificates}\label{sec:bern}
+
+We prove \eqref{eq:frankcert} by checking \eqref{eq:switch} on
+closed boxes. First break symmetry at $b=5/2$. With
+$B_i(x)=\binom5i x^i(1-x)^{5-i}$ add to $F_b$ the perturbation
+\[
+ uv\sum_{0\le j<i<5}a_{ij}
+ \{B_i(u)B_j(v)-B_j(u)B_i(v)\}.
+\]
+In increasing lexicographic order of $(i,j)$ the numerators over
+10000 are
+\[
+ 67,-425,272,517,-913,-744,-1925,-1776,100,-402 .
+\]
+Use $q=\sum_{i=0}^5q_i B_i$ with numerators
+$(974,2888,2899,5188,4567,10000)$ over 10000. All perturbation
+terms vanish at the four edges. In the corresponding $L$ replace
+$B_i(u)B_j(v)$ by $B'_i(u)(vB_j(v))'$ and do the same for its
+transpose. The coefficient comparisons below certify this
+candidate including positivity by Lemma~\ref{lem:switch}. Averaging
+with the transpose then gives $F_{5/2}$.
+
+For the full family $T_b$ use piecewise linear $q$ starting at
+$0.03$ with slopes $1.45,0.85,0.97$ on intervals with endpoints
+$0,0.1,0.5,1$. The successive ordinates are $0.03,0.175,0.515,1$.
+
+Both checks reduce to polynomials with a uniform remainder.
+Put $z=bu,w=bv,r=e^b,x=e^z,y=e^w$ and
+\[
+ T=r-1+(x-1)(y-1),\qquad
+ H=zx(r-1)-(x-1)T.
+\]
+Write $D=b\partial_b$ at fixed $u,v$, so $Dx=zx$ and similarly
+for the other exponentials. Set
+\begin{align*}
+ P_2&=20yH,\\
+ P_3&=y\{(20-13w)HT-13(DH)T+26H(DT)\},\\
+ A_m&=20T^m/b^m,\qquad C_m=P_m/(b^m u^2).
+\end{align*}
+The unperturbed $L=\partial_u(\partial_v F_b/u)$ is $C_2/A_2$,
+since $\partial_v F_b=y(x-1)/T$. Applying $1-kD$ gives
+$C_3/A_3$ for the tangent. The divisions extend continuously
+across zero, by $T\ge b$ and
+$H=(r-1)(zx-x+1)-(x-1)^2(y-1)$. Both candidates have unchanged
+margins. Thus the signed version of Lemma~\ref{lem:switch} applies.
+
+Expand the numerators in $b,z,w$ through total degree $N$. For
+a term $c b^p z^q w^t e^{fb+gz+\ell w}$ put
+$a=f+g+\ell$ and $s=N+1-p-q-t$. On $0\le b\le B$, the contribution
+to the absolute remainder after division is bounded by
+\[
+ |c| B^{N+1-m}\frac{a^s}{s!}\frac{1}{1-Ba/(s+1)} .
+\]
+Indeed, at every degree the terms of $u$-degree below two cancel
+in $P_m$ by the identity for $H$. Discard these before bounding
+the other powers of $u,v$ by one. The multinomial theorem and a
+geometric sum now give the bound. For $m=2$ take $B=5/2,N=42$
+and evaluate at $b=B$. For $m=3$ take $B=17/5,N=62$ and use
+$b/B$ as a third variable. The summed remainder in each of
+$A_m,C_m$ is below $10^{-9}$ for $m=2$ and below $1/50000$ for
+$m=3$.
+
+For the first check let $S$ be 10000 times the contribution of
+the skew perturbation to $L$, and put $Q=10000q$. The desired
+signs are those of
+\[
+ (Q+uS)A_2+10000u C_2,\qquad (Q'-S)A_2-10000 C_2.
+\]
+The sum of the absolute coefficients multiplying the two
+approximants in each test is below $10^9$, so the error is below
+one. For the tangent write $100q=c+tu$ with $(c,t)$ successively
+$(3,145),(9,85),(3,97)$. The tests are
+\[
+ c A_3+u(t A_3+100 C_3),\qquad t A_3-100 C_3 ,
+\]
+with error below $1/100$.
+
+On $[l/d,r/d]$ the degree-$n$ Bernstein coefficient of $X^j$
+at index $i$ is
+\[
+ d^{-j}\sum_{h=0}^{\min(i,j)}
+ \binom jh l^{j-h}(r-l)^h\binom ih\big/\binom nh .
+\]
+Apply this identity in each variable, clearing positive
+denominators. At degree 48 the coefficients of both first tests
+exceed 10000 on each half of the $v$ interval, with $0\le u\le1$.
+At degree 62 the coefficients of both tangent tests exceed 50 on
+each of the three $u$ intervals, with $v,b/B$ in the unit square.
+The tensor basis is nonnegative and sums to one. These ten
+coefficient arrays therefore establish \eqref{eq:switch} after
+the error allowances, proving \eqref{eq:frankcert} and part (ii)
+of Theorem~\ref{th:rank}.
+
+\section{Discussion}
+
+The sign boundary for Gaussian copulas coincides with the
+two-stream fixed-speed boundary. For a likelihood ratio the
+change of measure orders entire paths. For a target Gaussian
+copula the order of disclosure has to be constructed, and a
+deterministic threshold schedule cannot do this for a dependent
+nonsingular pair. In the testing problem there is another role
+for information. A bettor observing a pilot can select a shared
+continuation precisely on histories where it increases rejection.
+The matching criterion quantifies the effect of this choice
+when each bettor sees only one stream.
+
+Joint validity and uncorrected Simes validity are logically
+independent.
+Negative FGM gives joint validity with Simes excess. For the
+converse let $U$ be uniform, $P_1=U$, and take $P_2=U$ on
+$U\le1/2$ and $P_2=3/2-U$ otherwise. Reflection on the upper
+half preserves the uniform margin. Since
+$C(z/2,z)=C(z,z/2)=z/2$ for $0<z<1$, the Simes rejection
+probability is just $C(z,z)\le z$. Yet
+$C(1/2,1/2)=C(3/4,3/4)=1/2$, contradicting the radial test at
+$t=2/3$. The negative Gaussian examples show in turn why passing
+that test alone cannot settle membership.
+
+For two-sided mixtures the first-passage budget loses its saving
+as the horizon increases. Global validity for general correlated
+Robbins paths over the whole half-line is open, as is the question
+whether the pair inequalities behind \eqref{eq:pair} survive the
+changes of sign of the integrands. The partial-null pulse argument
+uses a changing level. For negative Frank copulas the exact
+location of $b_*$ within its bracket remains open, in particular
+membership of Frank$(-3)$. For higher-dimensional Gaussian copulas
+one negative pair rules out membership. The construction in
+Lemma~\ref{lem:advance} uses a single other coordinate. A general
+extension would require compatible conditional laws for the
+remaining coordinates.
+
+\clearpage
+\appendix
+\section{Pathwise stopping budgets}\label{app:weights}
+
+Use the normalization $1/r$ of Section~\ref{sec:words}. On the final
+letter spend the arriving label's entire remaining budget, and
+on every nonterminal prefix spend the listed amount on the last
+letter, zero if absent. For two the only entry is $1\mapsto1/2$.
+For three use
+\[
+ 1\mapsto1/3,\quad 11\mapsto2/9,\quad 12\mapsto2/3,\quad
+ 112\mapsto1/3,\quad 121\mapsto1/3 .
+\]
+For four the following pairs give prefix and numerator over 5760.
+\begingroup\footnotesize
+\begin{verbatim}
+1       1512    11       828    111      990    1112    1080    11122   1080
+111223  1440    11123   2880    111232  4320    112     1980    1121    1980
+11212   2700    112123  2160    11213   5760    1122    1890    11221   3240
+112213   720    11222    180    112223  2520    11223   1440    112231  2880
+112232   900    1123    3960    11231   2880    11232   3510    112321   540
+11233    540    112331  2520    12      2724    121     2100    1211     656
+12112    156    121123  5760    12113   5136    121132   624    121133   624
+1212    1410    12121   1596    121213  2208    12122    552    121223  4296
+12123   5400    1213    3232    12131   2024    12132   3036    12133   2274
+121331   508    122       36    1221    2196    12211    552    122113  5040
+12212   2448    122123  2208    12213   1728    122131  1416    122132  2688
+1222     984    12221    648    122213  1440    12223   2400    122231  4248
+122233  1584    1223    4272    12231   4104    122311   144    122312   144
+12232   2880    12233     72    122332  2832    123     4320    1231    4212
+123112   108    123113   108    12312    108    12313    108    1232    2394
+12321   1926    123221  1926    123223   468    12323    963    123232   642
+123233   312    12331   4104    123311   144    123313   144    12332   2160
+123322   312    123323  1440    123331  4104    123332   468
+\end{verbatim}
+\endgroup
+Starting empty, append each used label or the next unused label
+up to $K$. For a new count $l$ and spend $w$, subtract $w$ from the
+label's balance and add $w/(K+1-l)$ to the collection. Stop when
+some $r$ labels have count at least $K+1-r$. This recursion
+exhausts the words by first-appearance symmetry. The minimum
+collections are $3/4,2/3,3579/5760$, respectively, with all
+balances nonnegative. There are 322 terminal words at four.
+
+For the matching four-coordinate law the nonzero terminal
+numerators over 2400 are
+\begingroup\footnotesize
+\begin{verbatim}
+1111     432    111222   216    1112233   81    1112234   27    1112333   54
+111234    54    112221    96    112222    96    112233    72    112234    24
+112332   144    1123333   72    11234     72    122211   160    1222133   60
+1222134   20    12222    240    122331   120    1223333   60    12234     60
+123333    60    1234     180
+\end{verbatim}
+\endgroup
+The masses sum to one. Applying \eqref{eq:snell} with displays
+$1/r$ gives the root vector and total
+\[
+ (1/4,\,41/200,\,29/240,\,437/9600),\qquad
+ \sum_{i=1}^4 X_{\varnothing i}=1193/1920 .
+\] A uniform permutation equalizes the costs, so scaling
+the displays by $K/d_K$ gives sure rejection at the corresponding
+capital scale. Conversely the weights bound the normalized tail
+by $1/d_K$, using slightly reduced thresholds at a missed supremum.
+This recovers $\kappa_4=1920/1193$ from \citet{he} under the
+normalization of \TGD, Definition~4.1.
+
+\section{Stopping prices on finite grids}\label{app:duality}
+
+We give the finite duality used in \eqref{eq:linear}. For a nonnegative path of vectors
+$e_t$, let $m_t$ be its coordinatewise running maximum and
+$V=\sup_t e_t$.
+A rule chooses nonnegative Borel weights
+$w_t^k$ on observed prefixes, with $\sum_t w_t^k\le b_k$ on
+every path. Its price is $c+\sum b_k$ for cash $c\ge0$, and it
+covers $f$ if
+\begin{equation}\label{eq:hedge}
+ c+\sum_{t,k}w_t^k e_t^k\ge f(V).
+\end{equation}
+Weak duality follows by integrating over $u\in(0,b_k]$ the stopping
+times at which cumulative weight first reaches $u$, as in \TGD,
+Lemma~4.4. Infinite coordinates can be covered at arbitrarily
+small cost for bounded payoffs by spending at a large finite level.
+
+\subsection{Finite prices}
+
+On a finite set of paths impose one inequality per pure stopping
+time per coordinate on the terminal masses. There are finitely
+many decisions and \eqref{eq:snell} gives exactly the stopping
+values. Allow total mass at most one, padding with the zero path.
+LP duality makes the multiplier of total mass nonnegative cash.
+For each coordinate sum the nonnegative multipliers of its times
+to obtain the budget, and sum those stopping at each prefix to
+obtain the weights there. The terminal constraints are precisely
+coverage. This proves equality by weak duality and gives attainment.
+
+For increasing rewards on a finite record grid use the floor of
+the maximum, with the top cell extended upwards. With $t$ observations
+left and record $m$, any child $r\ge m$, $r\ne m$, displays
+$d_k(m,r)=r_k\ind_{\{r_k>m_k\}}$. Allow termination at every vertex.
+Unchanged observations may be skipped. For fixed remaining budget
+$b$ the least cash is given by $U_0(m,b)=f(m)$ and
+\[
+ U_t(m,b)=\max\left\{f(m),\
+ \max_{r\ge m,\,r\ne m}\min_{0\le w\le b}
+ [U_{t-1}(r,b-w)-w\cdot d(m,r)]\right\}.
+\]
+The choice of $w$ follows observation of the child and continuations
+can be chosen separately. Minimizing $U_T(0,b)+\sum b_k$ gives
+the price. Without a step limit expand each batch into immediate
+successors and sum their purchases on the original observation.
+All charged prices are bounded by actual displays, and conversely
+every expanded word is allowed. Thus depth $\sum M_k$ suffices.
+For finite horizons the whole batch counts as one observation.
+This is the stopping formulation of the finite duality in
+\citet{he}.
+
+\section{Elimination and facet counts}\label{app:facets}
+
+Here are details for the finite enumeration used in
+Section~\ref{sec:obstructions}. Let the two display grids be
+$X/L,Y/L$ with integer entries, starting at zero. Use unnormalized
+masses. A row $(a,b,p)$ gives the two capital masses in units of
+$1/L$ and the full endpoint array. Cost slack axes are implicit.
+
+\paragraph{Generating the primal cone.}
+At a vertex include immediate termination, with one unit in its
+cell and zero future cost. For a child entering at price $X_i/L$
+clip its first cost from below by $X_i\sum p$, and likewise for Y.
+This map is linear on each side of the clipping hyperplane.
+A cut cone is generated by old rows on its side and boundary
+combinations of opposite-sign pairs. Indeed balance positive and
+negative amounts in any combination pairwise. If the signed
+distances before normalization are $d,-e$ with $d,e>0$, combine
+the rows with coefficients $e,d$. A slack axis adds only slack
+or raises a deficient cost to the floor. Take the union over
+children and its conic hull. This is \eqref{eq:snell} before
+terminal relabelling. Use primitive integer vectors.
+
+On the saturated face retain exactly the rows satisfying
+$a=X_i\sum_{s\ge i,t}p_{st}$, $b=Y_j\sum_{s,t\ge j}p_{st}$ for
+every positive index. Each is equality in a stopping bound.
+For increasing $H$ with $H_{00}=0$ it suffices to check
+\begin{equation}\label{eq:dual}
+ aB+bD\ge\langle H,p\rangle
+\end{equation}
+on these rows. Given any row, add enough empty-word mass to make
+both initial means below their first levels. Apply the interpolation
+of Lemma~\ref{lem:ratio} at those means, including a zero-cost
+inactive coordinate if present. After rescaling, costs are unchanged
+and the reward can only increase.
+
+To see that these tests suffice, separate $(L,L,\mu)$ from the
+cone with downward endpoint relabelling. Cost coefficients are
+nonnegative by free slack. Negative rewards can be raised to zero
+by deleting terminal mass with negative reward, which cannot
+increase stopping costs. The origin must have nonpositive reward
+before this operation since it is free. Maximizing the reward
+over downward relabellings at each cell gives an increasing $H$
+without losing separation. Thus the tests on the probability
+slice are precisely $\langle H,\mu\rangle\le L(B+D)$, together
+with the simplex constraints.
+
+\paragraph{Dual rays.}
+Subtract $H_{i0}+H_{0j}$ from $H_{ij}$ leaving a free interior
+array $Z$, zero on the axes. For axial increments $d_i,e_j$
+subtract $\sum d_i/X_i$ from $B$ and $\sum e_j/Y_j$ from $D$.
+These transformations cancel on saturated rows. Pure-axis rows
+force both reduced budget coordinates nonnegative. Start with
+a full-rank square subset of the reduced inequalities
+\eqref{eq:dual}, using inverse columns as rays. Intersect the
+remaining halfspaces one by one. Adjoin each nonnegative axial
+increment as a new coordinate, intersecting with the inequalities
+that this increment plus the corresponding adjacent differences
+of $Z$ are nonnegative. Undo the transformation. This enforces
+exactly the required monotonicity.
+
+Each intersection retains the old feasible rays and adds boundary
+combinations of adjacent opposite rays. A new extreme ray lies
+on a two-dimensional old face by the dimension drop of a single
+cut. The common active hyperplanes of two rays define their least
+common face, two-dimensional exactly when it contains just these
+two old extreme rays. The cones remain full dimensional by taking
+budgets and then increments strictly large. This gives an integer
+double-description algorithm using incidence sets.
+
+\paragraph{Facet test.}
+For a candidate use its tight saturated rows. For a row of mass
+$m_r$ put $d_r=(a_r-Lm_r,b_r-Lm_r)$. Retain only rows usable
+with positive coefficient in a nonnegative combination with
+$\sum t_r d_r=0$. In the plane remove strict sides of supporting
+lines through zero until the remaining vectors positively span
+their linear hull. For a proper planar cone one can take a line
+through an input direction, also testing normals parallel to that
+direction for collinear inputs. The surviving rows admit a positive
+combination using all of them by summing witnesses.
+
+A tight label can move down only at equal height. Every maximal
+cell at its height must occur in the surviving rows, else the
+face lies also in a coordinate hyperplane. If they all occur,
+every cell is reachable. Join adjacent comparable cells of equal
+height into connected components. Every such edge lies below a
+supported maximal cell at that height, so relabelling supplies all
+internal zero-sum directions. With $m$ cells and $g$ components
+these give $m-g$ dimensions. Let $r$ be the rank of the rows
+after aggregating masses into components and retaining the two
+cost columns, and $d$ the rank of the deviations. Imposing cost
+balance leaves dimension $r-d$ since a relative interior solution
+exists and the aggregate masses determine total mass. Normalizing
+removes one further dimension. The criterion is
+$m-g+r-d-1=m-2$, or $r-d=g-1$. Every non-coordinate facet must
+occur among the finite candidates by the halfspace description.
+
+Small positive mixtures of single displays with remaining mass
+at zero give full dimension and all nonnegativity facets except
+possibly at the origin. The latter occurs exactly when the sum
+of the two first positive cuts exceeds one. In that case put
+probabilities strictly below those cuts on the two first axial
+cells summing to one and perturb to give positive mass everywhere
+else off the origin. Otherwise the union bound excludes the face
+or forces both marginal equalities.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Grid & Generators & Saturated & Dual rays & Other facets & Coordinate\\
+\midrule
+Halves & 4 & 4 & 7 & 2 & 3\\
+Thirds & 42 & 10 & 56 & 8 & 9\\
+Quarters & 16622 & 238 & 11720 & 637 & 16\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each retained normal is also priced independently by the expanded
+cash recursion without saturation, verifying primal and dual
+solutions over the rationals. Among the 637 normals, 27 are
+symmetric and 305 pairs are transposes. The counts with two
+through nine distinct entries are $6,11,49,87,182,204,66,32$.
+For \eqref{eq:rank} the program checks the rank of the normal
+and the tight span $n^2-1$ at $2\le n\le8$. The proof for general
+$n$ is in part (i) of Theorem~\ref{th:rank}.
+
+\section{Disclosures in the threshold filtration}\label{app:disclose}
+
+The two conditions in \eqref{eq:threshold} help explain why a
+successful law construction can require additional information.
+For smooth common cuts $u<v$ the disclosed part of (S) alone
+requires $\partial_u(C_v/u)\ge0$, or $u c(u,v)\ge C_v(u,v)$.
+Indeed $C_v(x,v)/x$ must be at most $C_v(u,v)/u$ for $x<u$.
+For Archimedean generators this says
+$h(s)\psi''(s+t)\ge-\psi'(s+t)$ for $s>t$.
+In the strictly Archimedean case independence is equivalent to
+$\psi(s+t)=\psi(s)\psi(t)$, hence to an exponential generator.
+We give the separate derivative checks.
+
+\paragraph{Clayton.}
+For $\theta>0$,
+\[
+ C_v/u=v^{-1-\theta}u^\theta
+ [1+u^\theta(v^{-\theta}-1)]^{-1-1/\theta}.
+\]
+The sign of its $u$-derivative is the sign of
+$\theta-u^\theta(v^{-\theta}-1)$. The subtracted term has
+supremum one on $u<v$, so this part passes exactly for
+$\theta\ge1$. Strict concavity violates the hidden inequality
+for every positive parameter. For $\theta=-a<0$ inside the
+positive support the logarithmic derivative times $u$ is
+$(1-a)u^a/(u^a+v^a-1)-1$, negative near $v=1$.
+For survival Clayton the reflected density decreases in $u$ near
+$(0,0)$, since the original density has first derivative
+$\theta(1+\theta)$ at $(1,1)$. Its average on $[0,u]$ then
+exceeds the endpoint value.
+
+\paragraph{Gaussian and Gumbel.}
+With the notation of the Gaussian inclusion proof the test is
+$m(a)\ge s m((a-\rho b)/s)$. For $\rho>0$ let $b\downarrow a$
+and then $a\to-\infty$. The ratio of the right to the left tends
+to $1+\rho$ by $m(-z)\sim1/z$, giving failure also at nearby
+$b>a$. For $\rho<0$ fix $a$ and take $b\to\infty$.
+For Gumbel the derivative has the sign of
+$L_x(1+(d-1)/L)-1$ in the notation of Section~\ref{sec:families},
+negative for $x$ close to $y$ and both large if $d>1$.
+
+\paragraph{FGM, Frank and AMH.}
+For FGM the derivative is $-\theta(1-2v)$, of both signs at
+nonzero parameters. The Frank density at $v=0$ is proportional
+to $e^{-\theta u}$ and at $v=1$ to $e^{\theta u}$. For positive
+$\theta$ take $0<u<v$ near zero and for negative $\theta$ take
+$v$ near one. In either case a decreasing density violates the
+test. For AMH use $L$ from Section~\ref{sec:switch} with
+$a=-\theta$. Take $u<v$ near zero for $0<\theta<1$ and $v$
+near one for $\theta<0$. At $\theta=1$ use Clayton with parameter
+one. For common shocks the equal-rate case uses common cuts
+directly as in Example~C.3 of \TGD.
+
+\section{Exact arithmetic and finite copula tests}\label{app:cert}
+
+The program \path{verify_paper3.py} in the code archive accompanying
+this paper contains the integer tables, recursions and numerical
+experiments. From its directory run \texttt{python verify\_paper3.py} with assertions enabled and
+NumPy, SciPy and SymPy installed. The program writes
+\path{verify_paper3.log} with the results for each experiment.
+Floating-point linear programs propose witnesses. All feasibility,
+cost and separation comparisons used in the proofs are made on
+integers or fractions. Section~\ref{sec:scan} describes the
+separate numerical calculations at the end of the log.
+
+\paragraph{Gaussian and elementary functions.}
+For scalar interval calculations the unit is $10^{-48}$. Products and quotients use
+outward integer division and square roots use integer square
+roots. Enclose $\pi=16\arctan(1/5)-4\arctan(1/239)$ by 40 terms
+and the next alternating term. For positive integers reduce by
+powers of two and evaluate $\log((1+z)/(1-z))$ by twice the odd
+series through degree 109, with $0\le z\le1/3$ and error bounded
+by $3z^{111}$. Differences give logarithms of rational endpoints.
+For $e^{-u}$ or $\int_0^1 e^{-u t^2}\dd t$ use Horner evaluation
+of $n$ Taylor terms. For $0\le u\le5$ take $n=80$ and through
+$u=25$ take $n=160$ when needed. The remainder is bounded by
+$u^n/n!<10^{-48}$ at the respective upper endpoints. For signed arguments up to 256
+in absolute value one can instead divide by 64 before six
+squarings, using $55\cdot4^{80}/80!<10^{-48}$ for the first
+error. For small positive arguments use reciprocals.
+The integral at $u=x^2/2$ times $x/\sqrt{2\pi}$ plus $1/2$
+gives $\Phi(x)$. In \eqref{eq:pilot} use a one-sided allowance
+$2\cdot10^{-12}$ for tails beyond seven by Mills' bound. Verify
+each comparison in quantile bisection on $[-3,3]$. Reciprocals of
+positive partial sums for $e^x$ also bound the mesh and simulation
+error probabilities, using $\Phi(-z)\le e^{-z^2/2}$ for $z\ge0$.
+
+For Gaussian copula entries take fixed abscissas $a,b$ with
+marginal errors below $10^{-27}$. The copula is 1-Lipschitz
+in each coordinate. With probabilists' Hermite polynomials the
+cdf equals the product of the actual margins plus
+\[
+ \varphi(a)\varphi(b)\sum_{j\ge1}
+ \frac{\rho^j}{j!}\operatorname{He}_{j-1}(a)
+                  \operatorname{He}_{j-1}(b).
+\]
+Indeed conditioning the generating function $e^{tx-t^2/2}$
+gives eigenvalues $\rho^j$. Taking expectations of products of
+generating functions gives squared norms $j!$, and integration
+by parts gives half-line coefficients
+$-\varphi(a)\operatorname{He}_{j-1}(a)/\sqrt{j!}$ in the
+orthonormal basis for $j\ge1$. Completeness follows since the
+Gaussian-weighted Laplace transform of an orthogonal function is
+entire by Cauchy--Schwarz, has zero Taylor series and determines
+the function by Fourier uniqueness. Cauchy--Schwarz bounds the
+tail by $|\rho|^{N+1}/4$ from the indicator variances.
+Use the normalized three-term recurrence, $N=3200$ for
+$|\rho|=0.99$ and $N=220$ otherwise, adding $4\cdot10^{-27}$
+for the two marginal and product errors. In Table~\ref{tab:thirds}
+the program checks rounding at both ends.
+
+\paragraph{Finite copula certificates.}
+On grids of cuts $i/m$ the following decisions are for the
+exact upward-rounded distributions. The entries agree across
+all four mesh sizes.
+\begin{center}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Family and parameters & 4 & 6 & 8 & 10\\
+\midrule
+Clayton $1/2,1$ and survival Clayton 1 & $+$ & $+$ & $+$ & $+$\\
+Frank $5,-1,-3$ & $+$ & $+$ & $+$ & $+$\\
+Frank $-5$ & $-$ & $-$ & $-$ & $-$\\
+Gaussian $3/4$ & $+$ & $+$ & $+$ & $+$\\
+Gaussian $-3/4,-99/100$ & $-$ & $-$ & $-$ & $-$\\
+FGM $\pm1$, AMH $-1,1/2$ & $+$ & $+$ & $+$ & $+$\\
+Gumbel 2 and $\min(u\sqrt v,v\sqrt u)$ & $+$ & $+$ & $+$ & $+$\\
+\bottomrule
+\end{tabular}
+\end{center}
+A minus sign is a strict violation of \eqref{eq:two} at
+$u=v=i/m$, $t=1/i$ for some $2\le i<m$. For plus signs take
+words starting with X, averaged with their transposes, and the
+empty word. Restrict switches to find a witness. The solver proposes
+nonnegative weights and an independent reserve of mass $d\in(0,1)$.
+After normalizing the other part, rational elimination on its
+support enforces every prefix balance, unit mass and the first-hit
+margin, then checks them afresh. Let $P$ denote this endpoint
+table and $M$ the exact rounded table. On every cell both interval
+endpoints satisfy
+\[
+ \left|m^2\frac{M_{ij}-(1-d)P_{ij}}d-1\right|<1/(2m).
+\]
+The residual has uniform grid margins. Spread it with constant
+density within each cell. In any $Y$ bin its conditional $X$ cdf has
+$L=\partial_x(F/x)=0$ in the first $X$ bin. Elsewhere
+$|F_x-F/x|<1/m$ and $x\ge1/m$, so $|L|<1$ almost everywhere.
+Lemma~\ref{lem:switch} with $q=x$ certifies the exact residual.
+Mixing proves the asserted feasibility. This explains how finite
+witnesses for Frank$(-3)$ coexist with the unresolved continuum
+question.
+
+The program also replays \eqref{eq:transport}--\eqref{eq:trial}
+on $X$ quarters and $Y$ cuts from $3/4$ down to $1/4$ by sixteenths
+for Clayton with parameter one and its survival version, including
+the failure laws and surviving state masses.
+
+\clearpage
+{\raggedright\setlength{\bibsep}{6pt plus 1pt}
+\bibliographystyle{plainnat}
+\bibliography{references}}
+\end{document}

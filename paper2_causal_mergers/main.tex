@@ -1,0 +1,1996 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,textwidth=6.05in,textheight=8.85in,centering]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,url}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Complete classes for causal e-process and test supermartingale mergers:
+progressive freezing, neutral padding and projective online testing},pdfauthor={Jing Qian}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\setlength{\belowcaptionskip}{4pt}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\N}{\mathbb N}
+\newcommand{\F}{\mathcal F}
+\newcommand{\FDP}{\operatorname{FDP}}
+\newcommand{\ec}{\mathsf E}
+\newcommand{\scs}{\mathsf S}
+\newcommand{\mc}{\mathsf M}
+\newcommand{\TGD}{\textsc{TGD}}
+\newcommand{\DHeide}{\textnormal{\textsc{DH}}}
+\newcommand{\pf}{\textup{PF}}
+\newcommand{\sfw}{\textup{SF}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\calI}{\mathcal I}
+\newcommand{\td}{\mathrm d}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\parindent}{1.4em}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 3pt}
+\widowpenalty=6000
+\clubpenalty=6000
+\setcounter{topnumber}{2}
+\renewcommand{\topfraction}{.85}
+\renewcommand{\floatpagefraction}{.85}
+\renewcommand{\textfraction}{.12}
+\raggedbottom
+\title{\LARGE Complete classes for causal e-process and\\
+test supermartingale mergers\\[5pt]
+\large Progressive freezing, neutral padding and projective online testing}
+\author{Jing Qian\thanks{\raggedright ORCID: \texttt{0009-0009-2961-3648}. Code, certificates, logs and Lean~4 proofs: \url{https://github.com/Civitasmass/common-filtration-simes} (tag \texttt{v1.0}).}\\ \normalsize Independent Researcher}
+\date{December 29, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+A causal merger combines parallel evidence processes using their full
+observed histories. We characterize the rules that preserve validity at
+all stopping times in a common filtration. For e-process inputs, one
+Borel strategy must dominate every report by progressively freezing
+shares of the inputs. For test supermartingales the strategy may
+rebalance a long-only portfolio. We characterize the maximal rules in
+both classes. Increasing reports have the same validity test in the two
+models, yet even one input and two updates can preclude an increasing
+freezing strategy. Neutral padding on a countably infinite universe
+forces symmetric admissible e-process mergers to be constant. For test
+supermartingales a symmetric rule can invest after the first departure
+from one. We apply it to dynamic e-closure with a shared control.
+We also give a finite linear program for the sharp expected maximum
+false discovery proportion of the Benjamini--Hochberg procedure.
+With two true nulls and one false null the risk has five linear pieces
+and initial slope $41/36$, a multiplier of $41/24$ relative to the
+level times the true-null fraction.
+\end{abstract}
+
+\section{Introduction}
+
+An experiment reports the values $1,1/2,1$ at three successive dates.
+Every stopped value is at most one. A trader who holds
+cash until the dip and then buys two shares finishes with two.
+The original path is a valid e-process. For a test supermartingale,
+the conditional mean bound requires losses on other continuations
+of the same past to offset such a recovery. This elementary difference
+determines which operations on evidence are universally valid.
+
+The question arises in dynamic e-closure. At each date one would like
+to combine the evidence against the hypotheses in any finite
+intersection, using the past of every stream in that intersection.
+For a rule that uses just the current vector, de Heide \cite{dh},
+hereafter \DHeide, Theorem~4.2, reduces the problem to merging arbitrarily
+dependent e-values \cite{vw,wang}. The admissible rules are weighted
+averages with a possible constant term. Remark~4.3 and Section~4.5 of
+\DHeide\ leave the characterization of mergers that use the full
+paths for future work. The inputs here
+evolve in parallel. A sequence of conditionally valid one-step
+e-values, as in \citet{vwseq}, provides different information.
+
+We answer this question by testing a merger on finite trees on which
+the date of reporting is itself observed. At a continuing node the
+value of the option to wait before stopping an input can exceed its
+current value. In the dual problem each such excess forbids a purchase
+of that input. What remains is \emph{progressive freezing}. Starting
+from fixed shares, the rule can convert any part of each remaining
+position into cash at the observed price. The choice can depend on
+all streams. One strategy covers all dates, even on the infinite
+discrete clock. A maximal strategy uses the full budget and retains
+every available share at a zero price. A test supermartingale has
+zero excess. This releases exactly the restriction on purchases.
+
+Tavyrikov, Goeman and de Heide \cite{tgd}, hereafter \TGD,
+Lemma~4.4 and Section~F.5, show how adapted stopping budgets can
+exploit a common filtration. Theorems~\ref{thm:pf} and \ref{thm:sf}
+give converses for causal reports. They concern a single Borel rule
+working under every law. For one Borel event of paths on a finite
+horizon, \citet[Theorem~2]{he} (version~2) proved that the worst-case
+probability is the least cost of adapted stopping weights, capped at
+one, with a Borel cover. Applied to an indicator paid at the last date
+under the mean start, Theorem~\ref{thm:pf} is this duality, and both
+arguments pass from finite linear programs to a measurable cover.
+The rules considered here are arbitrary nonnegative reports that may be
+claimed at any stopping time. A single strategy must then cover all
+dates, also on the infinite clock, and we identify the maximal and
+the extreme strategies. For test supermartingale inputs
+Theorem~\ref{thm:sf} is a superhedging duality for long-only
+portfolios, in the tradition of the pathwise inequalities of
+\citet{bn}. What it adds is the treatment of the two output types
+and the description of the admissible rules. A martingale majorant of an e-process under
+a given law \cite{rrlk} can depend on the law. We use this distinction
+in Theorem~\ref{thm:inc}. For reports increasing in all observations,
+one can transfer validity between the input classes, but imposing
+the same order on the dominating strategy can require extra capital.
+
+The information available to the stopper also matters.
+Appendix~\ref{app:seed} gives separate tests for averaged reports
+and reports selected by a publicly observed independent seed.
+
+A further restriction comes from future hypotheses. Adding streams
+that have always been one should preserve the evidence already
+available. Theorem~\ref{thm:pad} extends the rigidity in \DHeide,
+Theorem~4.8 and Corollary~4.13, to causal e-process mergers.
+For test supermartingales one may instead wait for a departure from
+one. In Section~\ref{sec:online} we use this rule to construct
+symmetric projective intersection tests. The resulting guarantees
+concern a whole family of candidate sets, in the spirit of simultaneous
+inference by closed testing \cite{gs,ghs}. Admissibility of the merger
+itself refers to the evidence reported at every reachable history.
+
+We also study the loss obtained by taking the maximum false discovery
+proportion \emph{before} expectation. For a fixed family, \TGD,
+Sections~7.3--7.4, give bounds for self-consistent reports from running
+$p$-values. In Section~\ref{sec:risk} we price this loss exactly by
+recording threshold crossings. The finite stopping duality for
+common-filtration $p$-values of \citet{he} (version~2) and the Simes
+calculations in \citet{qian} concern crossing events. Here the payoff
+varies with the attainable proportions of true nulls among
+the rejections. \TGD, Section~9, leave open the exact correction for the
+expected maximum and the best bound at a fixed level. For every
+number of hypotheses, number of true nulls and level,
+Theorem~\ref{thm:risk} gives the sharp value for the
+Benjamini--Hochberg procedure as a finite linear program.
+The criterion, called SupFDR, was introduced for online testing by
+\citet{xr}. It differs from the false discovery rate of a procedure
+applied to running maxima, studied by \citet{carefree}, where the
+maximum over time is taken inside each coordinate. The distinction already changes the sharp multiplier
+when only one of three hypotheses is false.
+
+\subsection{Experiments and conventions}\label{sec:model}
+
+Time is $0,\ldots,T$ with $T\ge1$, or $\N_0$. There are $K\ge1$
+inputs, with $K$ finite. We work under one law at a time on arbitrary
+filtered probability spaces. Every process is nonnegative, finite
+valued and adapted to the same filtration $(\F_t)$, which can contain
+information beyond the observations. For a composite null the
+requirements hold under each law in it. We use the following types.
+\begin{itemize}
+\item $\ec$ denotes an e-process. For every common stopping time
+$\tau$ it satisfies
+$\E[X_\tau\ind_{\{\tau<\infty\}}]\le1$, with zero payment at infinity.
+\item $\scs$ denotes a supermartingale and $\mc$ a martingale, each
+with the stated initial bound. With the almost sure cap these are a
+test supermartingale (TSM) and a test martingale, respectively.
+\end{itemize}
+Bounded stopping times suffice, by Fatou's lemma applied to
+$\tau\wedge n$. This also reconciles the stopping conventions in
+\TGD, (2.1) and Definition~2.1, and \DHeide, Definition~2.3. Optional
+sampling at bounded times follows by summing increments on
+$\{\tau>t\}\in\F_t$. In particular both martingale types belong to
+$\ec$ under the following three start conventions, each imposed
+coordinatewise.
+\[
+\begin{array}{lll}
+ \text{mean start}&\E X_0^i\le1&\text{random initial values allowed},\\
+ \text{cap start}&X_0^i\le1\ \text{a.s.}&\text{the TSM convention},\\
+ \text{unit start}&X_0^i=1\ \text{a.s.}&\text{fixed prices}.
+\end{array}
+\]
+The mean start for $\scs,\mc$ extends the test
+convention. An arrow specifies the input and output types. An $\ec$
+output always uses the stopping bound, including its initial mean
+bound. Unless further qualified an $\scs$ output has the mean bound.
+We give the separate initial test for a TSM output and for
+normalization to one. The online application uses unit starts.
+
+Write $h=(x_0,\ldots,x_t)$, $x=x(h)=x_t$, $hy=(x_0,\ldots,x_t,y)$
+and $h^-$ for deletion of the last observation. A causal rule
+$F(h)=F_t(h)$ is a nonnegative finite Borel function of these data at
+each date. A valid rule gives the stipulated output for every allowed
+experiment. A class is complete if every valid rule is dominated by a
+member of the class, itself valid. We order reports pointwise at all
+dates of the specified horizon on all \emph{reachable} histories,
+those having positive probability in some allowed experiment.
+Admissibility means maximality in this order, with the comparison class
+specified when restricted.
+
+For $\ec$ all histories obeying the start convention are reachable.
+For $\scs,\mc$ one must also impose
+\begin{equation}\label{eq:reach}
+ x_s^i=0\quad\Longrightarrow\quad x_{s+1}^i=0
+ \qquad(0\le s<t,\ 1\le i\le K).
+\end{equation}
+Indeed, a nonnegative supermartingale is absorbed at zero almost
+surely. Conversely at $x$ give the prescribed child $y$ probability
+$p\in(0,1)$ so small that $py\le x$, and use $(x-py)/(1-p)$ on the
+other branch, holding that branch fixed. Iterate along the path.
+A mean root can be produced in the same way from an artificial parent
+at $\one$. A cap or unit root can be deterministic. For $\ec$, place
+a small mass on the desired path, with zeros elsewhere, sharing a
+required unit root and revealing the branch only at date one in that
+case. Choose the mass times the largest prescribed value at most one.
+The bound follows even if the branch is visible at a free root.
+
+The reachable sets are Borel. On a literal larger domain containing
+an impossible history a finite unrestricted report can always be raised
+there. Thus literal maximality would fail. For example, at a unit start
+one can report one everywhere except for $1+y^2$ at $(1,0,y)$,
+$y>0$. Every TSM law sees only ones as reports. No finite holding at
+$(1,0)$ can cover these formal children. We specify separately when
+monotonicity compares even such histories.
+
+\section{Stopping on finite trees}\label{sec:tree}
+
+\subsection{Reporting and the value of waiting}
+
+Fix a finite prefix-closed forest, with roots $R$, child sets $C(h)$
+and possibly different branch lengths. Let $p_h$ be the unconditional
+mass reporting at $h$, and $m_h=\sum_{g\succeq h}p_g$ the mass arriving
+there, including $p_h$. The filtration reveals the current price and
+whether the report occurs now. On the continuing part the input stopper
+can still take the current price before learning the child. If $s_{hi}$
+is the mass-weighted optimal stopped value in the subtree just before
+the reporting flag, then
+\[
+ s_{hi}=p_h x_i+\max\left\{(m_h-p_h)x_i,\,
+                         \sum_{g\in C(h)}s_{gi}\right\}.
+\]
+Here and below $x_i=x_i(h)$ at the parent. The excess
+$r_{hi}=s_{hi}-m_hx_i$ is nonnegative and vanishes at leaves.
+Allowing upper bounds on these excesses gives the stopped experiment
+for $\ec$ in \eqref{eq:primal}.
+\begin{equation}\label{eq:primal}
+\begin{aligned}
+ \text{maximize}\quad &\sum_h p_h F(h)\\
+ \text{subject to}\quad &\sum_h p_h\le1,\\
+ &\sum_{h\in R}\big(m_h x_i(h)+r_{hi}\big)\le1
+                                      &&(i\le K),\\
+ &\sum_{g\in C(h)}\big[m_g(x_i(g)-x_i(h))+r_{gi}\big]\le r_{hi}
+                                      &&(h\text{ internal},\ i\le K),\\
+ &p_h,r_{hi}\ge0 .
+\end{aligned}
+\end{equation}
+Leaf excesses are fixed at zero. Backward induction gives the least
+feasible excesses for fixed masses. For $\scs$ delete all excesses.
+The internal rows compare conditional means on continuing atoms.
+For $\mc$ make these internal rows equalities, keeping the root bound.
+
+These tests retain exactly the information needed for the stopped
+objective. In a richer filtration any policy on the pruned tree lifts
+to a stopping time cut off at reporting. The conditional mean rows
+also survive aggregation over each continuing atom. Conversely, take
+atoms indexed by reported histories with masses $p_h$ and reveal only
+prices and flags. After a report keep prices constant, so the recursion
+above is exact. On a bounded grid one can also continue a martingale
+by mixing grid endpoints with the required means.
+
+We explain the subprobability convention because disclosure at time
+zero can change validity. At mean or cap start add missing mass at a
+zero root. At a unit root for $\scs,\mc$ add it to reports at the
+root. For $\ec$ with a future date add it to the \emph{continuing}
+side of the unit root, with future prices zero, concealing this branch
+until date one. The new cost in coordinate $i$ is
+$\max\{1,p_{\rm root}+\sum_g s_{gi}\}=1$ by the old bound. For a
+root-only experiment put the missing mass there. Completions can use
+an enlarged tree within the allowed domain and cannot lower a
+nonnegative objective. On the full grids below they stay on the grid.
+
+\subsection{Dual strategies}
+
+Let $c,b_i,q_i(h)$ price respectively the mass row, the initial rows
+and the internal rows. Set $q(\varnothing)=b$ at the artificial
+parent of all roots. In the column of $p_h$ the initial value and the
+increments from strict ancestors sum to the wealth $W(h)$ defined by
+\begin{equation}\label{eq:gains}
+ W(x_0)=c+b\cdot x_0,\qquad
+ W(hy)=W(h)+q(h)\cdot(y-x).
+\end{equation}
+The dual minimizes $c+\sum_i b_i$ with $c,b\ge0$ and $W(h)\ge F(h)$
+at each node. Each internal excess column for $\ec$ has coefficient
+$q_i(h^-)-q_i(h)$. Together with the signs of the row prices this
+gives
+\begin{equation}\label{eq:ceil}
+                 0\le q(h)\le q(h^-).
+\end{equation}
+For $\scs$ only the lower bound remains. Include the simultaneous
+zero child at each internal node to obtain $q(h)\cdot x\le W(h)$.
+For $\mc$ the internal multipliers on a finite grid may be signed.
+In all cases the zero primal is feasible and constant cash covers
+a finite table, so finite linear programming duality gives attainment
+and equality of values.
+
+Put $\omega_i(h)=q_i(h^-)-q_i(h)$. For $\ec$ the gains telescope to
+\begin{equation}\label{eq:freeze}
+ W_t=c+\sum_{i=1}^K\left[
+  \sum_{s<t}\omega_i(x_{0:s})x_s^i+
+  \left(b_i-\sum_{s<t}\omega_i(x_{0:s})\right)x_t^i\right].
+\end{equation}
+We call \eqref{eq:gains}--\eqref{eq:freeze} progressive freezing
+(\pf). Each sale fixes the value of some shares permanently.
+The initial cost is at most one unless a different price is specified.
+We call a strategy saturated if this cost is one.
+
+On a finite grid the largest increasing table below a given wealth at
+each date is $\min_{g\ge h}W(g)$. In particular all increasing valid
+tables are increasing minorants of these minima for the corresponding
+dual. There is also a direct convex description for $\ec$. Fill any
+unused cost with cash and divide the initial capital into a cash
+interval and coordinate intervals of lengths $b_i$. A level
+$u\in(0,b_i]$ stays invested while $u\le q_i(h)$ and freezes on first
+failure. Integration gives \eqref{eq:freeze}. Thus a saturated wealth
+is a mixture of cash and single-coordinate stopping tables. For a
+minorant $F$, independently keep each entry of each sampled table with
+probability $F(h)/W(h)$, taking zero when $W(h)=0$, and replace it by
+zero otherwise. The resulting mean is $F$. This proves that the valid
+polytope is the convex hull of these masked pure tables. Intersecting
+it with the order constraints can create new vertices.
+
+\subsection{From finite tests to Borel controls}\label{sec:selection}
+
+The following selection argument is necessary because minimizing a
+feasible holding separately at each history can destroy measurability.
+The restrictions in the lemma can involve several decisions made on
+one path.
+
+\begin{lemma}[Finite witnesses]\label{lem:select}
+Suppose the histories at each of countably many dates are standard
+Borel, with Borel prefix maps and extension relations. Each decision
+takes values in a fixed compact metric space for that date, possibly
+with a common initial decision. At a prefix impose countably many weak
+inequalities, Borel in the observations and continuous in the decisions
+along that prefix for fixed observations. If every finite subsystem is
+feasible, there is one Borel strategy satisfying all the inequalities.
+\end{lemma}
+
+\begin{proof}
+First ignore measurability. The restrictions define closed sets in
+the product of the compact decision spaces over all nodes. The finite
+intersection property gives an assignment. Fix a viable common initial
+decision, if present. Given the previously chosen Borel decisions,
+call a current value viable if the entire remaining subtree can be
+filled with that value. At a fixed history the viable values form a
+compact set by projection of a closed subset of a compact product.
+
+For a fixed nonempty compact cell $C$ of current values, let $B_C$
+consist of histories with no viable choice in $C$. This is an analytic
+set. Indeed a failure has a finite witness, by the same compactness
+with the cell constraint added. Code a witness by finitely many
+descendant histories, test indices and an identification pattern for
+their common prefixes. The consistency of such a pattern is Borel.
+For fixed lengths and pattern the finite decision product $P$, with
+current factor $C$, is fixed. If the proposed restrictions are
+$g_j(w,a)\le0$ with data $w$, their inconsistency means
+\[
+ \min_{a\in P}\max_j (g_j(w,a))_+>0 .
+\]
+The minimum equals the infimum over a fixed countable dense subset of
+$P$. It is Borel in $w$ by continuity in $a$. Projection over the
+witness data and a countable union prove analyticity.
+
+We recall the needed form of Lusin separation. Disjoint analytic sets
+have a Borel separator. To see this, embed the base as a Borel subset
+of a Polish space and represent the sets as projections of closed
+sets with witnesses in Baire space $\N_0^{\N}$. For this representation
+one starts with closed sets and open sets (countable unions of closed
+sets). A first integer codes countable unions and a tuple of witnesses
+codes countable intersections. Induction for a Borel set and its
+complement gives the assertion for Borel relations. An additional
+standard Borel variable can be coded as a Borel subset of Baire space
+and included in the witness. If the projections were inseparable,
+splitting either into countably many pieces would leave one piece
+inseparable from the other projection, by union or intersection of
+separators. Successively restrict both closed sets by one more witness
+digit and by countable closed covers of the base with diameters tending
+to zero in a complete metric, keeping an inseparable pair. The
+closures of the two projected pieces meet at every stage. The nested
+restrictions therefore yield a common base limit and two convergent
+witnesses. Closedness puts the limit in both projections, a
+contradiction. Restrict the separator back to the base. For finitely
+many analytic sets with empty intersection, enlarge each in turn to
+a Borel set disjoint from the intersection of the others, using the
+previous enlargements. The Borel supersets still have empty intersection.
+
+Cover the current decision space by finitely many compact cells of
+diameter at most $1/2$, then each by finitely many compact subcells
+of diameter at most $1/4$, and so on. On the Borel region where the
+parent cell has been chosen, the bad sets of its children have empty
+intersection. Use the preceding enlargement and choose the first child
+whose enlarged bad set misses the history. The limit of fixed
+representatives of the chosen cells is Borel and viable, by compactness
+of the viable set. Its viability ensures that every immediate successor
+admits a continuation. Distinct successor subtrees share only the
+decisions already fixed. Induction over dates now satisfies every
+finite-prefix test.
+\end{proof}
+
+For \pf\ the decision spaces are the initial simplex and $[0,1]^K$.
+For long-only self-financing wealth we use fractions $a_i\ge0$ with
+$\sum_i a_i\le1$, setting $a_i=0$ at $x_i=0$. At positive prices
+$q_i=a_i W(h)/x_i$. These formulas are continuous in the decisions
+at fixed observations, including zero wealth. All affordable positions
+on live coordinates are represented.
+
+\paragraph{Why a least weight can fail.}
+There is a Borel set $C\subset[1,2]\times[0,1/2]$ with non-Borel first
+projection. Here is a construction. In Baire space code pairs of
+equal-length finite strings by an enumeration. A sequence $z$ specifies
+membership by positive entries in that enumeration. Requiring every
+paired prefix of $(x,y)$ to be marked in $z$ defines a closed relation
+in $(z,x,y)$, universal for closed sets of pairs by marking the prefixes
+that meet the desired set. Let $U_z$ be the projection of the section
+onto $x$. Every Borel set occurs as a $U_z$ by the representation in
+the proof. Hence $D=\{z:z\in U_z\}$ is analytic and non-Borel, since
+$D^c=U_a$ would give $a\in D$ exactly when $a\notin D$. Encode Baire
+space in each interval of positive length by concatenating blocks of
+$n$ ones and a zero for successive digits $n$, using Cantor digits
+$2,0$ and rescaling. The image (infinitely many separators) and decoder
+are Borel. Apply this to a closed relation projecting to $D$.
+
+Now start at one with one full share and no prior freeze. Pay zero
+before date two and $x\ind_C(x,y)$ there, where $x,y$ are the two
+updates. Freezing everything at date one is a Borel cover. But the
+least $w\in[0,1]$ satisfying $wx+(1-w)y\ge x\ind_C(x,y)$ for every
+$y$ equals the indicator of the projection of $C$, since $y<x$ on
+$C$. Even the conditional supremum of the payoff is non-Borel.
+Selection of a feasible strategy avoids this obstruction.
+
+\section{Complete classes for causal mergers}\label{sec:classes}
+
+\subsection{E-process inputs}
+
+\begin{theorem}[Progressive freezing]\label{thm:pf}
+At a mean, cap or unit start, the following are equivalent for a causal
+rule $F$.
+\begin{enumerate}
+\item The rule is valid for $\ec\to\ec$.
+\item Every finite test \eqref{eq:primal} has value at most one.
+\item One Borel \pf\ wealth of cost at most one dominates $F$ at all
+dates and histories with the stipulated start.
+\end{enumerate}
+Every valid rule has an admissible majorant. The admissible rules are
+exactly the wealths satisfying
+\begin{equation}\label{eq:repair}
+ c+\sum_i b_i=1,\qquad
+ q_i(h)=q_i(h^-)\quad\text{if }x_i(h)=0
+\end{equation}
+at every decision date. The extreme maximal rules are cash and one
+full share of a single input until a Borel stopping decision, possibly
+never, subject to \eqref{eq:repair}.
+\end{theorem}
+
+\begin{proof}
+The reported experiment gives the second assertion from the first.
+Given the second, duality supplies feasible decisions on every finite
+forest, with one initial choice across all its roots. Close any finite
+list of restrictions under prefixes and apply Lemma~\ref{lem:select}.
+This gives the third assertion at all dates at once.
+
+For the converse we record the stopping-budget argument of \TGD,
+Lemma~4.4. If $d_s\ge0$ is adapted and $\sum_s d_s\le b$ pathwise for
+a deterministic $b$, put $\sigma_u=\inf\{s:\sum_{v\le s}d_v\ge u\}$
+for $0<u\le b$, with $\inf\varnothing=\infty$. These are stopping
+times. By the lengths of the successive intervals and Tonelli,
+\begin{equation}\label{eq:tonelli}
+ \E\sum_s d_s X_s
+ =\int_0^b \E[X_{\sigma_u}\ind_{\{\sigma_u<\infty\}}]\,\td u
+ \le b .
+\end{equation}
+For a bounded reporting time $\tau$, spend the freezes $\omega_i$ at
+$s<\tau$ and the whole remaining position at $s=\tau$. Both decisions
+are adapted. Formula~\eqref{eq:tonelli} bounds the contribution of
+coordinate $i$ to \eqref{eq:freeze} by $b_i$. Add cash and use Fatou
+for general $\tau$. In particular a terminal-only claim is covered by
+the same theorem on setting the earlier reports to zero. For a
+nonnegative terminal claim the terminal expectation test already
+implies every stopped test of this extension.
+
+Add unused initial cost to cash. At each zero price retain the
+\emph{repaired} incoming holding, returning to the original outgoing
+holding whenever the price is positive. The new positions remain
+nonincreasing and dominate the old positions. Extra holdings at a zero
+cost nothing and add their amounts times the next prices to the gain.
+Discarding an available share there would therefore allow a strict
+improvement at a child with a positive rebound. This proves existence
+of a dominating wealth satisfying \eqref{eq:repair}.
+
+Suppose another saturated wealth $W'$ dominates such a $W$. At a mean
+start use the zero vector and unbounded coordinate axes to get
+$c'\ge c$ and $b'\ge b$. Equal costs force equality. At a cap start,
+testing the root with just coordinate $i$ zero and all others one gives
+$b'_i\le b_i$. At that root $q_i=b_i$ by \eqref{eq:repair}. Sending
+the next price of $i$ to infinity forces $b'_i\ge q'_i\ge b_i$,
+even in the presence of initial slack at that root. This uses $T\ge1$.
+At a unit start the root wealths already agree. At any prefix with
+equal wealth, domination on the children says
+\[
+            (q'(h)-q(h))\cdot(y-x)\ge0\qquad(y\ge0).
+\]
+Unbounded axes imply $q'\ge q$ and the zero child forces equality on
+positive prices. At zeros the incoming ceilings agree by induction
+and \eqref{eq:repair} forces equality there too. This proves equality
+throughout. Any valid improvement could itself be majorized by a
+saturated wealth, proving maximality.
+
+At a unit root use the canonical representation $b=q(\one)$,
+$c=1-\sum_i b_i$, so that no redundant freeze occurs at time zero.
+Split the saturated budget into levels as in Section~\ref{sec:tree}.
+Each level satisfies the zero-price restriction. A split initial
+budget is detected by varying the first free vector, and a strictly
+intermediate single-input holding is detected by varying a child.
+In either case some evaluation of the level policies is nonconstant
+on sets of positive length. Splitting at that evaluation yields two
+distinct barycentres satisfying \eqref{eq:repair}. They are Borel by
+integration. Conversely in any convex decomposition of a maximal rule
+into valid rules, majorize each component by a saturated repaired wealth.
+Their average cannot have increased anywhere by maximality, so each
+component was already such a wealth. Affine evaluations identify the
+initial coefficients (the outgoing ones at a unit root) and all
+subsequent holdings. An initial vertex and binary holdings admit only
+the trivial decomposition. This proves extremality also in the entire
+convex class of valid rules.
+\end{proof}
+
+\paragraph{Consequences for initial and current reports.}
+At a unit start $W_1=1+b\cdot(x_1-\one)$ in the canonical convention.
+At a mean start $W_0=1+b\cdot(x_0-\one)$ for a saturated strategy.
+Requiring $F_0=1$ at every mean root forces the dominating strategy
+to have $c=1$ by evaluation at zero, and hence $F\le1$. If the same
+map $f$ of current observations is used at every date, evaluate the
+majorant at the unit prefix and all its children. This gives
+\[
+ f(y)\le 1+w\cdot(y-\one),\qquad w\ge0,\quad \sum_i w_i\le1.
+\]
+The right side works at every date by holding fixed shares. It is
+maximal even among causal rules. This recovers \DHeide, Theorem~4.2, for
+increasing pointwise mergers. The necessity of the majorant did not
+use monotonicity.
+
+\subsection{Test supermartingale and martingale inputs}
+
+A long-only self-financing strategy with cash (\sfw) uses
+\eqref{eq:gains} with initial cost at most one and
+\begin{equation}\label{eq:sf}
+ q_i(h)\ge0,\qquad q(h)\cdot x\le W(h),\qquad
+ q_i(h)=0\ \text{when }x_i=0 .
+\end{equation}
+The last convention is immaterial on \eqref{eq:reach}. In this
+subsection prices after the root have no upper bound. At a mean start
+the initial test for a report is domination by $c+b\cdot x_0$ with
+$c,b\ge0$, $c+\sum_i b_i\le1$. At a cap or unit start use $W_0=1$
+at each allowed root and require $F_0\le1$ there.
+
+\begin{theorem}[Self-financing portfolios]\label{thm:sf}
+On reachable paths $\scs\to\ec$ and $\mc\to\ec$ have the same valid
+rules, the Borel minorants of Borel \sfw\ wealth. For $\scs$ or $\mc$
+inputs with $\scs$ output the exact test is the initial test above
+and, at each nonterminal reachable $h$, existence of $v(h)$ satisfying
+\eqref{eq:sf} at wealth $F(h)$ such that
+\begin{equation}\label{eq:local}
+ F(hy)\le F(h)+v(h)\cdot(y-x)
+ \quad\text{for every reachable child }hy .
+\end{equation}
+These holdings may be chosen Borel. In all four classes the admissible
+rules are the saturated \sfw\ wealths. For a TSM output impose
+$F_0\le1$ at each possible root even on mean inputs, and for unit
+output impose $F_0=1$. In these two output variants the maximal
+portfolios start with wealth one at every root.
+\end{theorem}
+
+\begin{proof}
+For $\scs\to\ec$ use the $\scs$ dual on finite trees of reachable
+histories. Include the zero child wherever a decision is made and
+set dead holdings to zero. Lemma~\ref{lem:select} with portfolio
+fractions gives \eqref{eq:sf} simultaneously. For cap inputs every
+permitted root can be tested deterministically, and constant initial
+wealth one covers any feasible affine initial allocation there.
+Conversely, at the next step the wealth is nonnegative cash
+$W(h)-q(h)\cdot x$ plus $q(h)\cdot X_{t+1}$. Conditional integration
+of the nonnegative terms gives conditional expectation at most $W(h)$,
+with equality for $\mc$. Truncation justifies pulling out even
+unbounded measurable holdings. Integrability follows by induction.
+Bounded optional sampling and Fatou prove validity of every minorant.
+
+To see why $\mc$ requires the same tests, take a finite $\scs$
+experiment through date $n$. At each filtered atom, including the
+reporting information, let the old next mean be $m\le x$. Retain the
+old kernel with probability $1-\eta$ and otherwise insert the child
+\[
+                 z=\frac{x-(1-\eta)m}{\eta},\qquad 0<\eta<1.
+\]
+The new kernel has mean $x$. Keep the choice hidden until the
+transition, distinguish coincident children by labels, hold the new
+branch constant and report there at the first available date if still
+pending. One may do the same at an artificial mean parent. Unit and
+cap roots can be left unchanged. The original contribution to the
+expected report survives with factor at least $(1-\eta)^{n+1}$.
+All other contributions are nonnegative. A strict violation persists
+for small $\eta$ without any continuity of $F$. The inserted values
+can grow without bound.
+
+For $\scs$ output the initial test follows by the one-date dual and
+compactness, or by deterministic root tests under the cap. At any
+reachable history insert a finite next kernel of mean at most $x$ on
+a positive atom realizing that history. The conditional inequality
+must hold there. For $\mc$ use the same replacement just described
+and let $\eta$ tend to zero on the retained atoms. On a finite list
+of children including zero the dual to maximizing
+$\sum_j p_jF(hy_j)$ subject to $\sum_j p_j=1$, $p_j\ge0$ and
+$\sum_jp_jy_j\le x$ supplies $d+v\cdot y_j\ge F(hy_j)$ with
+$v\ge0$, $d+v\cdot x\le F(h)$. The zero child gives $d\ge0$.
+Raise $d$ to $F(h)-v\cdot x$. Fractions of the reported wealth and
+Lemma~\ref{lem:select} give \eqref{eq:local} for every child.
+Conversely the same conditional calculation proves the supermartingale
+inequality. Retaining the slack in cash at each step constructs a
+dominating \sfw\ wealth. If an initial cap or equality is imposed on
+the output, start this construction with one in cash.
+
+Top up unused initial cost. At mean starts without an extra output
+constraint, equality of the initial affine reports under domination
+follows as in Theorem~\ref{thm:pf}. In the other cases both saturated
+reports start at one. At a prefix of equal wealth vary each live
+price over all nonnegative values and use the zero child. All live
+holdings must agree, and dead coordinates stay zero. Induction
+establishes maximality and the asserted complete classes.
+\end{proof}
+
+The extreme maximal portfolios choose a single asset or cash initially
+when the initial allocation is free. After each observation with
+positive wealth they invest entirely in one live asset or cash.
+Indeed a split at a single prefix can be written as an average of two
+different allocations. Leave all other fractions unchanged. Subsequent
+wealth is linear in the wealth entering each child, giving a
+nontrivial decomposition. The same holds for a split initial budget.
+Conversely majorize the summands of any decomposition as in
+Theorem~\ref{thm:pf}. Child evaluations identify each allocation at
+positive wealth, where a vertex cannot split. At zero wealth there is
+only the zero continuation.
+
+The distinction between the two outputs persists on constant inputs.
+The deterministic reports $(1,1/2,1)$ are below cash but violate
+\eqref{eq:local}. The distinction between the inputs persists even
+without any zero price. Hold the first input through date one, then
+invest its value in a second positive input, keeping cash at a zero
+denominator. This saturated portfolio pays two on the deterministic
+e-process paths $(1,1,1)$ and $(1,1/2,1)$. The local test for
+$\scs$ output in Theorem~\ref{thm:sf} uses $\scs$ or $\mc$ inputs.
+For general $\ec$ inputs even tracking one input up to its first zero
+and staying at zero thereafter meets the affine child inequalities
+but fails the supermartingale requirement on the dip.
+
+\section{Increasing reports and the cost of monotone wealth}
+\label{sec:inc}
+
+In this section take mean or unit starts. A report is increasing if
+it is nondecreasing in every scalar entry of the entire history at a
+given date, throughout the start domain, including formal revivals in
+\eqref{eq:reach}. For histories of the same length write $g\gg h$ if
+every free scalar entry of $g$ is strictly larger than its counterpart
+in $h$. Fixed unit entries stay fixed, so a fixed root compares to
+itself. For a \pf\ wealth set
+\begin{equation}\label{eq:envelope}
+                        U_W(h)=\inf_{g\gg h}W(g).
+\end{equation}
+Let $D$ be all rational histories in the start domain over all dates.
+Write $\mathcal C$ for the increasing nonnegative tables on $D$ satisfying
+$\sum_h p_h f(h)\le1$ for every rational finite forest and every
+rational feasible $p,r$ in \eqref{eq:primal}. Define
+$Af(h)=\inf_{d\in D,\ d\gg h} f(d)$, at the same date.
+
+\begin{theorem}[Increasing complete class]\label{thm:inc}
+For increasing Borel rules with $\ec$ output the input tests
+$\ec,\scs,\mc$ agree. The $U_W$ form an increasing Borel complete
+class and themselves have $\scs$ output on $\scs$ inputs.
+An increasing valid rule is maximal among increasing valid rules on
+the full start domain precisely when
+\begin{equation}\label{eq:rational}
+      F=A(F|_D),\qquad F|_D\ \text{is maximal in }\mathcal C .
+\end{equation}
+Every increasing valid rule has an increasing admissible majorant.
+Even for $K=1$, $T=2$, an increasing valid rule can have no
+increasing \pf\ majorant of unit cost. A necessary four-row problem then has exact cost $6/5$.
+\end{theorem}
+
+\begin{proof}
+\emph{Transfer of validity.}
+For each input of one $\ec$ experiment through $n$, put $Z_n=X_n$ and
+$Z_s=\max\{X_s,\E[Z_{s+1}\mid\F_s]\}$ backwards. By induction the
+first equality $Z_s=X_s$ attains the stopping value, so $\E Z_0\le1$.
+The process
+\[
+ N_t=Z_t+\sum_{s<t}\big(Z_s-\E[Z_{s+1}\mid\F_s]\big)
+\]
+is a nonnegative martingale dominating $X$. At a unit root $Z_0=1$
+almost surely. These constructions use the same filtration and can
+be extended constantly after $n$. Full-history monotonicity transfers
+every bounded test from $\mc$ to $\ec$. The reverse implications are
+inclusions of experiments. For a single all-time majorant under the
+law one may take the increasing limits of the finite-horizon $Z_s$ at
+each fixed $s$. Their means are bounded by one by the stopping
+interpretation. Conditional monotone convergence gives a supermartingale
+and the same compensator gives the martingale.
+
+\emph{Strict upper histories.}
+If $F\le W$ is increasing, then $F(h)\le U_W(h)$. Each strict sublevel
+set of $U_W$ is a union of relatively open lower boxes, one for each
+$g$ with $W(g)$ below the level. Thus $U_W$ is upper semicontinuous,
+increasing and finite. An infimum over a closed upper orthant would
+pose a projection problem. Also $U_W$ can exceed $W$ at a discontinuity
+of the past. For instance, hold one input and freeze at date one
+only if its value is exactly $1/2$. At $(1,1/2,2)$ the wealth is
+$1/2$ while the envelope is two. Validity thus needs a separate proof.
+
+Take any finite stopped $\ec$ experiment. Raise every free entry by
+$\epsilon>0$. At a mean start the input costs increase by at most
+$\epsilon$. Use the perturbed branch with probability
+$\rho=1/(1+\epsilon)$ and zeros otherwise. At a unit start keep the
+root fixed, duplicate the initial information and reporting decision
+on the second branch, and conceal the independent coin until date one.
+Thereafter the second branch has zero prices. For any prospective
+input stop, the event $A\in\F_0$ of continuing past the root is the
+same on both branches. Its old expected payment on $A$ was at most
+$\Prob(A)$, by stopping at zero time on $A^c$. Its new contribution
+is at most $\rho(1+\epsilon)\Prob(A)$, and the contribution on $A^c$
+is $\Prob(A^c)$. Thus the perturbed experiment is valid. The new
+wealth on the retained branch dominates the old envelope at reporting,
+so $\rho\,\E U_W(X_{0:\tau})\le1$. Let $\epsilon\downarrow0$ and use
+the finite tests in Theorem~\ref{thm:pf}.
+
+For the stronger output, fix $g\gg h$. Compare $hy$ with
+$g(y+\epsilon\one)$, then use continuity of the affine last step to
+obtain $U_W(hy)\le W(gy)$. Under any finite kernel with mean at most
+$x(h)$ the expectation of the latter is at most $W(g)$ since
+$q(g)\ge0$ and $x(g)\ge x(h)$. Infimizing gives the finite local
+tests of Theorem~\ref{thm:sf}. The initial report is $W_0$ by affinity.
+
+\emph{A countable maximality test.}
+On a finite rational forest the feasible polytope has rational
+vertices. It is bounded since the root constraints bound the root
+excesses and the internal rows successively bound their descendants.
+Thus rational tests suffice even for real feasible masses.
+Every coordinate $f(h)$ in $\mathcal C$ is bounded by
+$M(h)=\max(1,\max_{s,i}x_s^i)$, by placing mass $1/M(h)$ on that
+path. Hence $\mathcal C$ is closed in a countable product of compact
+intervals and compact. It contains $F|_D$ for each increasing valid
+$F$.
+
+For $f\in\mathcal C$, the function $Af$ is increasing and upper
+semicontinuous, with $(Af)|_D\ge f$. Repeat the perturbation argument,
+rounding every free entry to the next strictly higher multiple of
+$1/N$, even at grid points, with $\epsilon=1/N$. Rounding respects
+shared prefixes. Merging equal rounded prefixes can only remove
+information. The new stopped law has rational prices and its bound
+follows from $\mathcal C$ for real masses. On the retained branch
+the rational report is at least the original $Af$. Taking limits
+proves validity. Also $F\le A(F|_D)$ for increasing $F$.
+Consequently a maximal rule equals its extension and must restrict
+to a maximal table, since an improved table extends to an improved
+rule. Conversely a dominating increasing rule with the same rational
+table cannot exceed its extension. This proves \eqref{eq:rational}.
+
+Explicitly, for each rational $d$ and each rational $a>f(d)$, replace
+$f$ by $\max(f,a)$ on the rational upper orthant of $d$ at that date.
+Maximality is equivalent to some finite payoff test failing for each
+such replacement. This is the smallest increasing change taking
+$f(d)$ to at least $a$, and a strict improvement permits such an $a$.
+Finally enumerate $D=(d_j)_{j\ge1}$ and maximize
+$\sum_j2^{-j}f(d_j)/M(d_j)$ on the compact subset above $F|_D$.
+Uniform convergence gives continuity and positive weights give a
+maximal table. Its extension is the desired majorant. Every maximal
+increasing rule therefore equals some $U_W$.
+
+\emph{Failure of increasing freezing.}
+Report the first input through date one. With $x=X_1^1$ and $y=X_2^1$
+report from date two onwards
+\begin{equation}\label{eq:hull}
+ B(x,y)=
+ \begin{cases}
+ \min(y,1),& x<1,\\
+ x,&x\ge1 .
+ \end{cases}
+\end{equation}
+The rule is increasing, including across $x=1$. Hold the share until
+date one. Freeze if $x\ge1$, otherwise mark through date two and
+freeze. This wealth dominates $B$ but decreases from two to one
+between $(1/2,2)$ and $(1,2)$.
+
+In fact the reports are maximal among increasing rules. Majorize any
+increasing improvement by a saturated \pf\ wealth. The initial
+reports force full first exposure to input one, by the root comparison
+at mean start and the unbounded child test at each root. For $x\ge1$
+the payment at $y=0$ forces immediate freezing. For $x<1$ the demand
+at $y=1$ forces full holding. For $x<1,y\ge1$ compare with $x=1$ by
+monotonicity to bound every later report by one. For $x<1,0<y<1$
+wealth at date two is $y$, and if there is another date the required
+payment $y$ at next price zero forces freezing. At $y=0$ compare
+with arbitrarily small positive $y$ at fixed later observations.
+These bounds give equality at every date.
+
+Fix the root and any other inputs at one. Write a proposed increasing
+\pf\ majorant's date-one value as $c+bx$, and its next holdings at
+$x=1/2,1$ as $u,v$. The date-one demand at $2$, the demands at
+$(1,0),(1/2,1)$, and the order comparison at $y=2$ give
+\begin{equation}\label{eq:four}
+\begin{aligned}
+ c+2b&\ge2, & c+b-v&\ge1,\\
+ c+b/2+u/2&\ge1, & b/2+v-3u/2&\ge0,
+\end{aligned}
+\qquad 0\le u,v\le b .
+\end{equation}
+The multipliers $(1,1,3,1)/5$ in row order give $c+b\ge6/5$.
+The feasible point $(c,b,u,v)=(2,4,2,1)/5$ meets all four rows
+with equality. This prices precisely the four-row grid restriction,
+which already rules out a unit-budget increasing \pf\ majorant.
+\end{proof}
+
+The cap-start variant genuinely differs. With one input, report one
+initially and the current input thereafter. This increasing reset rule
+works for cap-start $\scs$ because one covers $X_0$. For $\ec$ take
+$X_0=0$ and $X_1=0$ or $2$ equiprobably, already revealed by $\F_0$,
+holding thereafter. Every stopped input is bounded by $X_1$. Reporting
+at zero time on the low event and later on the high event pays $3/2$
+in expectation. The Snell majorant would start at two on the high
+event. Appendix~\ref{app:grid} gives a separate obstruction caused by
+a missing intermediate price on a bounded grid.
+
+\section{Neutral padding and the first investment}\label{sec:pad}
+
+Let $\calI$ be a countable label universe. Each nonempty finite
+$S\subseteq\calI$ has a rule $F^S$ valid on its full input domain.
+Use mean or unit starts and the default output bounds, including
+unit-start TSMs when both sides start at one. Write $\iota_{B,S}h$
+for the history obtained by adding identically unit paths for labels
+in $S\setminus B$. Set $F^\varnothing=1$ for bookkeeping. The
+all-subset comparison is
+\begin{equation}\label{eq:pad}
+ F^B(h)\le F^S(\iota_{B,S}h)
+ \quad(\varnothing\ne B\subseteq S,\ h\text{ reachable on }B).
+\end{equation}
+We call equality projectivity. Symmetry is invariance under all label
+permutations within each $S$. For saturated portfolios let the first
+exposure be $w_i^S=b_i^S$ at a mean start and $w_i^S=q_i^S(\one)$
+at a unit start.
+
+\begin{theorem}[Projective complete classes]\label{thm:pad}
+Suppose each rule is individually admissible for $\ec\to\ec$, or
+each is individually admissible for one of the four arrows of
+Theorem~\ref{thm:sf}. Then \eqref{eq:pad} is equivalent to equality
+there, and to the following two conditions on the corresponding
+portfolios.
+\begin{enumerate}
+\item There are unique $w_i\ge0$ with $\sum_{i\in\calI} w_i\le1$
+and $w_i^S=w_i$ for every $i\in S$.
+\item On each padded decision prefix the outgoing holdings of all
+retained labels equal their holdings in the smaller portfolio.
+\end{enumerate}
+On a countably infinite universe symmetry forces every admissible
+$\ec\to\ec$ rule in such a family to equal one. For $\scs$ or $\mc$
+inputs symmetry forces zero first exposure and zero holdings in any
+label with an entirely unit past. It permits nonconstant admissible
+projective families. In either model every family satisfying
+\eqref{eq:pad} has an individually admissible projective majorant in
+the unrestricted class.
+\end{theorem}
+
+\begin{proof}
+The padded restriction of a valid rule is valid on the smaller
+experiment, by adjoining deterministic unit streams. Maximality on
+$B$ turns the inequality into equality. Every saturated wealth is
+one on the all-unit history. At the first free observation vary each
+retained coordinate, obtaining equality of its coefficients with
+those of the singleton. The budget on each finite set gives the sum
+bound. Subtract equality at a parent from equality at its children
+and vary the retained next prices. For \pf\ all prices are free,
+whereas for \sfw\ only live prices vary and dead holdings are zero.
+This identifies precisely the stated holdings. Conversely these
+conditions propagate equality by \eqref{eq:gains}, since the additional
+increments vanish. The reachable domain matters. For example
+$1+|S|\ind_{\{\text{a zero has revived}\}}$ agrees with cash on
+reachable $\scs$ paths and satisfies the literal one-sided comparison,
+but equality can fail on impossible histories.
+
+Symmetry of each pair forces all the $w_i$ equal. On $N$ labels their
+common value is at most $1/N$, and on a countably infinite universe
+it is zero. Under \eqref{eq:ceil} every later exposure is then zero.
+For \sfw, add arbitrarily many neutral copies of a label whose entire
+past is one. Wealth stays unchanged. Compatibility and symmetry of
+the reports, hence of the identified holdings, give the same position
+in each copy. Each share costs one. Affordability forces that position
+to vanish.
+
+For the promised example start in cash. At each decision history on
+$S$ let
+\begin{equation}\label{eq:depart}
+\begin{aligned}
+ D^S(h)&=\{i\in S:x_t^i>0,\ x_s^i\ne1\text{ for some }s\le t\},\\
+ W^S(hy)&=
+ \begin{cases}
+ W^S(h),&D^S(h)=\varnothing,\\[2pt]
+ \displaystyle \frac{W^S(h)}{|D^S(h)|}
+       \sum_{i\in D^S(h)}\frac{y_i}{x_t^i},&D^S(h)\ne\varnothing .
+ \end{cases}
+\end{aligned}
+\end{equation}
+This \emph{departure rule} invests equal amounts in the indicated
+live assets. The holdings cost exactly the available wealth when
+$D^S(h)$ is nonempty, and are Borel. Added unit paths never enter
+$D^S$, so induction gives projectivity even on the formal price
+domain. Theorem~\ref{thm:sf} gives admissibility on reachable paths.
+The path $1,1/2,1$ has positive probability on a martingale tree and
+pays two. Thus date two is the first possible nontrivial date with
+a unit root. At a mean root starting at $1/2$ one step suffices.
+
+For joint majorization, consider histories on all labels with only
+finitely many paths deviating from one. At each date this is a
+standard Borel space, a countable union of finite-dimensional slices.
+Retain \eqref{eq:reach} for \sfw. Use $b_i\in[0,1]$ with every finite
+partial sum at most one, and write
+\[
+                   W_0=1+\sum_i b_i(x_0^i-1).
+\]
+At a unit start use $b=q(\one)$. Use \eqref{eq:ceil} for \pf\ and
+portfolio fractions with every finite partial sum at most one for
+\sfw. The products of the decision intervals are compact metrizable.
+On a fixed path only finitely many terms in the initial deviations
+or in any gain are nonzero. At each history require $W(h)\ge
+F^S(h|_S)$ for every finite nonempty $S$ containing the deviating
+labels. These countably many path constraints have the regularity of
+Lemma~\ref{lem:select}.
+
+A finite subsystem involves only finitely many labels in the tests
+and deviations. A saturated majorant on their union, extended by zero
+holdings elsewhere, works by \eqref{eq:pad}. Use cash for the empty
+union. Lemma~\ref{lem:select} now gives a simultaneous strategy. For
+\pf\ perform the repair \eqref{eq:repair}. On restriction to any
+padded finite set, omitted initial mass becomes cash and omitted
+labels contribute no gains. These restrictions are saturated and
+agree under every further padding. This proves the last assertion.
+\end{proof}
+
+Thus maximality among coherent families is equivalent to individual
+maximality for a coherent family. Only the initial ceilings are fixed
+globally in the e-process case. For example, with fixed weights one
+can freeze a coordinate at the first decision date at which its own
+price is positive and some other stream has already exceeded two.
+This respects padding and \eqref{eq:repair}. For individually maximal
+increasing e-process rules the joint \pf\ majorant also gives
+$F^S=U_{W^S}$ by Theorem~\ref{thm:inc}. The affine first free
+observation is unchanged by this envelope, identifying the same
+global first exposures.
+
+\paragraph{A bound without admissibility.}
+For any symmetric valid $\ec\to\ec$ rule average a dominating
+saturated \pf\ strategy over the finite label permutations, returning
+holdings to their original labels. The constraints and wealth are
+linear, and each first exposure is at most $1/|S|$. The proceeds of
+a share never exceed its largest observed price. On a history whose
+deviations are confined to $B$ this gives
+\begin{equation}\label{eq:dilution}
+ F^S(h)\le 1+\frac{1}{|S|}\sum_{i\in B}
+                  \left(\max_{s\le t}x_s^i-1\right)_+ .
+\end{equation}
+On a countably infinite universe append arbitrarily many unit paths
+in \eqref{eq:pad} to obtain $F^B\le1$. Cash therefore dominates even
+within increasing rules. By Theorem~\ref{thm:inc} this conclusion
+also holds for increasing $\scs,\mc$ input rules with $\ec$ output
+under the full-history comparisons of that theorem. Even if padding
+is compared only on reachable paths, the bound follows there by
+applying \eqref{eq:dilution} to the full-domain majorant.
+
+\paragraph{Symmetric trading rules.}
+Several choices illustrate the remaining freedom for TSMs.
+The strategy \emph{depart} in \eqref{eq:depart} rebalances after
+each observation. A symmetric \emph{switch} can instead invest in
+the members of $D^S(h)$ with the most recent first departure, sharing
+wealth equally at ties and holding cash when $D^S(h)$ is empty.
+It switches to a newly observed departure at a positive price.
+A \emph{terminal trade} for a fixed $T\ge2$ holds one in cash until
+$T-1$ and uses \eqref{eq:depart} just for the last step. The selection
+sets in both variants are permutation equivariant and unchanged by
+unit padding. Each reports its full self-financing wealth throughout
+and is admissible by Theorem~\ref{thm:sf}. The single dip and rebound
+in the last two steps pays two for each. The finite tests in
+Appendix~\ref{app:grid} also use an asymmetric switch and a
+terminal-only payoff. Erasing preterminal reports there tests
+$\ec$ validity and would generally violate \eqref{eq:local}.
+
+\subsection{Padding on a calendar}\label{sec:calendar}
+
+In \DHeide, Definitions~2.5--2.6, deterministic finite active sets
+$I_t$ increase to $\calI$. Label $i$ arrives at $a_i=\min\{t:i\in I_t\}$
+and $x_s^i=1$ for $s<a_i$. At time $t$ compare $S$ only with
+$B=S\cap I_t$. This changes the quantifiers in \eqref{eq:pad}.
+A separate change would require validity only on scheduled inputs.
+
+\begin{proposition}[Calendar comparisons]\label{prop:cal}
+For individually admissible full-domain rules as in
+Theorem~\ref{thm:pad}, one-sided calendar comparisons imply equality
+on scheduled histories. The exact test there is agreement of initial
+slopes on active labels at a mean root and agreement of the holdings
+for the step into each $t\ge1$ on $S\cap I_t$ at the padded past.
+For \sfw\ only live coordinates count.
+\end{proposition}
+
+\begin{proof}
+At the all-one root both wealths are one. Vary each active free price
+above and below one to force slope equality. At a fixed root there
+is no such test. At the previous date the two portfolios on $S$ and
+$B$ reduce by induction to the same portfolio on $S\cap I_{t-1}$,
+including its active slopes. Thus their difference at $t$ is linear
+in the active increments. Every positive previous price, including
+a new unit arrival, can move in either direction, forcing equality
+of the corresponding coefficients. At an old zero \pf\ retains the
+equal incoming holdings by \eqref{eq:repair}, whereas \sfw\ has no
+increment there. If no label is active both wealths are one.
+This proves necessity and equality. Conversely equal coefficients
+and the preceding reduction propagate equality. If arbitrary
+unscheduled pasts are tested inside $B$, the preceding reduction
+need not apply. Affinity then requires comparison of both the slopes
+and the value at the unchanged next vector for equality.
+\end{proof}
+
+Order labels by arrival, breaking ties by index. Tracking the first
+member of each set is admissible and calendar-projective, yet every
+singleton has weight one. On the actual nested sets a summable bound
+survives for \pf. Put $r_i=a_i$ at mean start and
+$r_i=\max(1,a_i)$ at unit start. Take the supremum over scheduled
+pasts of the exposure of $i$ on its first possible move in $I_{r_i}$,
+using the initial slope if $r_i=0$. In any later $I_t$ this exposure
+on each such past agrees by Proposition~\ref{prop:cal} and is bounded
+by the initial ceiling of $i$ in $I_t$. Taking a common later $t$
+for any finite list proves that the suprema sum to at most one.
+
+For a \emph{countably infinite} universe there are arbitrarily many
+labels outside each finite $I_t$. Appending such labels to the
+active subset in \eqref{eq:dilution} bounds every scheduled symmetric
+e-process report by one under calendar projectivity. For an admissible
+full-domain \pf\ family every active exposure must vanish, since a
+positive one permits an unbounded value at that step. Hence scheduled
+wealth is one. If comparisons also cover arbitrary pasts on the active
+subset and every finite set eventually becomes active within the
+comparison horizon, the bound holds on every past at sufficiently late
+dates. Constant continuation of wealth gives it at earlier dates as
+well. The one-label identity shows why the calendar argument requires
+infinitely many labels.
+
+\begin{proposition}[Validity on the schedule alone]\label{prop:sched}
+Suppose only scheduled inputs are tested and compared. For $\ec\to\ec$
+use \eqref{eq:gains} with cash and initial slopes of total cost at most
+one, slopes allowed only for $r_i=0$. For the step into $t\ge1$ the
+holdings must be nonnegative and jointly affordable. They are zero
+for $r_i>t$, may be newly bought for $r_i=t$, and cannot exceed their
+incoming values for $r_i<t$. The valid reports are precisely the
+Borel minorants of such wealth. The admissible reports are exactly the
+saturated wealths that retain available old shares at zero. For $\scs,\mc$ inputs use \eqref{eq:sf} freely among
+$r_i\le t$, with \eqref{eq:local} on permitted children for $\scs$
+output and the corresponding initial test.
+\end{proposition}
+
+\begin{proof}
+In a probability experiment a coordinate with $r_i>0$ has initial
+price one. Its root excesses in \eqref{eq:primal} must all vanish.
+The zero increments propagate this through date $r_i-1$. Remove
+these excess columns. Conversely a feasible subprobability now
+completes by adding a path equal to one until each first move and
+zero from that move on. Free initial prices start at zero. For an
+initially fixed coordinate this costs exactly the added mass and for
+a free coordinate nothing. The added path satisfies the local rows
+with zero excess, so addition preserves feasibility. Use the same
+completion for $\scs$ and constant allowed prices for $\mc$.
+
+Initial slopes on fixed unit coordinates are cash. Absence of the
+excess column at the last dormant parent removes the ceiling into
+$r_i$. Earlier positions on deterministic unit increments can be
+zeroed. Setting all movable children to zero enforces affordability.
+Apply Lemma~\ref{lem:select}, parametrizing new holdings by fractions
+of wealth at unit price and old holdings by fractions of incoming
+shares. The martingale replacement in Theorem~\ref{thm:sf} preserves
+every coordinate still fixed to one.
+
+For sufficiency take the finite-horizon Snell envelopes $Z^i$ of
+Theorem~\ref{thm:inc}. For $s<r_i$, $Z_s^i\ge1$ and $\E Z_s^i\le1$
+give equality to one almost surely. With $q^-=q(h^-)$ initially $b$,
+let $V_s=W_s+q^-\cdot(Z_s-X_s)$. For $q=q(h)$ the next value is
+$W_s-q\cdot X_s+q\cdot Z_{s+1}$, so
+\[
+ \E[V_{s+1}\mid\F_s]\le W_s+q\cdot(Z_s-X_s)\le V_s .
+\]
+Old holdings cannot increase and the gap for new purchases is zero.
+Thus $V\ge W$ is a supermartingale with initial mean at most one.
+For $\scs,\mc$ inputs use the conditional argument of
+Theorem~\ref{thm:sf}. The repair at old zeros costs nothing and
+preserves affordability. The equal-wealth child comparisons in
+Theorems~\ref{thm:pf} and \ref{thm:sf}, now varying just the eligible
+prices, give maximality. To see reachability for $\ec$, toss an independent coin at each
+first-move date, including a free root. For each coordinate first
+moving then, follow its prescribed path on success and use zeros
+from that date on failure. Choose each success probability positive
+with its product with every corresponding path maximum at most
+one. Before the toss the coordinate is one if dormant. Conditional
+on reaching the toss, every subsequent stopped payment has mean at
+most one given the previous observations. All successes have positive
+joint probability. For $\scs,\mc$ the balancing splits in
+Section~\ref{sec:model} preserve dormant prices.
+\end{proof}
+
+Here a symmetric $\ec$ rule can be nonconstant. Take the first possible
+move $r=\min_{i\in\calI}r_i$ in the universe and $m=|I_r|>0$.
+Report one until $r$, then use
+\[
+          \left(1+\frac1m\sum_{i\in S}(z_i(t)-1)\right)_+ ,
+ \qquad z_i(t)=\text{first positive }x_s^i\text{ on }[r,t],
+\]
+with $z_i(t)=0$ if none exists. On the schedule at most $m$ labels
+can move at $r$. Clipping is redundant. Buy $1/m$ of each eligible
+label, then freeze at its first positive value, retaining the shares
+through zeros. Proposition~\ref{prop:sched} proves admissibility and
+the formula respects unit padding. Off schedule make all $|S|>m$
+prices simultaneously zero or two equiprobably at $r$, unrevealed
+beforehand. Expected payment is $(1+|S|/m)/2>1$. This explains the
+importance of full-domain validity in Theorem~\ref{thm:pad}.
+
+\section{The sharp expected maximum FDP}\label{sec:risk}
+
+\subsection{A finite program for all family sizes}
+
+Fix $K$ hypotheses, of which $K_0=k\ge1$ are true, and write
+$L=K-k$. Under the law considered the true inputs are jointly valid
+e-processes. The $L$ false inputs are unrestricted nonnegative adapted
+processes. Their observations belong to the common filtration.
+Write $N$ for the true set and
+\[
+ V_j(n)=\max_{s\le n}X_s^j,\qquad V_j=\sup_n X_n^j,\qquad
+ p_j(n)=1\wedge V_j(n)^{-1},\qquad 1/0=\infty .
+\]
+Fix $0<q<1$ and $\lambda=K/q$. A set $R$ is self-consistent at $n$
+if $p_j(n)\le q|R|/K$ for every $j\in R$ \cite{br}. Its loss is
+$\FDP_N(R)=|R\cap N|/(|R|\vee1)$. Let $\mathcal S_n$ contain all
+such sets, including the empty set. Their union is self-consistent,
+since enlarging the set relaxes the threshold. It equals the
+Benjamini--Hochberg (BH) rejection set $R_n^{\rm BH}$ \cite{bh}.
+Its size is the largest $r$ for which at least $r$ values are at most
+$qr/K$, with default zero.
+
+Use $z_i^*$ for the $i$th largest of the $k$ true coordinates. Define
+\begin{equation}\label{eq:loss}
+ H(z)=\max\left(\{0\}\cup
+ \left\{\frac{i}{r}:1\le i\le k,\ i\le r\le i+L,\ z_i^*\ge1/r
+ \right\}\right).
+\end{equation}
+Form a finite tree of words in the $k$ true labels. Each label can
+occur $K$ times, at successive levels $1/K,\ldots,1$ in order of
+decreasing integer denominator.
+The vector $z(w)$ of last levels after a word $w$ has zero entries
+for absent labels. At a nonempty prefix $u$ let $j(u)$ be its last
+letter and $y(u)$ its new level. Each prefix, including the empty
+word, is a possible endpoint. Write $u\preceq w$ for the prefix order
+and omit the empty prefix in purchase sums.
+
+\begin{theorem}[Exact SupFDR program]\label{thm:risk}
+The two worst-case risks
+\[
+ \sup_{\rm laws}\E\sup_n\FDP_N(R_n^{\rm BH})
+ \quad\text{and}\quad
+ \sup_{\rm laws}\E\sup_n\max_{R\in\mathcal S_n}\FDP_N(R)
+\]
+agree. Their common value is the minimum
+\begin{equation}\label{eq:risklp}
+\begin{aligned}
+ &c+\frac{q}{K}\sum_{j=1}^k b_j\\
+ &\sum_{\substack{u\preceq w\\ j(u)=j}}a(u)\le b_j
+                         &&(w,\ j\le k),\\
+ &c+\sum_{u\preceq w} a(u)y(u)\ge H(z(w)) &&(w),\\
+ &c,\ b_j,\ a(u)\ge0 .
+\end{aligned}
+\end{equation}
+The same value is sharp over adapted choices of self-consistent
+reports. Replacing $H$ by $\ind_{\{H\ge x\}}$, $0<x\le1$, gives
+the sharp probability of ever attaining FDP at least $x$.
+\end{theorem}
+
+\begin{proof}
+A report of size $r$ with $i>0$ true rejections entails
+$i\le r\le i+L$ and $V_i^*\ge\lambda/r$ among the true coordinates,
+since $\lambda/r>1$. Thus the whole path of losses is bounded by
+$H(V/\lambda)$, using only the true $V$ in this expression.
+
+\emph{Charging all purchases on a coordinate together.}
+Put $s=(1-\epsilon)\lambda$ for $0<\epsilon<1$. At each physical date
+$n$ append every as yet unrecorded level $y$ reached by a true
+coordinate at price $sy$ or higher. Use a fixed order of labels and
+increasing levels within each label. Multiple letters in one update
+are all simulated after observing that update. Every hit needed by
+\eqref{eq:loss} is included even if the original supremum is unattained.
+Any extra hits can only raise the payoff. There are at most $kK$
+letters, so the eventually recorded word has a cover in
+\eqref{eq:risklp}.
+
+Let $A_{jn}$ be the sum of \emph{all} purchases $a(u)$ on true label
+$j$ simulated at date $n$. Then $A_{jn}$ is $\F_n$-measurable and
+$\sum_n A_{jn}\le b_j$ pathwise. Apply \eqref{eq:tonelli} once to
+this whole sequence for each $j$. On the realized word,
+\begin{equation}\label{eq:purchase}
+ \E\sum_{u:\,j(u)=j} a(u)y(u)
+ \le \frac1s\,\E\sum_n A_{jn} X_n^j
+ \le \frac{b_j}{s}.
+\end{equation}
+The deterministic budget is essential because purchases are chosen
+after seeing the observations. Add cash, sum over $j$, and let
+$\epsilon\downarrow0$. This proves the upper bound.
+
+\emph{The dual endpoint law.}
+At each letter display its new level on that label, zero on the
+others. A word ends by emitting blanks with all displays zero and
+without an advance termination signal. A unit budget on label $j$
+is a mixture of ordinary stopping policies on this tree. Stop at
+the first cumulative purchase reaching a level uniform on $(0,1]$,
+or never. Its expected display conditional on each endpoint is the
+sum of the weighted levels there. Conversely a deterministic policy
+can spend its unit at a single paying prefix along any path. Stopping
+at a zero display can be replaced by never buying on that subtree.
+There are finitely many pure policies. Scaling by $b_j$ turns the
+cover into a finite program with a cash column costing one and stop
+columns costing $q/K$.
+
+Duality now maximizes $\sum_w \pi_w H(z(w))$ over nonnegative
+endpoint masses of total at most one, with each true label's optimal
+expected stopped display at most $q/K$. Both programs are feasible
+and bounded. Pad to total mass one at the empty word. Explicitly,
+if $m(u)=\sum_{w\succeq u}\pi_w$, the mass-weighted stopped values
+are given from leaves upwards by
+\begin{equation}\label{eq:wordstop}
+ D_j(u)=\max\left\{
+ m(u)y(u)\ind_{\{j(u)=j\}},\ \sum_{v:\,v^-=u}D_j(v)
+ \right\}.
+\end{equation}
+At the empty word use zero for the first term. The first term counts
+the whole subtree mass. Continuing past an endpoint there pays zero
+on its terminating part. Unlike the reporting experiment in
+Section~\ref{sec:tree}, there is no flag announcing the endpoint at
+the paying letter.
+
+\emph{Realizing the law by BH.}
+Sample the word privately, emit the true displays multiplied by
+$\lambda$ in their natural filtration and pad with blanks. Start
+at a deterministic unit root. Every future stopped true payment
+has expectation at most $\lambda q/K=1$ by \eqref{eq:wordstop}.
+A root stop gives one and the root reveals no information. Keep all
+false streams at one through the deterministic last possible letter
+time $kK$. At the next tick choose a maximizing pair $(i,r)$ in
+\eqref{eq:loss} from the records by a fixed tie rule, if $H>0$, and
+make exactly $r-i$ false streams jump to $\lambda$. Otherwise make
+no jump. This decision uses only past data. No information about
+termination has been disclosed early.
+
+The $i$ qualifying true labels and the $r-i$ raised false labels
+form a self-consistent set. BH therefore selects some $s'\ge r$
+labels, at most $r-i$ of them false, since all remaining false
+$p$-values equal one. Its loss is at least
+$1-(r-i)/s'\ge i/r$. The unit root cannot create an additional
+qualifying true record since $1/\lambda<1/K$. The pathwise upper
+bound thus gives equality. BH is itself adapted, and the same argument
+works for the threshold payoff. Since the FDP takes only finitely many values, an exceedance of
+the indicated weak threshold by the supremum is attained at a finite
+date.
+\end{proof}
+
+\subsection{Reciprocal targets and the global null}
+
+Let $T_k(v)=\max_{i\le k}i v_i^*$ be the Simes statistic
+\cite{simes}. In the normalization of \TGD, Definition~4.1, let
+$\kappa_k=\sup_{t>0,\,{\rm laws}} (t/k)\Prob\{T_k(V)\ge t\}$.
+For $x=1/j$ with integer $j\ge1$ and $jk\le K$, the largest eligible
+size with $i/r\ge x$ is $r=ji$, since $(j-1)i\le L$. Consequently
+\begin{equation}\label{eq:tail}
+ \{H(V/\lambda)\ge x\}=\{T_k(V)\ge xK/q\},\qquad
+ \sup_{\rm laws}\Prob\{\sup_n\FDP_N(R_n^{\rm BH})\ge x\}
+ =\min\left(1,\frac{qk\kappa_k}{xK}\right).
+\end{equation}
+This attains the bound of \TGD, Theorem~7.2, with $m_x=k$.
+
+For completeness, the sharp tail at every scale follows directly
+from the same tree. Use levels $1/i$ in the order $i=k,\ldots,1$
+and minimize $\max_j D_j(\varnothing)$ over probability laws supported
+on words with $T_k(z)\ge1$. Denote the minimum by $\delta$. It exists
+by compactness and is positive since the first paying letter has
+level at least $1/k$ and one label occurs first with probability at
+least $1/k$. If $T_k(V)\ge t$ has probability $p>0$, form the word
+at scale $(1-\epsilon)t$ as above and condition its law on that
+event. Every fixed word policy on a label has conditional expected
+display at most $1/[p(1-\epsilon)t]$ by nonnegativity and
+\eqref{eq:purchase} before conditioning. Hence $p\le1/(t\delta)$ in
+the limit. Conversely activate an optimal law with probability
+$\min(1,1/(t\delta))$ and otherwise emit blanks. Scaling by $t$ gives
+valid e-processes and guarantees success on activation. Thus
+$\kappa_k=1/(k\delta)$ and the sharp tail is
+$\min(1,k\kappa_k/t)$. This proves \eqref{eq:tail} using
+Theorem~\ref{thm:risk}. For $L=0$ the payoff itself is the Simes
+indicator and the sharp risk is $\min(1,q\kappa_K)$.
+
+For example, at $K=100$ the pairs $(x,k)=(0.04,4),(0.05,5)$ have
+$xK=k$. With that true count fixed, the level giving exceedance
+probability $\alpha=1/20$ is $q=\alpha/\kappa_k$. Substituting
+$\kappa_4=1920/1193$ \cite{he} and
+$\kappa_5=79293900000/46996167149$ \cite{qian} gives
+$1193/38400$ and $46996167149/1585878000000$, respectively. The true-count restriction is essential to these
+calibrations.
+
+\subsection{Two true hypotheses and one false hypothesis}
+
+\begin{corollary}[Five linear pieces]\label{cor:five}
+For $k=2,L=1$ the sharp risk in Theorem~\ref{thm:risk} is the lower
+envelope of the five lines $c+(2q/3)b$ in Table~\ref{tab:lines}.
+The best multiplier of $qk/K$ uniform over $0<q<1$ is $41/24$, and
+the risk on $0<q\le2/3$ is $41q/36$.
+\end{corollary}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact risk and hedge parameters. The price of cash is one,
+and $b$ is the budget on each true label. The endpoints at zero and
+one are limits.}\label{tab:lines}
+\setlength{\tabcolsep}{9pt}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+Piece & Range of $q$ & $c$ & $b$ & Left risk & Right risk\\
+\midrule
+1 & $[0,2/3]$     & $0$     & $41/24$ & $0$     & $41/54$\\
+2 & $[2/3,5/6]$   & $13/54$ & $7/6$   & $41/54$ & $8/9$\\
+3 & $[5/6,7/8]$   & $1/3$   & $1$     & $8/9$   & $11/12$\\
+4 & $[7/8,15/16]$ & $19/36$ & $2/3$   & $11/12$ & $17/18$\\
+5 & $[15/16,1]$   & $2/3$   & $4/9$   & $17/18$ & $26/27$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Certificates for Table~\ref{tab:lines}. Divide the five
+purchase columns by 72. Divide the five endpoint columns by the
+denominators in the last row, then mix each law equally with its
+label swap. A purchase is made on the last letter of its row.}
+\label{tab:fan}
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{}lcrrrrr@{\qquad}rrrrr@{}}
+\toprule
+ & & \multicolumn{5}{c}{Purchases}
+    &\multicolumn{5}{c}{Endpoint masses}\\
+\cmidrule(lr){3-7}\cmidrule(l){8-12}
+$w$ & $H$ & 1 & 2 & 3 & 4 & 5 & 1 & 2 & 3 & 4 & 5\\
+\midrule
+ X & $0$ & 45 & 32 & 24 & 12 & 0 & 0 & 0 & 0 & 0 & 0 \\
+ XX & $1/2$ & 42 & 16 & 16 & 12 & 16 & 3 & 0 & 0 & 0 & 0 \\
+ XXX & $1$ & 36 & 36 & 32 & 24 & 16 & 3 & 3 & 3 & 3 & 0 \\
+ XXY & $2/3$ & 108 & 36 & 24 & 0 & 0 & 0 & 1 & 1 & 0 & 0 \\
+ XXYX & $1$ & 0 & 24 & 24 & 24 & 16 & 0 & 0 & 0 & 3 & 0 \\
+ XXYY & $1$ & 15 & 48 & 48 & 48 & 32 & 0 & 2 & 2 & 6 & 0 \\
+ XY & $2/3$ & 99 & 60 & 48 & 18 & 0 & 1 & 1 & 2 & 4 & 1 \\
+ XYX & $2/3$ & 48 & 48 & 48 & 24 & 16 & 0 & 0 & 0 & 0 & 0 \\
+ XYXX & $1$ & 0 & 0 & 0 & 12 & 16 & 0 & 0 & 0 & 0 & 2 \\
+ XYXY & $1$ & 0 & 0 & 0 & 24 & 32 & 0 & 0 & 0 & 0 & 2 \\
+ XYY & $2/3$ & 0 & 0 & 0 & 12 & 16 & 1 & 1 & 0 & 0 & 0 \\
+ XYYX & $1$ & 48 & 48 & 48 & 36 & 32 & 0 & 0 & 2 & 4 & 2 \\
+ XYYY & $1$ & 24 & 24 & 24 & 18 & 16 & 1 & 1 & 2 & 4 & 2 \\
+\midrule
+\multicolumn{2}{@{}l}{Divisor} &72&72&72&72&72&9&9&12&24&9\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+The levels of each true label X or Y are $1/3,1/2,1$. The payoff is
+one for a high hit or two middle hits. Failing this, it is $2/3$ for
+two low hits, $1/2$ for a middle hit alone and zero otherwise. These
+are exactly the four possibilities in \eqref{eq:loss}. By symmetry
+one may average any hedge with its label swap to use a common budget,
+then specify it on words starting with X. No further purchase is
+needed once the payoff reaches one. Branching on the next label from
+each remaining prefix gives the thirteen rows of Table~\ref{tab:fan}.
+
+For each integer column $A$, charge $A(u)$ to the last label at
+prefix $u$ and add $A(u)y(u)$ to revenue. On the $n$th occurrence
+of that label, $y(u)=1/(4-n)$.
+
+For either label the maximum cumulative expenditures
+across the five columns are $(123,84,72,48,32)$, exactly $72b$.
+The revenue plus $72c$ exceeds or equals $72H$ in each row. For
+example, in column one, XX yields $45/3+42/2=36$ and XXY adds
+$108/3=36$. For an explicit check of all the inequalities, multiply
+the slack $c+\sum_{u\preceq w}a(u)y(u)-H(z(w))$ by $432$.
+The nonzero rows are given below in column order.
+\[
+\begin{array}{c|rrrrr}
+ \mathrm{X}&90&168&192&252&288\\
+ \mathrm{XX}&0&0&24&72&120\\
+ \mathrm{XXY}&144&0&0&0&48\\
+ \mathrm{XXYY}&45&0&0&0&0\\
+ \mathrm{XYX}&144&144&144&72&48\\
+ \mathrm{XYY}&0&0&0&36&48
+\end{array}
+\]
+This verifies the five upper bounds.
+
+For the lower bounds, first use the integer mass columns without
+swapping or dividing. Their totals are the divisors
+$d=(9,9,12,24,9)$. Recursion \eqref{eq:wordstop} at the first X
+gives the following pairs of stopped values and sums of mass times
+payoff, respectively.
+\[
+\begin{array}{c|ccccc}
+ &1&2&3&4&5\\ \hline
+ (D_{\rm X},D_{\rm Y})&(3,1)&(3,2)&(4,3)&(8,7)&(3,3)\\
+ \sum_w \pi^{\rm int}_w H(z(w))&41/6&8&11&68/3&26/3
+\end{array}
+\]
+For example in the first column stopping X at XX pays $6/2=3$,
+equal to continuing to XXX. Stopping Y at XY, XYY or XYYY gives
+the same value one on that subtree. The first letter distinguishes
+the two orientations, so each normalized symmetrized stopped cost
+is $(D_{\rm X}+D_{\rm Y})/(2d)$, namely
+$2/9,5/18,7/24,5/16,1/3$. These equal the respective right endpoints
+divided by three. Dividing the last row by $d$ gives the right risks
+in Table~\ref{tab:lines}. At zero use the empty word.
+
+Mix adjacent normalized endpoint laws linearly in $q$ before scaling
+the displays. Each stopping policy gives a linear inequality, so all
+budgets interpolate. Expected payoff equals the chord, which agrees
+at both ends with the indicated feasible line and hence throughout.
+This proves the lower envelope. The first line bounds the entire
+curve and is attained initially, giving the uniform multiplier.
+\end{proof}
+
+The endpoint $26/27$ is the left limit. At $q=1$ BH always
+rejects all three and has loss $2/3$. In the units of \TGD,
+Section~7.4, the new multiplier satisfies
+\[
+              \frac{41}{24}>H_2=\frac32>\kappa_2=\frac43 .
+\]
+Here $H_2$ is the harmonic correction of Hommel \cite{hommel}, and
+$\kappa_2$ is the joint Simes correction of \TGD, Example~5.9,
+also used by \citet{qian}. To check the latter directly, at levels
+$1/2,1$ the first low letter followed by either the same label or the other
+label forces Simes success. Use the two continuations equiprobably
+and symmetrize. Before symmetrization the stopped costs are $1/2,1/4$.
+Conversely buy $2/3$ at the first low letter, then $2/3$ at its high
+hit or $4/3$ at the other low hit, whichever comes first. This covers
+one with budgets $4/3$ each, forcing $\delta\ge3/8$ and proving
+equality. The varying FDP payoff assigns positive value even to prefixes
+where the Simes event for the true hypotheses has yet to occur.
+
+\clearpage
+\section{Projective online testing with a shared control}\label{sec:online}
+
+Return to a countably infinite universe and finite deterministic
+active sets $I_t$ increasing to it. Let $H_i$ be the component nulls
+and $H_S=\bigcap_{i\in S} H_i$. The global filtration contains all
+data and decisions. Assume $M_{i,0}=1$, $M_{i,t}=1$ before activation,
+and $M_i$ is a TSM in this filtration under every law in $H_i$.
+For every finite $S$ start $W_0^S=1$ and apply the departure rule
+\eqref{eq:depart} to $(M_i)_{i\in S}$, including $W^\varnothing=1$.
+
+For a collection $E$ of intersection certificates and $0<\alpha\le1$
+define the dynamic e-closure of \DHeide\ by
+\begin{equation}\label{eq:closure}
+ \calR_t(E)=\left\{R\subseteq I_t:
+ \frac{|S\cap R|}{|R|\vee1}\le\alpha E_t^S
+ \ \text{for all }\varnothing\ne S\subseteq I_t\right\}.
+\end{equation}
+For a fixed law let $N$ be its entire set of true nulls, possibly
+infinite, and $L_t(E)=\max_{R\in\calR_t(E)}\FDP_N(R)$.
+The maximum is well defined since the empty set qualifies.
+
+\begin{theorem}[Symmetric projective TSM closure]\label{thm:online}
+The collection $W$ is symmetric and projectively consistent.
+For each nonempty finite $S$ it is a TSM under $H_S$ and its merger
+is admissible on reachable histories in the universal unit-start
+causal TSM class. In particular, the construction applies to the
+Gaussian shared-control experiment of \DHeide, Section~5.1. For every
+almost surely finite global stopping time $\tau$,
+\begin{equation}\label{eq:stopped}
+                          \E L_\tau(W)\le\alpha .
+\end{equation}
+For a nondecreasing adjuster $A:[1,\infty]\to[0,\infty]$ satisfying
+$\int_1^\infty A(x)x^{-2}\,\td x\le1$, set for every finite $S$
+\begin{equation}\label{eq:adj}
+         \widetilde W_t^S=A\left(1\vee\max_{u\le t}W_u^S\right).
+\end{equation}
+These are projectively consistent, time-nondecreasing intersection
+e-processes with bookkeeping value $A(1)$. Their closure is setwise
+persistent and controls simultaneous SupFDR,
+\begin{equation}\label{eq:sup}
+ \calR_t(\widetilde W)\subseteq\calR_u(\widetilde W)\quad(t\le u),
+ \qquad \E\sup_t L_t(\widetilde W)\le\alpha .
+\end{equation}
+The raw closure can violate the latter risk bound.
+\end{theorem}
+
+\begin{proof}
+For each fixed intersection, the eligible set is known at $t$. On
+$\{M_{i,t}>0\}$ the conditional mean of the next ratio is at most
+one under $H_S$. Nonnegative conditional integration of the equally
+weighted returns proves the supermartingale inequality, including
+unbounded holdings. Cash covers the empty eligible set. Wealth zero
+stays zero. A coordinate that returns to one after a deviation is
+still eligible, whereas a zero price is excluded and under its null
+is absorbing almost surely. These conventions define a Borel rule
+even off the null support.
+
+Permutation invariance follows from \eqref{eq:depart}. Every label
+outside $I_t$ has an entirely unit path through $t$, so for every
+$u\le t$,
+\begin{equation}\label{eq:prefixpad}
+                    W_u^S=W_u^{S\cap I_t}.
+\end{equation}
+This is the prefix equality underlying \DHeide, Definition~2.6, including
+the empty restriction. Admissibility follows from
+Theorem~\ref{thm:sf}. Directly, on a finite martingale tree realizing
+a specified reachable history, every self-financing step has equality
+of conditional means. A universal pointwise improvement strict on
+that history would have expectation above one at its date. This
+argument concerns universal evidence mergers. The Gaussian application
+below uses only their validity.
+
+\emph{Shared control.}
+Index fresh updates by $t\ge1$ after a pre-data root. Conditional on
+$\F_{t-1}$, let $C_t\sim N(0,1)$ and the active $X_{i,t}\sim
+N(\mu_i,1)$ be mutually independent, with the same $C_t$ used for
+every comparison. For $H_i=\{\mu_i\le0\}$ and fixed $\lambda_i>0$,
+use the contrasts and multipliers
+\[
+ Z_{i,t}=\frac{X_{i,t}-C_t}{\sqrt2},\qquad
+ \frac{M_{i,t}}{M_{i,t-1}}
+      =\exp\{\lambda_i Z_{i,t}-\lambda_i^2/2\}
+       \quad(t\ge a_i,\ t\ge1).
+\]
+Each conditional contrast is $N(\mu_i/\sqrt2,1)$ and two active
+contrasts have correlation $1/2$ from the common control. Integrating
+the exponential gives conditional mean $\exp(\lambda_i\mu_i/\sqrt2)
+\le1$ under $H_i$, as in \DHeide, Proposition~5.1. The first active
+multiplier is positive and differs from one almost surely. The first
+return earned is the \emph{next} one. With one active arm the second
+update can exceed any fixed threshold with positive probability.
+Freezing after only one observation supplies no such return.
+
+\emph{Localization at a fixed intersection.}
+For a deterministic $n$ use $J_n=N\cap I_n$. On $\{\tau\le n\}$
+the closure constraint at $N\cap I_\tau$, together with
+\eqref{eq:prefixpad}, gives
+\[
+       \ind_{\{\tau\le n\}}L_\tau(W)
+              \le \alpha W^{J_n}_{\tau\wedge n}.
+\]
+When no true null is active the loss is zero. The right side uses
+the fixed finite intersection $J_n$, with cash if it is empty.
+Optional sampling followed by monotone convergence on the left proves
+\eqref{eq:stopped}. This is the localization in \DHeide, Theorem~3.6.
+
+\emph{Adjustment and persistence.}
+For each nonempty $S$ under its intersection null, let
+$V^S=1\vee\sup_t W_t^S$. Stopping at a level just below $x$ and then
+taking limits gives $\Prob(V^S\ge x)\le1/x$ for $x\ge1$
+\cite{ville}. Thus $V^S$ is stochastically dominated by $1/U$ for
+uniform $U$ on $(0,1)$. Monotone quantile coupling and nonnegativity
+give
+\[
+         \E A(V^S)\le \E A(1/U)
+                    =\int_1^\infty A(x)x^{-2}\,\td x\le1.
+\]
+This works without continuity of $A$. The one random variable
+$A(V^S)$ dominates all stopped adjusted reports, giving the
+running-maximum adjustment \cite{dawid}. Prefix equality
+\eqref{eq:prefixpad} passes to the maxima and gives the empty value
+$A(1)$, which may be zero.
+
+At every $t\le n$ we have $L_t(\widetilde W)\le
+\alpha\widetilde W_n^{J_n}$ by projectivity and time monotonicity,
+again with zero loss if $J_n$ is empty. Take the maximum through $n$,
+expectations and then the increasing limit. For persistence, a later
+constraint on an old $R$ has the same numerator at the old date upon
+restricting its intersection to the then active set. For an empty
+restriction this numerator is zero. Otherwise projectivity gives
+the old bound and time monotonicity preserves it. This proves
+\eqref{eq:sup}, as in \DHeide, Proposition~4.12 and Theorem~3.7.
+Individual choices from the families need not be nested.
+A time-nondecreasing TSM is almost surely constant in time under
+each law of its null, since every nonnegative increment has expectation
+at most zero. Changes confined to alternatives are consistent with
+that assertion.
+
+\emph{Failure for the raw wealth.}
+At $\alpha=1/2$ take one true and one false arm, both active, with
+paths
+\[
+       (1,1/2,1/2,B),\qquad (1,2,6,12),
+\]
+where $B$ is a fair bit revealed only at the final update. Hold all
+values fixed thereafter. The true path is a TSM. At date two the true,
+false and pair wealths are $1,3,2$, respectively, certifying the
+full set with FDP $1/2$. At date three they are $2B,6,2(B+1)$.
+On heads the true singleton is certified and on tails no set with
+a true rejection qualifies. The earlier dates have zero loss.
+The expected supremum is therefore $(1+1/2)/2=3/4$.
+\end{proof}
+
+For an exact example with arrival and adjustment, use the three paths
+$(1,1/2,B,B)$, $(1,2,10,10)$ and $(1,1,1,2)$ with only the first
+null true, $B$ fair and first revealed at date two, and the third arm
+arriving at date three. With $A(x)=2\,\ind_{\{x\ge2\}}$ and
+$\alpha=1/2$, the adjusted true singleton is zero until date two and
+then $2B$. On heads the true singleton can be rejected at date two
+because the pair wealth is $(2+5)/2$. It remains certified at arrival.
+On tails every true rejection is excluded. The expected maximum loss
+equals $1/2$. In particular it matters that adjustment is applied to
+each merged intersection, including its bookkeeping extension.
+
+The freedom to use ratios in \eqref{eq:depart} explains why the
+rigidity of \DHeide, Corollary~4.13, does not extend to these causal TSM
+inputs. An arbitrary e-process may follow the deterministic dip from
+Section~\ref{sec:classes}. Adjusting a local running maximum can
+supply global e-validity without the conditional mean inequality
+needed for ratios. For a fixed family, arithmetic means as in \DHeide,
+Section~6, work for general global e-processes, but adding a unit
+stream changes their denominator.
+
+Two one-sided Gaussian streams satisfy the conditional positive
+quadrant dependence hypothesis of \TGD, Proposition~2.6. Gaussian
+regression of one contrast on the other has positive slope. Its
+conditional upper-tail probability and an upper-tail indicator of
+the regressor are increasing functions of the same variable, hence
+have nonnegative covariance by the independent-copy identity.
+The multipliers preserve order and dormant steps are constant.
+The two-sided designs in \TGD, Section~8, require separate analysis.
+
+\section{Exact verification}\label{sec:verification}
+
+The code archive accompanying this paper contains the program and the
+Lean sources named below. The exact rational verifier
+\texttt{verify\_paper2.py} solves the 208
+experiments in Appendix~\ref{app:grid} and checks \eqref{eq:four}
+and both closure examples. It compares \eqref{eq:loss} with BH over
+all 69 prefixes, verifies the hedges and endpoint laws, and solves
+the linear program at the knots and midpoints.
+
+The pure-kernel Lean 4.37.1 proofs in \texttt{lean4\_simes/Simes}
+use no Mathlib, \texttt{sorry} or \texttt{native\_decide}. Their
+only axioms are \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}.
+
+In \texttt{MonotonePF.lean}, the proof of
+\texttt{Simes.PF.monotone\_pf\_refutation} rules out a unit budget.
+The module proves monotonicity of the rational capped example,
+domination by freezing and the tight price $6/5$ on the four-row
+grid \eqref{eq:four}.
+
+In \texttt{SupFDR.lean}, \texttt{Simes.FDP.supfdr\_five\_pieces}
+establishes the five rational segments, including the multiplier
+$41/24$, by a stopping inequality on the thirteen-prefix fan, five
+endpoint laws, explicit hedges and interpolation. The stochastic
+equivalence with SupFDR and the BH realization are proved on paper
+in Theorem~\ref{thm:risk}.
+
+\clearpage
+\appendix
+
+\section{Finite rational experiments}\label{app:grid}
+
+We give the tables and short certificates for the 208 stopped-tree
+optima. This also specifies two limitations of finite price grids.
+Use the full product of $\{0,1,2\}$ on each coordinate at dates
+zero, two and three and $\{0,1/2,1,2\}$ at date one. At unit start
+restrict just the root. Cross $K=1,2$ with $T=2,3$ and unit and
+mean starts. The largest forest has
+$9(1+16+16\cdot9+16\cdot9^2)=13113$ histories. A report specified
+through an earlier last date is held fixed thereafter. There are
+seven common tables for each input type and experiment, plus the
+gap table when $K=2$ and the late trade when $T=3$. Two further
+tables use only $\ec$. Thus there are $3(7\cdot8+4+4)+2\cdot8=208$
+values, in addition to the four-row price \eqref{eq:four}.
+
+\begin{table}[htbp]
+\centering
+\caption{Worst stopped expectations on the product grids. Entries
+agree for the two horizons where both apply. A dash means the table
+was tested only for e-process inputs.}\label{tab:grids}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Payment & Case & $\ec$ & $\scs$ & $\mc$\\
+\midrule
+Switch, depart & $K=1$ & $5/2$ & 1 & 1\\
+Terminal & $K=1$ & 2 & 1 & 1\\
+Switch, depart, terminal & $K=2$ & 4 & 1 & 1\\
+Reset & unit start & 1 & 1 & 1\\
+Reset & mean start & $3/2$ & $3/2$ & $3/2$\\
+Freeze, hull & both & 1 & 1 & 1\\
+Erased, repaired & both & 1 & --- & ---\\
+Short & both & 2 & 2 & 1\\
+Grid gap & $K=2$ & $16/15$ & 1 & 1\\
+Late trade & $T=3,\ K=1$ & $3/2$ & 1 & 1\\
+Late trade & $T=3,\ K=2$ & $5/4$ & 1 & 1\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The verifier eliminates $m_h$ in \eqref{eq:primal}. Each payment
+column contains a unit in the mass row, the root prices and all
+successive increments in the corresponding ancestor rows. Each
+excess column contains $1,-1$ at its parent and own row. For
+$\mc$ duplicate the internal inequalities with opposite signs.
+The slack basis is feasible. Rational pivots give masses, excesses
+and dual prices. Checking every row, column and sign and equality of
+objectives certifies optimality. A separate pass starts from the
+reporting masses, recomputes the Snell values or continuing means,
+and reconstructs wealth from the holdings. We describe matching
+bounds directly below. Unless specified, lower witnesses use the
+unit root, which the mean model also allows. Constant unit paths
+witness the entries equal to one, using an early stop where needed.
+
+\paragraph{Switch, terminal and depart.}
+With two inputs report $X_t^1$ through date one and then
+$X_1^1 X_2^2/X_1^2$. With one input report cash through date one
+and then $X_2^1/X_1^1$. In the grid switch a zero denominator gives
+zero. The terminal table pays this switch only at $T$ and zero before.
+The grid depart table holds one in cash except for applying
+\eqref{eq:depart} on the step from one to two, then keeping its
+proceeds. All three are covered by affordable trades on $\scs,\mc$
+inputs. Retaining cash at a zero switch denominator would remove
+the discard. The two-input switch specifies a distinguished first
+label, and at a unit root the terminal-only report can rise from
+zero to one even on the constant path.
+
+For one input the ratio at a positive price is at most $2y$ for
+$y=X_2^1$, and $2y\le1+3y/2$ on this grid. The latter cover, held
+through date two and then frozen, includes the early cash reports
+and the cash case of depart. On equiprobable post-root paths
+$(1/2,2)$ and $(0,0)$ the high branch pays four. Stop at date one
+on the low branch for the stopped value $5/2$, or wait on both
+for terminal value two. The input has future stopping cost one.
+For two inputs four shares of the first frozen at date one cover
+the switch. With probability $1/2$ take
+$(2,1/2)\to(0,2)$, otherwise zeros. The two future stopped costs
+are one and the switch pays eight on the first branch. For depart
+all returns are at most four. Alternate with equal probabilities
+which label follows $1/2\to2$, the other following $0\to0$.
+Both inputs are e-processes and depart pays four surely.
+
+\paragraph{Reset, freeze, hull and repair.}
+Reset reports one initially and $X_t^1$ subsequently. The unit-root
+cover is the first input. At mean start $1+X_t^1/2$ covers all
+reports. Let the initial price be zero or two equiprobably, holding
+it fixed. Stop immediately at zero and later at two to attain $3/2$
+even for $\mc$. Freeze tracks the first input until the first
+positive date at which the last coordinate equals $1/2$ or the first
+is at least two, locking in that value. Hull is \eqref{eq:hull}
+with its earlier reports. Erased freezes the first coordinate at
+date one, and repaired waits from date one for its first strictly
+positive price, marking the current price while waiting. The latter
+strictly improves the former on a revival. Their unit costs follow
+from their stopping descriptions, as does the upper bound for hull
+by its freezing majorant.
+
+\paragraph{Short and late trade.}
+Short pays one except that from date two it pays $2-X_2^1$ when
+$X_1^1=1$. This is nonnegative on the grid. The conditional mean
+at that switch is one for $\mc$. The bounded payoff two is attainable
+by a deterministic drop to zero for $\scs$ and $\ec$. Extending the
+price range would invalidate the short position.
+
+For the late trade with two inputs hold half cash and half the first
+input through date one, then keep $w=(1+X_1^1)/2$ in cash at date
+two. If $X_1^1=0$ and $X_2^2>0$, invest $w$ in the second coordinate
+for the last step. For one input use cash $w=1$ throughout until
+that same trade with the sole coordinate, requiring a revival at
+date two. Both strategies are affordable. For one input
+$1+X_t^1/2$ covers the reports since every positive date-two price
+is at least one and the final price at most two. Use post-root paths
+$(0,1,2)$ and $(0,0,0)$ equiprobably. With two inputs the cover
+$1+X_t^1/4$ frozen at date one dominates $w$ and the switched
+payment, which is at most one when $X_1^1=0$. Use the equiprobable
+post-root paths
+\[
+ (0,1)\to(0,1)\to(0,2),\qquad
+ (2,0)\to(0,0)\to(0,0).
+\]
+The coordinate stopping costs are one and the final payments are
+one and $3/2$.
+
+\paragraph{A missing price and the increasing grid gap.}
+Through date one report $A(a,b)=(1+2a+2b)/5$ at the current vector.
+At date two use $(a,b)=(X_1^1,X_1^2)$ and $(y,z)=(X_2^1,X_2^2)$
+to report
+\begin{equation}\label{eq:gap}
+                 \frac45\ind_{\{a\ge1/2\}}
+                      \ind_{\{y\ge2\ \text{or}\ z\ge1\}} .
+\end{equation}
+The table is increasing. On $\scs$ inputs and $a\ge1/2$, the
+conditional union bound gives at most $(4/5)\min(1,a/2+b)$.
+For $b=0$ this is at most $2a/5$, for $b=1/2$ at most
+$(2+2a)/5$, and for $b\ge1$ at most $4/5$. Each is at most $A$
+at the corresponding grid prices. The earlier reports satisfy the
+supermartingale bound by affinity. Hence the $\scs,\mc$ prices are
+one.
+
+For $\ec$ take mass $2/3$ at $(1/2,1/2)$, continuing to $(2,0)$ or
+$(0,1)$ with conditional probabilities $1/4,3/4$. Stop the other
+mass equally at $(2,1)$ and $(2,2)$. The continuing Snell vector is
+$(1/2,3/4)$, giving total coordinate costs
+$(2/3)(1/2)+2/3=1$ and $(2/3)(3/4)+3/6=1$. Expected payment is
+$(2/3)(4/5)+(7/5+9/5)/6=16/15$.
+The matching \pf\ starts with $1/3+a/3+2b/5$ at current prices,
+exceeding $A$ by $(2-a)/15$. At date one if $a\ge1/2$ keep shares
+$1/5,2/5$ and freeze the rest. Cash is at least $1/3+2a/15\ge2/5$,
+so either hit suffices. Otherwise freeze everything. Freeze any
+remaining shares at date two. The missing price $3/4$ explains why
+the dominating process used in Theorem~\ref{thm:inc} need not live
+on the grid.
+
+\section{What the stopping decision observes}\label{app:seed}
+
+Use a standard Borel seed space $(\mathcal U,\mu)$ and a jointly
+Borel rule $F(u,h)$. The seed $U$ is independent of the \emph{whole
+base experiment}, including extra filtration information. We take
+mean or unit starts. Reporting $\bar F(h)=\int F(u,h)\,\td\mu(u)$
+or testing the randomized payment only at base stopping times gives
+exactly the deterministic $\ec$ test for $\bar F$, by Tonelli.
+Validity makes the integrals finite at reachable histories by the
+positive-atom construction. If the seed is public from time zero, a
+mixture of valid deterministic rules still works by taking sections
+of stopping times.
+
+Two examples show what can change with public observation. Give two
+equally likely seeds the reports $(2,0)$ and $(0,2)$ through date one.
+Their mean report is one, but public stopping pays two surely.
+Conversely start at zero, and at date one pay two on seed one if
+$X_1^1\le1/2$, and two on seed two if $X_1^1>1/2$, paying zero in
+the other cases. Hold the report thereafter. Conditional on the base
+path the mean future payment is one, and stopping early pays zero.
+This gives public $\ec$ validity although each section fails on
+some deterministic $\ec$ or $\scs$ input. For $\mc$ the low price
+can have probability above $1/2$ by balancing on a rare high branch,
+and constant one witnesses the other failure. Hence no mixture of
+sectionwise valid rules can dominate the reports on each fixed
+history almost everywhere in the seed.
+
+\begin{proposition}[Public observation]\label{prop:seed}
+For a public seed and $\ec$ output, use every bounded horizon $n$
+and finite Borel partition $(A_j)_{j=1}^m$ of the seed space. Augment
+the base observations by $m$ adapted flags, each declaring once by
+$n$, at its date $\sigma_j$. Public validity is equivalent to a
+cost-at-most-one hedge of the terminal claim
+\begin{equation}\label{eq:seed}
+           \sum_{j=1}^m\int_{A_j}
+               F(u,X_{0:\sigma_j})\,\td\mu(u)
+\end{equation}
+on each such marked tree, simultaneously over all its histories.
+Use \pf\ for $\ec$ inputs and \sfw\ for $\scs,\mc$ inputs. At a
+unit root allow separate tests for each initial flag vector. At mean
+start use a common initial budget and slopes across the initial marks.
+
+For $\scs$ or $\mc$ inputs with $\scs$ output the public test is the
+initial mean test for $\bar F$ and \eqref{eq:local} for every
+positive-measure cell average $\mu(A)^{-1}\int_A F\,\td\mu$.
+There is no separate initial mean budget on a cell. An additional
+almost sure cap or unit requirement on the initial report is imposed
+on the public report itself.
+\end{proposition}
+
+\begin{proof}
+Use $\sigma_j$ on $A_j$ to get necessity of the terminal expectation
+test. Conversely approximate each event of a bounded product-filtration
+stop by a finite union of measurable rectangles at that date in
+product measure. This approximation holds because the rectangle
+algebra generates the product sigma field and the class admitting
+approximation in measure is a monotone class. Refine the finitely
+many seed sets to a common partition. Take the first occurrence of
+the approximating events with fallback $n$. The probability of a
+different date is at most the sum of the event errors. Choose summable
+errors along a sequence, giving eventual agreement almost surely.
+Fatou proves sufficiency.
+
+The finite experiments and Lemma~\ref{lem:select} carry these flags
+as additional observations. The holdings see declarations only when
+made, and the gains use prices alone. A zero continuation can always
+finish the missing declarations. In the martingale replacement a
+constant new branch can finish them too. At a unit start conditioning
+on an initial flag atom preserves $\ec$ bounds by stopping at zero
+time off the atom, and preserves the conditional mean tests for
+$\scs,\mc$. At a mean start the zero-price completion works with
+permitted marks. Theorems~\ref{thm:pf} and \ref{thm:sf} in this
+marked setting prove the hedge characterization.
+
+For the supermartingale assertion integrate the public conditional
+inequality over any rectangle consisting of a base event at the
+current date and a seed cell. This gives exactly the base conditional
+test of the cell average. Inserting an arbitrary finite kernel on a
+reachable atom proves necessity of \eqref{eq:local} as before.
+Conversely the inequalities extend from finite disjoint unions of
+rectangles to the product sigma field by a monotone class argument.
+Integrability follows inductively by using the whole space, starting
+with the initial mean test.
+\end{proof}
+
+\begin{proposition}[Public unit reports]\label{prop:normseed}
+If $F(u,x_0)=1$ at every allowed root, public $\ec$ validity is
+equivalent to domination by jointly Borel unit-cost strategies of the
+corresponding type, feasible for every seed, in the following sense.
+For every fixed reachable $h$, $F(u,h)\le W(u,h)$ for
+$\mu$-almost every $u$.
+\end{proposition}
+
+\begin{proof}
+The stated domination suffices by Fubini against any independent base
+law, simultaneously at countably many dates, and sectionwise stopping.
+For necessity fix a finite experiment and a reporting time. Use it on
+an arbitrary seed event and report the initial one elsewhere. This
+localizes the expected report for the fixed experiment to at most one
+for almost every seed. For one fixed finite forest, use the finitely
+many vertices of \eqref{eq:primal} or its $\scs$ version, completing
+each law first. For $\mc$ use a countable sequence of replacements
+of the $\scs$ vertices with $\eta\downarrow0$. Include the necessary
+zero children. Outside a null set for this forest, the dual constraints
+are feasible. Compact minimization makes this feasibility event Borel
+in the seed, and the shrinking cell construction of
+Lemma~\ref{lem:select} gives measurable choices on it. Use a default
+elsewhere.
+
+To avoid intersecting exceptional sets over all forests, use bounded
+linear controls. The \pf\ variables already lie in $[0,1]$. For
+\sfw\ define
+\[
+ B(x_0)=\max(1,\max_i x_0^i),\qquad
+ B(hy)=B(h)\max\big(\{1\}\cup\{y_i/x_i:x_i>0\}\big).
+\]
+By affordability, next wealth is at most current wealth times the
+largest live price ratio or one, whichever is larger. Thus $W(h)\le
+B(h)$. Use controls $q_i(h)x_i/B(h)\in[0,1]$ at live prices and zero
+elsewhere. Recovering the holdings is linear at fixed observations,
+so all gains, budgets, affordability and coverage constraints are
+linear in the controls.
+
+Replace each scalar control by an element of
+$\{z\in L^2(\mu):0\le z\le1\}$ with the weak topology. This order
+interval is weakly closed by convexity and norm closedness. It is
+compact metrizable by weak compactness of a bounded closed ball in
+a separable Hilbert space and separability of the dual. Integrate
+each inequality over every cell of refining finite partitions
+generating the seed sigma field. These countably many tests are
+equivalent to the almost sure inequalities by conditional expectation
+convergence. Pairing controls with cell indicators is weakly continuous.
+The coefficients are Borel in the history, and the integrals of the
+reports are Borel and finite by the reachable-atom test. Every finite
+subsystem is feasible by the preceding argument for a fixed forest.
+Lemma~\ref{lem:select} gives Borel maps into this compact interval
+of equivalence classes.
+
+Take representatives by the limsup of the cell averages along the
+partitions, giving null cells value zero. These functions are jointly
+Borel and represent the selected classes almost everywhere for each
+fixed history by bounded martingale convergence. Replace infeasible
+initial choices by cash and top up any slack. Clamp each \pf\ outgoing
+holding to the repaired incoming interval, or replace an infeasible
+\sfw\ vector by zero using the recursively determined wealth. These
+operations ensure feasibility everywhere. Only finitely many almost
+sure inequalities and representatives affect any fixed prefix, so
+the repairs preserve the claimed domination.
+\end{proof}
+
+For finitely many seeds of positive mass this gives sectionwise
+validity. A single exceptional null set common to all histories
+cannot be required in general. For uniform $U$ on $[0,1]$ report one
+at the root and $2\,\ind_{\{X_1^1=U\}}$ thereafter. The latter payment
+vanishes almost surely under every independent base law, yet every
+section fails on the matching deterministic e-process path.
+
+{\setlength{\bibsep}{3pt plus 1pt}
+\bibliographystyle{plainnat}
+\bibliography{references}}
+\end{document}

@@ -1,0 +1,9 @@
+name = "simes"
+version = "0.1.0"
+defaultTargets = ["CheckAxioms"]
+
+[[lean_lib]]
+name = "Simes"
+
+[[lean_lib]]
+name = "CheckAxioms"

@@ -4,7 +4,7 @@ Sources, verification programs and Lean 4 proofs for three papers by Jing Qian.
 
 | Directory | Paper |
 |---|---|
-| `paper1_simes_asymptotics` | The sharp second-order correction for Simes tests in a common filtration |
+| `paper1_simes_asymptotics` | The sharp second-order correction for Simes tests in a common filtration (hexagon:2612.11118) |
 | `paper2_causal_mergers` | Complete classes for causal e-process and test supermartingale mergers |
 | `paper3_gaussian_simes` | Benjamini–Hochberg and Simes tests for correlated Gaussian evidence and common-filtration copulas |
 | `cards` | Scripts and exact certificate tables called by the program of Paper 1 and by the Lean generators |
